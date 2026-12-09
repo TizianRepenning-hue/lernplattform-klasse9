@@ -153,7 +153,8 @@ main{width:min(100%,1900px);max-width:1900px;margin:0 auto;padding:clamp(20px,3v
 <input id="bookFile" type="file" accept="image/*,.pdf,application/pdf">
 <input id="cameraFile" type="file" accept="image/*" capture="environment" aria-label="Foto mit der Kamera aufnehmen" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;left:-10000px">
 <div class="tools">
-<button class="btn" id="openCamera" type="button">📸 Webcam starten</button>
+<button class="btn" id="openCamera" type="button">📱 iPhone-Kamera öffnen</button>
+<button class="btn alt" id="openWebcam" type="button">💻 Webcam am Laptop starten</button>
 <button class="btn alt" id="scanBook" type="button">Text erkennen</button>
 <button class="btn" id="makeAiTopic" type="button">✨ Mit KI ein Lernthema erstellen</button>
 </div>
@@ -865,7 +866,17 @@ function stopBookWebcam(){
  const panel=$('webcamPanel');if(panel)panel.hidden=true;
 }
 $('scanBook').onclick=()=>scanBook();
-$('openCamera').onclick=async()=>{
+$('openCamera').onclick=()=>{
+ const camera=$('cameraFile');
+ camera.value='';
+ try{
+  $('scanStatus').textContent='Die iPhone-Kamera bzw. Fotoauswahl wird geöffnet …';
+  camera.click();
+ }catch(error){
+  $('scanStatus').textContent='Die Kamera konnte nicht geöffnet werden. Nutze „Foto/PDF auswählen“. '+(error.message||'');
+ }
+};
+$('openWebcam').onclick=async()=>{
  const panel=$('webcamPanel'),video=$('webcamVideo');
  if(!navigator.mediaDevices?.getUserMedia){
   $('scanStatus').textContent='Dieser Browser bietet hier keinen Webcam-Zugriff. Nutze „Foto/PDF auswählen“ oder öffne Lernwerk über eine sichere HTTPS-Adresse.';
@@ -880,7 +891,7 @@ $('openCamera').onclick=async()=>{
   stopBookWebcam();
   const messages={NotAllowedError:'Der Kamerazugriff wurde blockiert. Erlaube die Kamera in den Website-Einstellungen deines Browsers.',NotFoundError:'Es wurde keine Kamera gefunden. Nutze „Foto/PDF auswählen“.',NotReadableError:'Die Kamera wird gerade von einem anderen Programm verwendet. Schließe dieses Programm und versuche es erneut.',SecurityError:'Die Webcam benötigt eine sichere HTTPS-Verbindung.'};
   $('scanStatus').textContent=(messages[error.name]||'Die Webcam konnte nicht gestartet werden.')+' Du kannst stattdessen ein Foto oder PDF auswählen.';
- }finally{$('openCamera').disabled=false}
+ }finally{$('openWebcam').disabled=false}
 };
 $('captureBookPhoto').onclick=async()=>{
  const video=$('webcamVideo');
