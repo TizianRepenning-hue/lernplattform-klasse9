@@ -1145,55 +1145,86 @@ function jaronLanguageCoach(q){
 }
 
 function jaronReply(raw){
- const q=raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿¡]/g,'');
+ const q=String(raw||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿¡]/g,'');
  const has=(re)=>re.test(q);
- const languageAnswer=jaronLanguageCoach(q); if(languageAnswer)return languageAnswer;
- if(has(/^(hi|hallo|hey|guten tag|moin)\b/))return 'Hey! 😊 Ich helfe dir beim Lernen. Du kannst mich zu Deutsch, Spanisch, Mathe, Englisch, Bio, Chemie oder Physik fragen. Zum Beispiel: „Erkläre ser und estar“ oder „Wann schreibt man das/dass?“';
- if(has(/ser und estar|estar und ser|unterschied.*ser|unterschied.*estar/))return '🇪🇸 SER oder ESTAR?\\n\\nSER nutzt du häufig für Identität, Herkunft und eher grundlegende Eigenschaften: „Soy estudiante“ (Ich bin Schüler/in), „Ella es simpática“ (Sie ist sympathisch).\\n\\nESTAR nutzt du häufig für Orte und Zustände: „Estoy en casa“ (Ich bin zu Hause), „Estamos cansados“ (Wir sind müde).\\n\\nMerke: SER = was/wie jemand grundsätzlich ist; ESTAR = wo jemand ist oder wie es jemandem gerade geht. Es gibt Ausnahmen, aber damit kannst du starten.\\n\\nMini-Test: „Madrid ___ en España.“ → está.';
- if(has(/gustar|me gusta|me gustan/))return '🇪🇸 GUSTAR funktioniert etwas anders als „mögen“ im Deutschen. „Me gusta el libro“ = Das Buch gefällt mir. „Me gustan los libros“ = Die Bücher gefallen mir.\\n\\nBei einer Sache im Singular: gusta. Bei mehreren Sachen: gustan.\\n\\nBeispiele: „Me gusta bailar.“ / „Me gustan las películas.“';
- if(has(/spanisch|espanol|vokabel|conjug|konjug|presente|praesens|hablar|tener|ser\b|estar\b/))return '🇪🇸 Spanisch-Lerntipp:\\n\\n• Regelmäßige -AR-Verben: yo -o, tú -as, él/ella -a, nosotros -amos, vosotros -áis, ellos -an. Beispiel: hablar → hablo, hablas, habla …\\n• SER: soy, eres, es, somos, sois, son.\\n• ESTAR: estoy, estás, está, estamos, estáis, están.\\n• „no“ steht vor dem konjugierten Verb: „No hablo español.“\\n\\nSchreib mir ein konkretes Wort oder einen Satz, dann helfe ich dir gezielter.';
- if(has(/das oder dass|dass|das oder dass/))return '📚 DAS oder DASS?\\n\\nDAS ist Artikel oder Pronomen. Oft kannst du es durch „dieses“, „jenes“ oder „welches“ ersetzen: „Das Buch, das ich lese, ist spannend.“\\n\\nDASS leitet einen Nebensatz ein: „Ich hoffe, dass du kommst.“\\n\\nTrick: Passt „dieses/welches“? Dann meist DAS. Passt das nicht und leitet das Wort einen Nebensatz ein? Dann DASS.\\n\\nAchtung: Vor einem dass-Satz steht normalerweise ein Komma.';
- if(has(/komma|kommasetzung|nebensatz|hauptsatz/))return '📚 Kommas kurz erklärt:\\n\\n1. Nebensätze werden durch Kommas abgetrennt: „Ich lerne, weil morgen ein Test ist.“\\n2. Aufzählungen trennt man mit Kommas: „Wir brauchen Stifte, Hefte und Bücher.“\\n3. Bei direkter Rede stehen Satzzeichen passend an der wörtlichen Rede: Sie sagt: „Ich komme später.“\\n\\nTipp: Suche zuerst das finite Verb. Ein Nebensatz hat oft ein Einleitewort wie weil, dass, obwohl oder wenn.';
- if(has(/rechtschreib|gross|groß|klein|ie und ei|seid|seit|wieder|wider|nämlich|naemlich/))return '📚 Rechtschreib-Check:\\n\\n• Nomen groß: das Lernen, die Schule, beim Lesen.\\n• SEIT beschreibt Zeit: „Seit Montag“. SEID ist eine Form von sein: „Ihr seid nett“.\\n• DAS/DASS: Prüfe die Ersatzprobe mit „dieses/welches“.\\n• Nach „beim“ wird ein nominalisiertes Verb großgeschrieben: „beim Schwimmen“.\\n\\nWenn du mir deinen Satz schickst, kann ich dir die passende Regel erklären.';
- if(has(/erörter|argument|textanalyse|analyse|interpret|einleitung|aufsatz/))return '📚 So baust du einen guten Deutschtext auf:\\n\\n1. Einleitung: Thema vorstellen und zur Frage hinführen.\\n2. Hauptteil: Aussagen mit Begründungen und konkreten Beispielen belegen. Bei einer Erörterung auch Gegenargumente prüfen.\\n3. Schluss: wichtigste Erkenntnis zusammenfassen und eine begründete Position formulieren.\\n\\nBei einer Analyse gilt: Behauptung + Textbeleg + Erklärung der Wirkung. Nicht nur nacherzählen!';
- if(has(/lineare funktion|steigung|y.?=|funktion/))return '➗ Lineare Funktionen haben die Form y = m·x + b.\\n\\n• m ist die Steigung: Wie stark ändert sich y, wenn x um 1 steigt?\\n• b ist der Schnittpunkt mit der y-Achse.\\n\\nBeispiel: y = 2x + 3. Die Steigung ist 2 und der y-Achsenabschnitt 3. Für x = 4 gilt y = 2·4 + 3 = 11.\\n\\nTipp: Setze einen x-Wert ein und rechne Schritt für Schritt.';
- if(has(/gleichung|mathe|mathematik|bruch|prozent|binom/))return '➗ Mathe Schritt für Schritt:\\n\\n1. Schreibe auf, was gegeben und gesucht ist.\\n2. Wähle eine passende Regel oder Formel.\\n3. Rechne auf beiden Seiten einer Gleichung immer dieselbe Operation.\\n4. Mache eine Probe, indem du dein Ergebnis einsetzt.\\n\\nBei Prozenten: Prozentwert = Grundwert · Prozentsatz / 100. Beispiel: 20 % von 50 = 50 · 20 / 100 = 10.\\n\\nSchick mir deine konkrete Aufgabe, dann zeige ich dir den Rechenweg.';
- if(has(/englisch|english|simple present|present perfect|past tense|if.clause|passive/))return '🇬🇧 Englisch-Tipp:\\n\\n• Simple present: Gewohnheiten und Fakten. Bei he/she/it kommt meistens -s dazu: „She plays“.\\n• Simple past: abgeschlossene Vergangenheit: „I visited“. Unregelmäßige Verben haben eigene Formen: go → went.\\n• Present perfect: have/has + past participle: „She has finished“.\\n• First conditional: If + simple present, will + infinitive: „If it rains, we will stay home.“\\n\\nNenne mir die Zeitform, die du üben willst.';
- if(has(/biologie|bio|zelle|dna|fotosynthese|photosynthese|ökosystem|okosystem/))return '🧬 Bio-Lerntipp:\\n\\nErkläre zuerst den Fachbegriff und danach seine Funktion. Bei einem Ablauf hilft eine Reihenfolge mit Pfeilen.\\n\\nFotosynthese: Pflanzen nutzen Lichtenergie, Wasser und Kohlenstoffdioxid. Dabei entstehen Traubenzucker und Sauerstoff.\\n\\nZellaufbau: Der Zellkern enthält die Erbinformation; Mitochondrien sind wichtige Orte der Zellatmung.';
- if(has(/chemie|chemisch|atom|molekül|molekul|reaktion|periodensystem/))return '⚗️ Chemie-Tipp:\\n\\nEin Atom besteht aus Protonen und Neutronen im Kern sowie Elektronen in der Hülle. Bei einer chemischen Reaktion werden Atome neu angeordnet. In einem geschlossenen System bleibt die Gesamtmasse erhalten.\\n\\nMerke: Ordnungszahl = Zahl der Protonen. Schreib bei Aufgaben auf, welche Stoffe vorher und nachher vorhanden sind.';
- if(has(/physik|kraft|spannung|strom|widerstand|geschwindigkeit|energie/))return '🔭 Physik-Tipp:\\n\\n1. Gegebene Größen mit Einheiten notieren.\\n2. Gesuchte Größe markieren.\\n3. Passende Formel auswählen.\\n4. Werte einsetzen und Einheit prüfen.\\n\\nBeispiele: Geschwindigkeit v = Strecke / Zeit. Spannung wird in Volt (V), Stromstärke in Ampere (A) gemessen.';
- if(has(/geschichte|industrialisierung|quelle|demokratie/))return '🏛️ Geschichte-Tipp: Bei einer Quelle prüfst du Urheber, Entstehungszeit, Anlass, Adressaten und Absicht. Trenne zwischen dem, was die Quelle ausdrücklich sagt, und deiner Deutung. Belege deine Aussagen mit konkreten Textstellen.';
- if(has(/erdkunde|geographie|klima|globalisierung|nachhalt/))return '🌍 Erdkunde-Tipp: Erkläre räumliche Themen mit Ursache und Folge. Beim Klima sind Temperatur und Niederschlag wichtig. Bei Globalisierung kannst du Warenströme, Menschen, Informationen und Kapital betrachten.';
- if(has(/politik|wirtschaft|grundgesetz|grundrecht/))return '⚖️ Politik-Wirtschaft-Tipp: Unterscheide Beschreibung, Erklärung und Bewertung. Bei einer Bewertung nennst du Kriterien, prüfst Folgen und begründest dein Urteil. Grundrechte schützen zentrale Freiheiten und die Menschenwürde.';
- return 'Gute Frage! Ich habe dazu noch keine fertige Spezial-Erklärung. Versuch es mit einem genaueren Stichwort oder nenne das Fach. Ich kann besonders bei Deutsch (Rechtschreibung, Kommas, Erörterung), Spanisch (ser/estar, gustar, Verben), Mathe, Englisch, Bio, Chemie und Physik helfen.';
+ const level=Number($('jaronGrade').value||grade||9);
+ const levelHint=level<=8
+  ? 'Niveau Klasse 7–8: Beginne mit der Grundidee, erkläre Begriffe in einfachen Worten und rechne ein überschaubares Beispiel selbst.'
+  : level<=10
+   ? 'Niveau Klasse 9–10: Nutze Fachbegriffe korrekt, zeige Zwischenschritte und begründe Aussagen mit Beispielen oder Belegen.'
+   : 'Niveau Klasse 11: Arbeite präzise mit Fachsprache, prüfe Voraussetzungen und Grenzen und stütze Aussagen auf Belege.';
+ const mode=$('jaronMode').value;
+ const modeHint=mode==='practice'?'Lernmodus: Versuche zuerst selbst eine Antwort. Decke die Erklärung ab und kontrolliere dich danach.':
+  mode==='exam'?'Prüfungsmodus: Notiere am Ende, was du sicher kannst und was du gezielt wiederholen musst.':
+  mode==='feedback'?'Feedbackmodus: Schicke deinen eigenen Lösungsweg. Ich prüfe den ersten unklaren Schritt und erkläre, wie du selbst weiterkommst.':
+  'Lernmodus: Verknüpfe die Erklärung mit einem eigenen Beispiel.';
+ const teach=(body)=>body+'\n\n'+levelHint+'\n'+modeHint;
+ const lang=jaronLanguageCoach(q);
+ if(lang)return teach(lang);
+ if(has(/^(hi|hallo|hey|guten tag|moin)\b/))return teach('Hallo! Ich unterstütze dich in den Schulfächern. Nenne mir Fach, Thema und was genau unklar ist. Wir gehen in kleinen Schritten vor und enden mit einer Kontrollfrage.');
+ if(has(/lernplan|pruefung|prufung|klassenarbeit|klausur|test vorbereiten|arbeit vorbereiten/))return teach('🗓️ LERNPLAN IN 5 SCHRITTEN\n\n1. Sammle alle Themen und markiere: sicher / unsicher / noch offen.\n2. Beginne mit den unsicheren Grundlagen.\n3. Lerne in überschaubaren Einheiten und plane kurze Pausen ein.\n4. Schließe die Unterlagen und rufe Wissen aus dem Kopf ab: erklären, rechnen, skizzieren oder Karteikarten beantworten.\n5. Mache eine Probeaufgabe und wiederhole Fehler später noch einmal.\n\nSchreibe die Themen und den Termin der Arbeit auf. Dann lässt sich ein genauer Zeitplan erstellen.');
+ if(has(/karteikart|lernkarte|vokabelkarte|abfragen|abgefragt/))return teach('🧠 AKTIVES ABRUFEN\n\nGute Karteikarten enthalten eine klare Frage und eine kurze Antwort. Eine Karte sollte nur einen Lernschritt prüfen.\n\nBeispiel: Vorderseite: „Was bedeutet Photosynthese?“ Rückseite: „Pflanzen wandeln mit Lichtenergie Wasser und Kohlenstoffdioxid in Glucose und Sauerstoff um.“\n\nAntworte zuerst ohne auf die Rückseite zu schauen. Wiederhole schwierige Karten häufiger und sichere Karten mit größeren Abständen. Vermeide ganze Textseiten auf einer Karte.');
+ if(has(/zusammenfass|lernzettel|spickzettel|lernblatt/))return teach('📝 EIN GUTER LERNZETTEL\n\n• Formuliere die Überschrift als Leitfrage.\n• Notiere zentrale Definitionen, Regeln, Formeln und Zusammenhänge.\n• Ergänze zu jedem Begriff ein eigenes Beispiel.\n• Stelle Abläufe mit Pfeilen oder Skizzen dar.\n• Schreibe am Ende drei Fragen zur Selbstkontrolle auf.\n\nSchreibe die Zusammenfassung möglichst aus dem Gedächtnis. Reines Abschreiben hilft wenig.');
+ if(has(/zeitmanagement|konzentrier|prokrastin|motivation|aufraffen|lernmethod/))return teach('🎯 BESSER LERNEN\n\n1. Lege ein konkretes Mini-Ziel fest: nicht „Mathe lernen“, sondern „drei Gleichungen selbst lösen“.\n2. Räume Ablenkungen für eine kurze Lernphase weg.\n3. Starte mit einer überschaubaren Aufgabe.\n4. Prüfe dich ohne Unterlagen.\n5. Notiere den nächsten kleinsten Schritt.\n\nVerteiltes Wiederholen und aktives Abrufen sind meistens wirksamer als langes bloßes Durchlesen.');
+ if(has(/komma|kommasetzung|nebensatz|hauptsatz|wortart|satzglied|das oder dass|rechtschreib|eroerter|erörter|interpret|textanalyse/))return teach('📚 DEUTSCH – SPRACHE UND TEXTE\n\nBei Grammatik: Bestimme zuerst die Funktion des Wortes oder Satzteils im konkreten Satz. Bei Kommas suchst du Satzgrenzen und Nebensätze. Bei das/dass hilft die Ersatzprobe mit „dieses“, „jenes“ oder „welches“.\n\nBei einer Analyse: Aussage → Textbeleg → Erklärung der Wirkung. Bei einer Erörterung: These → Begründung → Beispiel/Beleg → Abwägung → begründetes Urteil.\n\nVermeide reine Nacherzählung. Jeder Absatz sollte einen klaren Gedanken entwickeln.');
+ if(has(/englisch|english|simple present|present perfect|past tense|if.clause|passive|reported speech/))return teach('🇬🇧 ENGLISCH – GRAMMATIK UND SCHREIBEN\n\n• Simple present: Routinen und Fakten; he/she/it bekommt meist -s: „She plays“.\n• Simple past: abgeschlossene Vergangenheit: „I visited“; unregelmäßig: go → went.\n• Present perfect: have/has + past participle: „She has finished“.\n• First conditional: If + simple present, will + infinitive.\n\nBeim Schreiben: Beantworte die Aufgabenstellung, ordne deine Ideen in Absätze und prüfe am Ende Zeitformen, Satzbau und Rechtschreibung.');
+ if(has(/gleichung|mathe|mathematik|bruch|prozent|binom|term|potenz|wurzel/))return teach('➗ MATHE – SO GEHST DU VOR\n\n1. Schreibe auf, was gegeben und gesucht ist.\n2. Notiere die passende Regel oder Formel.\n3. Rechne in nachvollziehbaren Einzelschritten. Bei Gleichungen führst du auf beiden Seiten dieselbe Rechenoperation aus.\n4. Achte auf Klammern, Vorzeichen und Einheiten.\n5. Mache eine Probe.\n\nProzentwert = Grundwert · Prozentsatz / 100. Brüche darfst du nur erweitern oder kürzen, wenn du Zähler und Nenner mit derselben Zahl veränderst. Schicke deinen Rechenweg, dann kann ich den nächsten Schritt prüfen.');
+ if(has(/lineare funktion|steigung|y.?=|parabel|quadratische funktion|scheitelpunkt/))return teach('➗ FUNKTIONEN\n\nLineare Funktion: y = m·x + b. m beschreibt die Steigung, b den Schnittpunkt mit der y-Achse. Beispiel: y = 2x + 3. Für x = 4 gilt y = 2·4 + 3 = 11.\n\nQuadratische Grundfunktion: y = x². Ihr Graph ist eine Parabel. Bei y = (x - 2)² + 1 liegt der Scheitelpunkt bei (2|1).\n\nPrüfe zuerst den Funktionstyp und welche Information gesucht ist. Setze Werte erst danach in die passende Gleichung ein.');
+ if(has(/biologie|bio|zelle|dna|genetik|fotosynthese|photosynthese|oekosystem|evolution|nervensystem/))return teach('🧬 BIOLOGIE – ZUSAMMENHÄNGE VERSTEHEN\n\nLerne nicht nur Begriffe, sondern auch Funktion und Beziehung. Bei einem Prozess notierst du Ausgangsstoffe, Ablauf und Ergebnis.\n\nPhotosynthese: Pflanzen nutzen Lichtenergie, Wasser und Kohlenstoffdioxid. Dabei entstehen Glucose und Sauerstoff.\nZellaufbau: Der Zellkern enthält DNA; Mitochondrien sind wichtige Orte der Zellatmung.\nGenetik: Ein Gen ist ein DNA-Abschnitt, der zur Ausprägung eines Merkmals beitragen kann.\n\nZeichne den Ablauf und beschrifte ihn aus dem Gedächtnis.');
+ if(has(/chemie|atom|moleku|reaktion|periodensystem|saeure|base|bindung/))return teach('⚗️ CHEMIE – STOFFE UND REAKTIONEN\n\nEin Atom besitzt einen Kern aus Protonen und Neutronen sowie eine Elektronenhülle. Die Protonenzahl bestimmt die Ordnungszahl.\n\nBei einer chemischen Reaktion werden Atome neu angeordnet. In einem geschlossenen System bleibt die Gesamtmasse erhalten.\n\nArbeite bei Reaktionsgleichungen systematisch: Stoffe links und rechts bestimmen, Formeln korrekt aufschreiben und anschließend die Anzahl jeder Atomsorte ausgleichen. Verändere dafür nur Koeffizienten vor den Formeln, nicht die Indizes.');
+ if(has(/physik|kraft|spannung|strom|widerstand|geschwindigkeit|energie|bewegung|optik/))return teach('🔭 PHYSIK – RECHNEN UND ERKLÄREN\n\n1. Gegebene Größen samt Einheiten notieren.\n2. Gesuchte Größe markieren.\n3. Passende Formel auswählen und bei Bedarf umstellen.\n4. Werte mit Einheiten einsetzen.\n5. Ergebnis auf Einheit und Plausibilität prüfen.\n\nBeispiele: Geschwindigkeit v = Strecke / Zeit. Spannung wird in Volt (V), Stromstärke in Ampere (A) gemessen. Erkläre zusätzlich, was die Formel physikalisch bedeutet.');
+ if(has(/geschichte|quelle|industrialisierung|nationalsozial|revolution|kalter krieg|demokratie/))return teach('🏛️ GESCHICHTE – QUELLEN UND URTEILE\n\nPrüfe bei einer Quelle: Wer hat sie wann erstellt? An wen richtet sie sich? In welcher Situation entstand sie? Welche Absicht könnte dahinterstehen?\n\nTrenne drei Ebenen: Inhalt der Quelle, Einordnung in den historischen Kontext und begründete Bewertung. Belege Aussagen mit konkreten Textstellen und unterscheide zeitgenössische Perspektive und spätere Rückschau.');
+ if(has(/erdkunde|geographie|klima|globalisierung|nachhalt|migration|demograph/))return teach('🌍 ERDKUNDE – RÄUMLICHE ZUSAMMENHÄNGE\n\nBeschreibe zuerst, wo etwas stattfindet und welche Merkmale sichtbar sind. Erkläre dann Ursachen und Folgen. Nutze Karten, Daten und Fachbegriffe als Belege.\n\nBeim Klimavergleich sind Temperatur und Niederschlag wichtig. Bei Globalisierung kannst du Warenströme, Menschen, Informationen und Kapital betrachten. Achte auf Gewinner, Nachteile und unterschiedliche Maßstabsebenen.');
+ if(has(/politik|wirtschaft|grundgesetz|grundrecht|markt|angebot und nachfrage|inflation|europaeische union/))return teach('⚖️ POLITIK UND WIRTSCHAFT\n\nUnterscheide Beschreibung, Erklärung und Bewertung. Bei einer Bewertung legst du Kriterien fest, prüfst verschiedene Interessen und Folgen und formulierst ein begründetes Urteil.\n\nGrundrechte schützen zentrale Freiheiten und die Menschenwürde. Wirtschaftliche Entscheidungen lassen sich unter anderem mit Angebot, Nachfrage, Knappheit und Anreizen untersuchen. Trenne Fakten von Meinungen.');
+ if(has(/informatik|programmier|algorithm|scratch|python|datenschutz|internet/))return teach('💻 INFORMATIK – SYSTEMATISCH DENKEN\n\nEin Algorithmus ist eine eindeutige Schrittfolge zur Lösung einer Aufgabe. Zerlege ein Problem in kleinere Teilprobleme, definiere Eingaben und Ausgaben und teste verschiedene Fälle.\n\nBeim Programmieren helfen sprechende Variablennamen, Einrückungen und kleine Tests. Prüfe auch Grenzfälle und behandle persönliche Daten sorgfältig.');
+ if(has(/kunst|musik|bildanalyse|komposition|kunstwerk/))return teach('🎨 KUNST UND MUSIK\n\nBeschreibe zuerst sachlich, was du wahrnimmst. Untersuche danach Gestaltungsmittel – zum Beispiel Farbe, Form, Perspektive, Rhythmus, Dynamik oder Instrumentierung – und erkläre ihre Wirkung. Begründe deine Deutung mit konkreten Beobachtungen.');
+ if(has(/sport|bewegung|ausdauer|koordination/))return teach('🏃 SPORT – THEORIE VERSTEHEN\n\nUnterscheide Ausdauer, Kraft, Schnelligkeit, Beweglichkeit und Koordination. Erkläre bei einer Bewegungsanalyse die Ausgangsposition, Bewegungsphasen und wichtige Technikmerkmale. Achte auf sichere Ausführung, Erholung und eine altersgerechte Belastung.');
+ if(has(/religion|ethik|philosoph|werte|gerechtigkeit|menschenwuerde/))return teach('🧭 ETHIK UND RELIGION\n\nStelle die Fragestellung neutral dar. Erkläre verschiedene Positionen fair, nenne ihre Begründungen und prüfe sie anhand nachvollziehbarer Kriterien. Unterscheide Beschreibung und eigenes Urteil und respektiere unterschiedliche Überzeugungen.');
+ if(has(/versteh|erklaer|was ist|wie funktioniert|unterschied|warum/))return teach('🔎 SO KLÄREN WIR EIN THEMA\n\nIch brauche noch das genaue Fach oder Stichwort, damit ich dir keine falschen Inhalte zuordne. Schreib zum Beispiel: „Biologie – Mitose“, „Mathe – quadratische Funktionen“ oder „Geschichte – Ursachen einer Revolution“.\n\nDann gehen wir so vor: 1. Grundidee, 2. wichtige Fachbegriffe, 3. Beispiel, 4. häufige Fehler, 5. kurze Kontrollfrage.');
+ return teach('Gute Frage. Schreib bitte Fach und Thema dazu, zum Beispiel: „Klasse '+level+' – Fach – Thema – das verstehe ich noch nicht“. Ich helfe dir beim Lösungsweg und erkläre, warum ein Schritt funktioniert. Bei einer Aufgabe kannst du auch deinen bisherigen Versuch mitschicken.');
 }
 let jaronHistory=[];
-async function askJaron(question){
- const input=$('jaronQuestion'),out=$('jaronAnswer'),button=$('askJaron'),q=(question||input.value).trim();
+function buildChatGPTPrompt(question){
+ const level=Number($('jaronGrade').value||grade||9);
+ const mode=$('jaronMode').value;
+ const modeText={
+  explain:'Erkläre das Thema verständlich und Schritt für Schritt.',
+  practice:'Stelle mir nacheinander Aufgaben. Warte jeweils auf meine Antwort und gib erst einen Hinweis, bevor du die Lösung verrätst.',
+  exam:'Erstelle einen Lernplan mit Kernwissen, typischen Aufgaben und einer kurzen Selbstkontrolle.',
+  feedback:'Prüfe meinen Lösungsweg fair. Zeige den ersten unklaren Schritt und erkläre, wie ich selbst weiterkomme.'
+ }[mode]||'Erkläre das Thema verständlich.';
+ return 'Du bist mein geduldiger, fachlich sorgfältiger Lerncoach für das Gymnasium in Niedersachsen. Ich bin in Klasse '+level+'.\n\nLernauftrag: '+modeText+'\n\nMeine Frage / mein Thema: '+question+'\n\nArbeitsweise: Antworte auf Deutsch, passe Wortschatz und Tiefe an Klasse '+level+' an, gliedere in kurze Abschnitte, erkläre Fachbegriffe, nutze korrekte Beispiele und zeige Rechen- oder Denkwege vollständig. Nenne typische Fehler und stelle am Ende eine kurze Kontrollfrage. Erfinde keine Lehrplanvorgaben oder Quellen. Wenn wichtige Angaben fehlen, stelle zuerst eine gezielte Rückfrage. Hilf mir beim Lernen, statt nur eine fertige Abgabe zu schreiben.';
+}
+async function prepareChatGPTPrompt(){
+ const q=$('jaronQuestion').value.trim();
+ if(!q){$('chatgptStatus').textContent='Gib zuerst oben eine Frage oder ein Thema ein.';$('jaronQuestion').focus();return}
+ const prompt=buildChatGPTPrompt(q);
+ $('chatgptPrompt').value=prompt;
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(prompt);$('chatgptStatus').textContent='Lernauftrag kopiert. Öffne ChatGPT Free und füge ihn dort ein.';return}
+  const temp=document.createElement('textarea');temp.value=prompt;temp.style.position='fixed';temp.style.opacity='0';document.body.append(temp);temp.select();
+  const ok=document.execCommand('copy');temp.remove();
+  $('chatgptStatus').textContent=ok?'Lernauftrag kopiert. Öffne ChatGPT Free und füge ihn dort ein.':'Lernauftrag vorbereitet. Markiere den Text im Feld und kopiere ihn manuell.';
+ }catch(error){$('chatgptStatus').textContent='Lernauftrag vorbereitet. Markiere den Text im Feld und kopiere ihn manuell.';}
+}
+function askJaron(question){
+ const input=$('jaronQuestion'),out=$('jaronAnswer'),q=(question||input.value).trim();
  if(!q){out.textContent='Schreib zuerst eine Frage in das Eingabefeld.';input.focus();return}
  if(q.length>1000){out.textContent='Bitte kürze deine Frage auf höchstens 1.000 Zeichen.';return}
- const messages=[...jaronHistory,{role:'user',content:q}].slice(-8);
- input.disabled=true;button.disabled=true;out.textContent='Jaron denkt nach …';
- try{
-  const response=await fetch('/api/jaron',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages})});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok||typeof data.answer!=='string'||!data.answer.trim())throw new Error('KI-Dienst nicht erreichbar');
-  const answer=data.answer.trim();
-  jaronHistory=[...messages,{role:'assistant',content:answer}].slice(-8);
-  out.textContent='Du: '+q+'\n\nJaron: '+answer;
-  $('jaronStatus').textContent='KI-Modus aktiv · Deine aktuelle Unterhaltung bleibt in diesem Tab.';
- }catch(error){
-  const answer=jaronReply(q);
-  jaronHistory=[...messages,{role:'assistant',content:answer}].slice(-8);
-  out.textContent='Du: '+q+'\n\nJaron (Offline-Lernmodus): '+answer+'\n\nDie KI-Serverfunktion ist auf dieser Website noch nicht erreichbar.';
-  $('jaronStatus').textContent='Offline-Modus aktiv · Für echte KI-Antworten muss die Website über Vercel mit OPENAI_API_KEY bereitgestellt werden.';
- }finally{
-  input.disabled=false;button.disabled=false;input.value='';input.focus();
- }
+ const answer=jaronReply(q);
+ jaronHistory=[...jaronHistory,{role:'user',content:q},{role:'assistant',content:answer}].slice(-8);
+ out.textContent='Du: '+q+'\n\nJaron (Offline-Lernmodus): '+answer;
+ $('jaronStatus').textContent='Offline-Lernmodus aktiv · Für offene Fragen kannst du denselben Auftrag an ChatGPT Free übergeben.';
+ input.value='';
 }
+$('copyChatGPTPrompt').onclick=prepareChatGPTPrompt;
+
 $('askJaron').onclick=()=>askJaron();
 $('jaronQuestion').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();askJaron()}});
-document.querySelectorAll('[data-jaron]').forEach(b=>b.onclick=()=>askJaron(b.dataset.jaron));
+document.querySelectorAll('[data-jaron]').forEach(b=>b.onclick=()=>{askJaron(b.dataset.jaron);$('chatgptPrompt').value=buildChatGPTPrompt(b.dataset.jaron)});
+$('jaronGrade').value=String(grade);
+$('jaronGrade').addEventListener('change',()=>{$('jaronStatus').textContent='Lernniveau auf Klasse '+$('jaronGrade').value+' eingestellt.'});
+$('jaronQuestion').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();askJaron()}});
 
 
 
