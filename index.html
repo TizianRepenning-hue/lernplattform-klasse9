@@ -134,9 +134,9 @@ button:disabled{cursor:not-allowed;opacity:.62}
 <h2>📁 Meine Klassen</h2>
 <p class="muted">Wähle deine Klassenstufe. Danach geht es wie gewohnt über Fach → Lerninhalte, Quizzes oder eigene Inhalte.</p>
 <div class="grid">
-<button class="card subject foldercard" id="grade9Folder"><span class="emoji">📁</span><h3>Neunte Klasse</h3><span class="muted">Fächer, Lerninhalte und Quizzes</span></button>
 <button class="card subject foldercard" id="grade7Folder"><span class="emoji">📁</span><h3>Siebte Klasse</h3><span class="muted">Grundlagen, Lerninhalte und Quizzes</span></button>
 <button class="card subject foldercard" id="grade8Folder"><span class="emoji">📁</span><h3>Achte Klasse</h3><span class="muted">Fachübersicht und Lernbereich</span></button>
+<button class="card subject foldercard" id="grade9Folder"><span class="emoji">📁</span><h3>Neunte Klasse</h3><span class="muted">Fächer, Lerninhalte und Quizzes</span></button>
 <button class="card subject foldercard" id="grade10Folder"><span class="emoji">📁</span><h3>Zehnte Klasse</h3><span class="muted">Vertiefung und Prüfungsvorbereitung</span></button>
 <button class="card subject foldercard" id="grade11Folder"><span class="emoji">📁</span><h3>Elfte Klasse</h3><span class="muted">Anspruchsvollere Aufgaben und Oberstufenmethoden</span></button>
 </div>
@@ -1184,6 +1184,7 @@ function jaronReply(raw){
  return teach('Gute Frage. Schreib bitte Fach und Thema dazu, zum Beispiel: „Klasse '+level+' – Fach – Thema – das verstehe ich noch nicht“. Ich helfe dir beim Lösungsweg und erkläre, warum ein Schritt funktioniert. Bei einer Aufgabe kannst du auch deinen bisherigen Versuch mitschicken.');
 }
 let jaronHistory=[];
+let lastJaronQuestion='';
 function buildChatGPTPrompt(question){
  const level=Number($('jaronGrade').value||grade||9);
  const mode=$('jaronMode').value;
@@ -1196,7 +1197,7 @@ function buildChatGPTPrompt(question){
  return 'Du bist mein geduldiger, fachlich sorgfältiger Lerncoach für das Gymnasium in Niedersachsen. Ich bin in Klasse '+level+'.\n\nLernauftrag: '+modeText+'\n\nMeine Frage / mein Thema: '+question+'\n\nArbeitsweise: Antworte auf Deutsch, passe Wortschatz und Tiefe an Klasse '+level+' an, gliedere in kurze Abschnitte, erkläre Fachbegriffe, nutze korrekte Beispiele und zeige Rechen- oder Denkwege vollständig. Nenne typische Fehler und stelle am Ende eine kurze Kontrollfrage. Erfinde keine Lehrplanvorgaben oder Quellen. Wenn wichtige Angaben fehlen, stelle zuerst eine gezielte Rückfrage. Hilf mir beim Lernen, statt nur eine fertige Abgabe zu schreiben.';
 }
 async function prepareChatGPTPrompt(){
- const q=$('jaronQuestion').value.trim();
+ const q=$('jaronQuestion').value.trim()||lastJaronQuestion;
  if(!q){$('chatgptStatus').textContent='Gib zuerst oben eine Frage oder ein Thema ein.';$('jaronQuestion').focus();return}
  const prompt=buildChatGPTPrompt(q);
  $('chatgptPrompt').value=prompt;
@@ -1211,6 +1212,8 @@ function askJaron(question){
  const input=$('jaronQuestion'),out=$('jaronAnswer'),q=(question||input.value).trim();
  if(!q){out.textContent='Schreib zuerst eine Frage in das Eingabefeld.';input.focus();return}
  if(q.length>1000){out.textContent='Bitte kürze deine Frage auf höchstens 1.000 Zeichen.';return}
+ lastJaronQuestion=q;
+ $('chatgptPrompt').value=buildChatGPTPrompt(q);
  const answer=jaronReply(q);
  jaronHistory=[...jaronHistory,{role:'user',content:q},{role:'assistant',content:answer}].slice(-8);
  out.textContent='Du: '+q+'\n\nJaron (Offline-Lernmodus): '+answer;
