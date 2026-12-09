@@ -292,11 +292,11 @@ async function refreshLeaderboard(){
  else{leaderboardError='';leaderboardCache=data||[]}
  renderLeaderboard();
 }
-async function awardPoint(key){
+async function awardPoint(key,selectedAnswer){
  if(!key)return false;
  if(!currentUser&&awardedKeys.has(key))return false;
  if(currentUser&&supabaseClient){
-  const {data,error}=await supabaseClient.rpc('award_quiz_point',{p_award_key:key});
+  const {data,error}=await supabaseClient.rpc('award_quiz_point',{p_award_key:key,p_selected_answer:selectedAnswer});
   if(error){setAuthStatus('Quizpunkt konnte nicht synchronisiert werden. '+error.message);return false}
   pts=Number(data)||0;
  }else{
@@ -510,7 +510,7 @@ function showSubjectFolder(type){
      if(ok){
       feedback.textContent='Richtig! Gut gemacht.';feedback.style.color='#16865b';
       el.querySelectorAll('.answers button').forEach(x=>x.disabled=true);
-      done.add(key);await persistProgress();await awardPoint('quiz-'+key);renderSubjects();
+      done.add(key);await persistProgress();await awardPoint('quiz-'+key,j);renderSubjects();
      }else{
       feedback.textContent='Noch nicht ganz. Lies die Erklärung im Lerninhalte-Ordner und versuche es erneut.';
       feedback.style.color='#bd4545';
@@ -545,7 +545,7 @@ function quiz(target,num){
   target.innerHTML='<div class="quiz"><small class="muted">'+(i+1)+'/'+num+' · '+o.s+'</small><h3>'+l.q+'</h3><div class="answers">'+l.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div></div>';
   target.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
    let ok=+b.dataset.a===l.correct;
-   if(ok){score++;await awardPoint('quiz-g'+o.grade+'-'+o.s+o.index)}
+   if(ok){score++;await awardPoint('quiz-g'+o.grade+'-'+o.s+o.index,j)}
    target.querySelector('.feedback').textContent=ok?'Richtig!':'Richtige Antwort: '+l.a[l.correct];
    target.querySelectorAll('button').forEach(x=>x.disabled=true);
    let next=document.createElement('button');next.className='btn';next.textContent='Weiter';next.onclick=()=>{i++;draw()};
