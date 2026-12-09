@@ -22,14 +22,14 @@ Im Supabase-Dashboard unter **Authentication → URL Configuration** die tatsäc
 
 `https://tizianrepenning-hue.github.io/lernplattform-klasse9/`
 
-Nur verwenden, wenn das Projekt tatsächlich unter dieser Adresse läuft. Bei einer anderen Domain die echte Adresse eintragen. Email confirmation kann eingeschaltet bleiben. Nach der Registrierung muss dann der Bestätigungslink aus der E-Mail geöffnet werden, bevor die Anmeldung funktioniert.
+Nur verwenden, wenn das Projekt tatsächlich unter dieser Adresse läuft. Bei einer anderen Domain die echte Adresse eintragen. Trage dieselbe Adresse zusätzlich unter **Redirect URLs** ein (bei Bedarf mit `/**` am Ende). Email confirmation kann eingeschaltet bleiben. Nach der Registrierung muss dann der Bestätigungslink aus der E-Mail geöffnet werden, bevor die Anmeldung funktioniert.
 
 ## 3. So funktioniert die Anmeldung
 
 - **Konto erstellen:** Spitzname, E-Mail und ein starkes, einzigartiges Passwort eingeben.
 - **Anmelden:** Dasselbe Konto kann auf einem weiteren Gerät verwendet werden.
 - **Passwort zurücksetzen:** Die E-Mail-Adresse eingeben und den zugesandten Link verwenden.
-- **Abmelden:** Beendet die Sitzung auf diesem Gerät. Andere angemeldete Geräte bleiben standardmäßig angemeldet.
+- **Abmelden:** Beendet nur die Sitzung auf diesem Gerät. Andere angemeldete Geräte bleiben angemeldet. In Supabase unter **Authentication → Sessions** die Option **Single session per user** ausgeschaltet lassen, damit mehrere Geräte parallel angemeldet bleiben können.
 
 Bitte als Spitzname nur einen erfundenen Nutzernamen verwenden, nicht den vollständigen Namen, die Schule oder andere persönliche Angaben. Passwörter niemals teilen oder in ein GitHub-Repository schreiben.
 
