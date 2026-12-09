@@ -151,7 +151,7 @@ main{width:min(100%,1900px);max-width:1900px;margin:0 auto;padding:clamp(20px,3v
 <h3>📷 Buchseite einlesen</h3>
 <p class="muted">Lade ein Foto oder eine PDF-Seite hoch. Der Browser versucht, den Text zu erkennen. Prüfe das Ergebnis und nutze nur Inhalte, die du verwenden darfst.</p>
 <input id="bookFile" type="file" accept="image/*,.pdf,application/pdf">
-<input id="cameraFile" type="file" accept="image/*" capture="environment" hidden>
+<input id="cameraFile" type="file" accept="image/*" capture="environment" aria-label="Foto mit der Kamera aufnehmen" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;left:-10000px">
 <div class="tools">
 <button class="btn" id="openCamera" type="button">📸 Kamera öffnen</button>
 <button class="btn alt" id="scanBook" type="button">Text erkennen</button>
@@ -854,7 +854,7 @@ $('makeAiTopic').onclick=async()=>{
  finally{button.disabled=false}
 };
 $('scanBook').onclick=scanBook;
-$('openCamera').onclick=()=>{$('cameraFile').click()};
+$('openCamera').onclick=()=>{const camera=$('cameraFile');camera.value='';try{camera.click();$('scanStatus').textContent='Kamera oder Fotoauswahl sollte sich jetzt öffnen. Falls nichts passiert, prüfe die Website-Berechtigungen oder nutze „Foto/PDF auswählen“.'}catch(error){$('scanStatus').textContent='Kamera konnte nicht geöffnet werden. Bitte nutze „Foto/PDF auswählen“. '+(error.message||'')}};
 $('cameraFile').onchange=()=>{
  const file=$('cameraFile').files?.[0];if(!file)return;
  try{
