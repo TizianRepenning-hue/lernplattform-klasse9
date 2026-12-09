@@ -7,13 +7,17 @@ textarea.freeanswer,.jaron input{width:100%;padding:11px;border:1px solid #dfe3e
 .jaron input{min-height:0;margin:8px 0}.jaronlog{padding:10px;background:white;border-radius:9px;margin-top:9px;min-height:42px}
 .extra{border-left:3px solid #655be0;padding:9px 12px;background:#f4f3ff;border-radius:7px;margin:10px 0}
 .grade7{margin:18px 0}.grade7 .card{border-color:#d6e8df}.grade7 .answers button{width:100%}
-</style></head><body><header><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 9</h1><p>Deine Lernplattform für die 9. Klasse: Themen wiederholen, Wissen testen und deinen Fortschritt festhalten.</p> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
+.language-labs{margin:18px 0;padding:20px;border:1px solid #dedcff;border-radius:17px;background:#f8f7ff}.labquestion{background:white;border:1px solid #e3e7f1;border-radius:12px;padding:14px;margin:12px 0;min-height:80px}.labquestion .answers{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.labquestion button:disabled{opacity:.65}.labfeedback{font-weight:700;min-height:24px;margin-top:8px}.grade7 .card{min-width:0}</style></head><body><header><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 9</h1><p>Deine Lernplattform für die 9. Klasse: Themen wiederholen, Wissen testen und deinen Fortschritt festhalten.</p> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
 <button class="btn active" id="grade9btn">Klasse 9</button><button class="btn alt" id="grade7btn">Klasse 7</button>
 <button class="btn alt" id="easyMode">Leicht</button><button class="btn alt" id="hardMode">Anspruchsvoll</button>
 </div></header><main>
 <div class="stats"><div class="card"><strong id="done">0</strong><span class="muted">Themen erledigt</span></div><div class="card"><strong id="points">0</strong><span class="muted">Quizpunkte</span></div><div class="card"><strong>15</strong><span class="muted">Fächer</span></div></div>
 <section class="jaron" id="jaronBox"><h2>🤖 Jaron – dein Lernhelfer</h2><p class="muted">Stell eine Frage zu einem Schulthema. Jaron antwortet sofort mit kurzen Erklärungen und Lerntipps.</p><input id="jaronQuestion" placeholder="z. B. Wie löse ich eine lineare Gleichung?"><button class="btn" id="askJaron">Jaron fragen</button><div class="jaronlog" id="jaronAnswer">Hi! Ich bin Jaron. Schreib mir, wobei du Hilfe brauchst.</div></section>
-<section class="grade7 card hidden" id="grade7area"><h2>Klasse 7 – Grundlagen stärken</h2><p class="muted">Ein eigener Lernbereich mit kurzen Erklärungen, Übungsaufgaben und direktem Feedback.</p><div class="grid" id="grade7cards"></div></section>
+<section class="grade7 card hidden" id="grade7area"><h2>Klasse 7 – Grundlagen stärken</h2><p class="muted">Ein eigener Lernbereich mit kurzen Erklärungen, Übungsaufgaben und direktem Feedback.</p>
+<div class="language-labs">
+<h3>🇪🇸 Spanisch – Klasse 7</h3><p class="muted">Vokabeln, ser/estar, gustar, Verben und Alltagssprache mit Sofortfeedback.</p><button class="btn" id="spanish7next">Neue Spanisch-Aufgabe</button><div class="labquestion" id="spanish7question"></div>
+<h3 style="margin-top:24px">📚 Deutsch – Rechtschreibtrainer</h3><p class="muted">Übe das/dass, Großschreibung, Kommas, Wortarten und typische Rechtschreibfallen.</p><button class="btn" id="spelling7next">Neue Rechtschreib-Aufgabe</button><div class="labquestion" id="spelling7question"></div>
+</div><div class="grid" id="grade7cards"></div></section>
 <div class="tools"><input id="search" placeholder="Fach oder Thema suchen …"><select id="filter"><option value="all">Alle Fächer</option><option value="lang">Sprachen</option><option value="stem">Mathe & Naturwissenschaften</option><option value="soc">Gesellschaft</option><option value="other">Kreativ & Weitere</option></select></div>
 <h2>Deine Fächer</h2><div class="grid" id="subjects"></div>
 <section class="card hidden" id="detail" style="margin-top:22px"><button class="btn alt" id="back">← Alle Fächer</button><h2 id="heading"></h2><p class="muted" id="intro"></p><div id="lessons"></div></section>
@@ -37,6 +41,36 @@ const S=[
 ['Religion / Werte und Normen','🕊️','soc','Ethik, Weltanschauungen und Verantwortung','Ethisches Urteil|Ein ethisches Urteil wägt Werte, Folgen und Perspektiven ab und begründet eine Entscheidung.|Was gehört dazu?|Bauchgefühl;Abwägung und Begründung;Mehrheit ungeprüft|1','Toleranz|Toleranz bedeutet, andere Überzeugungen zu respektieren, solange die Rechte anderer geachtet werden.|Was bedeutet Toleranz?|Jede Meinung teilen;Andere Überzeugungen respektieren;Nie Fragen stellen|1'],
 ['Sport','🏃','other','Bewegung, Training und Fairness','Ausdauer|Ausdauer ist die Fähigkeit, eine Belastung über längere Zeit aufrechtzuerhalten. Erholung gehört zu gesundem Training.|Was beschreibt Ausdauer?|Belastung länger aufrechterhalten;Nur Maximalkraft;Beweglichkeit|0','Fair Play|Fair Play bedeutet Regeln einzuhalten, andere zu respektieren und Verantwortung zu übernehmen.|Was passt dazu?|Regeln brechen;Respektvoll umgehen;Andere ausschließen|1']
 ];
+
+S[0].push(
+'Kommasetzung|Nebensätze werden durch Kommas abgetrennt.|Welcher Satz ist richtig?|Ich glaube dass du kommst.;Ich glaube, dass du kommst.;Ich, glaube dass du kommst.|1',
+'Das oder dass?|„Das“ ist Artikel oder Pronomen; „dass“ leitet einen Nebensatz ein.|Welche Form stimmt?|Ich hoffe, dass du kommst.;Ich hoffe, das du kommst.;Ich hoffe dass, du kommst.|0',
+'Großschreibung|Nomen und nominalisierte Verben werden großgeschrieben.|Welche Form ist richtig?|beim lesen;beim Lesen;Beim lesen|1',
+'Direkte Rede|Wörtliche Rede wird mit Anführungszeichen und passender Zeichensetzung markiert.|Welche Form ist richtig?|Sie sagte: „Ich komme später.“;Sie sagte „Ich komme später“.;Sie sagte, „Ich komme später.“|0',
+'Wortarten|Adjektive beschreiben Eigenschaften.|Welche Wortart ist „freundlich“?|Nomen;Verb;Adjektiv|2',
+'Satzglieder|Die Umstellprobe hilft, Satzglieder zu erkennen.|Was ist das Subjekt in „Mia liest ein Buch“?|Mia;liest;ein Buch|0',
+'Aktiv und Passiv|Im Passiv steht die Handlung im Vordergrund.|Welcher Satz ist Passiv?|Der Ball wird geworfen.;Mia wirft den Ball.;Mia wirft weit.|0',
+'Textanalyse|Eine Analyse untersucht Inhalt, Aufbau und Sprache mit Textbelegen.|Was gehört in eine Analyse?|Nur Nacherzählung;Aussage mit Textbeleg;Meinung ohne Beleg|1',
+'Stilmittel|Eine Metapher ist ein bildhafter Ausdruck.|Was ist eine Metapher?|Bildhafter Ausdruck;Frage;Reim|0',
+'Argumentation|Ein Gegenargument berücksichtigt eine andere Position.|Wozu dient ein Gegenargument?|Andere Sicht berücksichtigen;Thema wechseln;Belege vermeiden|0'
+);
+S.push(['Spanisch','🇪🇸','lang','Vocabulario · gramática · lectura · conversación',
+'Saludos|„Buenos días“ bedeutet Guten Morgen oder Guten Tag.|Was bedeutet „¿Cómo te llamas?“|Wie heißt du?;Wie alt bist du?;Wo wohnst du?|0',
+'Ser und estar|Ser beschreibt oft Identität und Eigenschaften; estar häufig Ort oder Zustand.|Madrid ___ en España.|es;está;soy|1',
+'Artikel|Spanische Nomen haben meist grammatisches Geschlecht.|Welcher Artikel passt zu „casa“?|el;la;los|1',
+'Verben auf -ar|Bei yo endet das Präsens regelmäßiger -ar-Verben auf -o.|Wie heißt hablar für tú?|hablas;habla;hablo|0',
+'Ser Formen|Soy, eres, es, somos, sois und son sind Formen von ser.|Nosotros ___ estudiantes.|son;somos;sois|1',
+'Estar Formen|Estar wird oft für Aufenthaltsorte und Zustände verwendet.|Yo ___ en casa.|estoy;soy;estás|0',
+'Gustar|Das Verb richtet sich nach der Sache, die gefällt.|Me ___ las películas.|gusta;gustan;gusto|1',
+'Adjektive|Adjektive passen sich in Zahl und oft im Geschlecht an.|las chicas ___|alto;altos;altas|2',
+'Fragewörter|Dónde fragt nach einem Ort, cuándo nach Zeit.|Welches Wort fragt nach einem Ort?|cuándo;dónde;quién|1',
+'Verneinung|No steht direkt vor dem konjugierten Verb.|Wie sagst du „Ich spreche nicht“?|No hablo.;Hablo no.;No hablar.|0',
+'Familia|Madre bedeutet Mutter, padre Vater, hermano Bruder.|Was bedeutet hermana?|Bruder;Schwester;Mutter|1',
+'Uhrzeit|„¿Qué hora es?“ fragt nach der Uhrzeit.|Wie sagt man „Es ist ein Uhr“?|Son la una.;Es la una.;Está una.|1',
+'Zukunft|Ir a + Infinitiv drückt eine nahe Zukunft oder Absicht aus.|„Voy a comer“ bedeutet …|Ich habe gegessen.;Ich werde essen.;Ich esse nie.|1',
+'Leseverstehen|Schlüsselwörter und Kontext helfen beim Verstehen.|Was hilft zuerst?|Jedes Wort sofort nachschlagen;Aufgabe und Schlüsselwörter lesen;Text ignorieren|1',
+'Alltag|„¿Cuánto cuesta?“ fragt nach dem Preis.|Was bedeutet „¿Cuánto cuesta?“|Wie spät ist es?;Wie viel kostet es?;Wo ist der Bahnhof?|1'
+]);
 const done=new Set(JSON.parse(localStorage.getItem('lw9done')||'[]'));let pts=+(localStorage.getItem('lw9pts')||0);const $=x=>document.getElementById(x);
 function parse(raw){let p=raw.split('|');return {title:p[0],text:p[1],q:p[2],a:p[3].split(';'),correct:+p[4]}}
 function stats(){$('done').textContent=done.size;$('points').textContent=pts}
@@ -59,5 +93,38 @@ function setMode(m){mode=m;$('easyMode').classList.toggle('active',m==='easy');$
 $('easyMode').onclick=()=>setMode('easy');$('hardMode').onclick=()=>setMode('hard');
 $('askJaron').onclick=()=>{const q=$('jaronQuestion').value.trim().toLowerCase(),out=$('jaronAnswer');if(!q){out.textContent='Schreib zuerst eine Frage.';return}let a='Geh Schritt für Schritt vor: Markiere die wichtigen Informationen, überlege, welches Fachwissen passt, und prüfe dein Ergebnis. Schreib mir gern eine genauere Frage.';if(/gleichung|mathe|funktion|bruch|prozent/.test(q))a='Mathe-Tipp: Notiere zuerst, was gegeben und gesucht ist. Bei Gleichungen machst du auf beiden Seiten dieselbe Rechenoperation. Bei Brüchen hilft es, einen gemeinsamen Nenner zu finden.';else if(/englisch|grammar|present|past/.test(q))a='Englisch-Tipp: Achte zuerst auf das Zeitwort und das Subjekt. Im simple present bekommt he/she/it meistens ein -s. Im simple past verwendest du bei regelmäßigen Verben -ed.';else if(/deutsch|erörter|argument|satz/.test(q))a='Deutsch-Tipp: Eine gute Antwort hat eine klare Aussage, eine Begründung und möglichst ein Beispiel. Lies am Ende, ob dein Text logisch aufgebaut ist.';else if(/bio|zelle|dna|pflanz/.test(q))a='Bio-Tipp: Erkläre Fachbegriffe in eigenen Worten und verbinde sie mit ihrer Funktion. Bei Prozessen hilft eine Reihenfolge mit Pfeilen.';else if(/chem|atom|reaktion/.test(q))a='Chemie-Tipp: Unterscheide Stoffe und Teilchen. Bei Reaktionen werden Atome neu angeordnet; in einem geschlossenen System bleibt die Gesamtmasse erhalten.';else if(/physik|kraft|strom|spannung/.test(q))a='Physik-Tipp: Schreibe bekannte Größen mit Einheiten auf. Wähle dann eine passende Formel und prüfe, ob die Einheit des Ergebnisses stimmt.';out.textContent=a};
 
+
+const spanish7=[
+['Wie sagst du „Guten Morgen“?',['Buenas noches','Buenos días','Hasta luego'],1,'Buenos días heißt Guten Morgen.'],
+['Was bedeutet hermano?',['Bruder','Schwester','Vater'],0,'Hermano bedeutet Bruder.'],
+['Yo ___ español.',['hablas','hablo','habla'],1,'Bei yo endet hablar auf -o.'],
+['___ libro',['la','el','las'],1,'Libro ist männlich: el libro.'],
+['Was bedeutet dónde?',['wann','wo','wer'],1,'Dónde fragt nach einem Ort.'],
+['Ella ___ simpática.',['es','soy','están'],0,'Ser beschreibt hier eine Eigenschaft.'],
+['Was heißt gracias?',['Bitte','Danke','Hallo'],1,'Gracias bedeutet Danke.'],
+['Me ___ la música.',['gustan','gusta','gusto'],1,'La música ist Singular: me gusta.'],
+['Tengo trece años.',['Ich bin dreizehn Jahre alt.','Ich habe Bücher.','Ich wohne hier.'],0,'Das Alter wird mit tener ausgedrückt.'],
+['Vivo en Alemania.',['Ich wohne in Deutschland.','Ich komme aus Spanien.','Ich lerne Deutsch.'],0,'Vivir en bedeutet wohnen in.']
+];
+const spelling7=[
+['Wähle die richtige Schreibweise.',['Ich hoffe, das du kommst.','Ich hoffe, dass du kommst.'],1,'Dass leitet hier einen Nebensatz ein.'],
+['Welche Form ist korrekt?',['beim lesen','beim Lesen'],1,'Nominalisierte Verben werden großgeschrieben.'],
+['Welche Schreibweise stimmt?',['Fieleicht','Vielleicht'],1,'Richtig ist vielleicht.'],
+['Wähle die richtige Form.',['wiedersehen','widersehen'],0,'Wiedersehen bedeutet erneut sehen.'],
+['Welcher Satz hat das Komma richtig?',['Wenn es regnet, bleiben wir drin.','Wenn es regnet bleiben, wir drin.'],0,'Ein vorangestellter Nebensatz wird abgetrennt.'],
+['Welche Form stimmt?',['Rhytmus','Rhythmus'],1,'Richtig ist Rhythmus.'],
+['Wähle richtig.',['seid ihr fertig?','seit ihr fertig?'],0,'Seid ist eine Form von sein.'],
+['Welche Form ist richtig?',['im Allgemeinen','im allgemeinen'],0,'Allgemeinen wird hier großgeschrieben.'],
+['Wähle das richtige Wort.',['Das Fahrrad ist neu.','Dass Fahrrad ist neu.'],0,'Das ist hier ein Artikel.'],
+['Welche Form stimmt?',['nähmlich','nämlich'],1,'Richtig ist nämlich.'],
+['Wähle richtig.',['Ich weiß, dass du lernst.','Ich weiß das du lernst.'],0,'Vor dem dass-Nebensatz steht ein Komma.'],
+['Welche Schreibweise stimmt?',['interessant','interesant'],0,'Interessant wird mit doppeltem s geschrieben.']
+];
+function drawLab(root,bank,index){const x=bank[index%bank.length];root.innerHTML='<h4>'+x[0]+'</h4><div class="answers">'+x[1].map((v,i)=>'<button data-lab="'+i+'">'+v+'</button>').join('')+'</div><div class="labfeedback"></div>';root.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.lab===x[2],f=root.querySelector('.labfeedback');f.textContent=(ok?'Richtig! ':'Noch nicht. ')+x[3];f.style.color=ok?'#16865b':'#bd4545';root.querySelectorAll('button').forEach(z=>z.disabled=true)})}
+let s7i=0,r7i=0;
+function drawLangLabs(){drawLab($('spanish7question'),spanish7,s7i);drawLab($('spelling7question'),spelling7,r7i)}
+$('spanish7next').onclick=()=>{s7i++;drawLangLabs()};
+$('spelling7next').onclick=()=>{r7i++;drawLangLabs()};
+const originalRender7=render7;render7=function(){originalRender7();drawLangLabs()};
 render();stats();
 </script></body></html>
