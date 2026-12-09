@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lernwerk 7 &amp; 9 – Gymnasium Niedersachsen</title><style>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lernwerk 7–11 – Gymnasium Niedersachsen</title><style>
 :root{font-family:system-ui,sans-serif;color:#18213a;background:#f4f6fb}*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(120deg,#29256f,#655be0);color:white;padding:38px max(20px,calc((100% - 1050px)/2))}h1{font-size:clamp(2.2rem,6vw,3.5rem);margin:5px 0}header p{max-width:680px;color:#e6e3ff}main{max-width:1050px;margin:auto;padding:24px 18px}.stats,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}.card{background:white;border:1px solid #e3e7f1;border-radius:15px;padding:17px}.stats{grid-template-columns:repeat(3,1fr);margin-bottom:20px}.stats strong{font-size:1.6rem;display:block}.muted{color:#69738a;font-size:.92rem}.tools{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}.tools input,.tools select{padding:12px;border:1px solid #dfe3ed;border-radius:10px;font:inherit;background:white}.tools input{flex:1;min-width:220px}.subject{cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;transition:.15s}.subject:hover{border-color:#8f88ed;transform:translateY(-2px)}.subject h3{margin:7px 0 2px}.emoji{font-size:1.8rem}.bar{height:7px;background:#eceefa;border-radius:10px;margin:12px 0 5px}.bar span{display:block;height:100%;background:#655be0;border-radius:10px}.btn{border:0;border-radius:9px;padding:10px 14px;background:#5146d8;color:white;font-weight:650;cursor:pointer}.btn.alt{background:#eeedff;color:#3730a3}.lesson{margin:10px 0}.quiz{background:#f7f7ff;border:1px solid #e4e1ff;border-radius:12px;padding:14px;margin-top:12px}.answers{display:grid;gap:8px;margin:10px 0}.answers button{background:white;border:1px solid #dfe3ed;border-radius:9px;padding:10px;text-align:left;font:inherit;cursor:pointer}.feedback{font-weight:650;min-height:24px}.hidden{display:none}footer{max-width:1050px;margin:auto;padding:0 18px 35px;color:#69738a;font-size:.85rem}@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stats .card:last-child{grid-column:span 2}}
 
 .gradebar{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.gradebar .btn.active{background:#29256f;color:white}
@@ -84,7 +84,19 @@ main{width:min(100%,1900px);max-width:1900px;margin:0 auto;padding:clamp(20px,3v
 .lesson .lesson-expansion{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 @media(min-width:1500px){#lessons{grid-template-columns:repeat(2,minmax(0,1fr))}#lessons>.lesson,#lessons>.btn{grid-column:1/-1}}
 @media(max-width:650px){main{padding:14px 10px}.stats{grid-template-columns:1fr}.stats>.card{padding:15px}#gradeFolders>.grid,#subjects,.subjectfolders{grid-template-columns:1fr}#lessons{grid-template-columns:1fr}.lesson{padding:18px}}
-</style></head><body><header><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 7 &amp; 9</h1><p>Dein digitaler Lernraum für Klasse 7 und 9: verstehen, üben, wiederholen und eigene Lernmaterialien aufbauen.</p> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
+
+:focus-visible{outline:3px solid #d08b22!important;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.62}
+.gradefolders>.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.gradefolders .foldercard{min-height:170px;position:relative;overflow:hidden}
+.gradefolders .foldercard:after{content:"";position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(90deg,#176b61,#75b6a8);opacity:.75}
+.grade-notice{background:#f0f7f5;border:1px solid #d7e9e3;border-radius:11px;padding:12px 14px;line-height:1.55}
+.subject-progress{display:block;width:100%;height:7px;margin-top:12px;background:#e8efed;border-radius:99px;overflow:hidden}
+.subject-progress>span{display:block;height:100%;background:#318575;border-radius:99px;transition:width .25s ease}
+@media(max-width:650px){.gradefolders>.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media print{header .gradebar,.tools,.btn,.authpanel,#jaronBox{display:none!important}body,main{background:white!important;max-width:none!important}.card,.lesson{box-shadow:none!important;break-inside:avoid}}
+</style></head><body><header><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 7–11</h1><p>Dein Lernraum für die Klassen 7 bis 11: Grundlagen verstehen, Wissen vertiefen, selbstständig üben und den Lernfortschritt im Blick behalten.</p> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
 <button class="btn active" id="easyMode">Leicht</button><button class="btn alt" id="hardMode">Anspruchsvoll</button>
 </div></header><main>
 <section class="card authpanel">
@@ -110,15 +122,19 @@ main{width:min(100%,1900px);max-width:1900px;margin:0 auto;padding:clamp(20px,3v
 </div></section>
 <section class="card gradefolders" id="gradeFolders">
 <h2>📁 Meine Klassen</h2>
-<p class="muted">Öffne zuerst deine Klassenstufe, danach ein Fach und dort Lerninhalte oder Quizzes.</p>
+<p class="muted">Wähle deine Klassenstufe. Danach geht es wie gewohnt über Fach → Lerninhalte, Quizzes oder eigene Inhalte.</p>
 <div class="grid">
 <button class="card subject foldercard" id="grade9Folder"><span class="emoji">📁</span><h3>Neunte Klasse</h3><span class="muted">Fächer, Lerninhalte und Quizzes</span></button>
 <button class="card subject foldercard" id="grade7Folder"><span class="emoji">📁</span><h3>Siebte Klasse</h3><span class="muted">Grundlagen, Lerninhalte und Quizzes</span></button>
+<button class="card subject foldercard" id="grade8Folder"><span class="emoji">📁</span><h3>Achte Klasse</h3><span class="muted">Fachübersicht und Lernbereich</span></button>
+<button class="card subject foldercard" id="grade10Folder"><span class="emoji">📁</span><h3>Zehnte Klasse</h3><span class="muted">Vertiefung und Prüfungsvorbereitung</span></button>
+<button class="card subject foldercard" id="grade11Folder"><span class="emoji">📁</span><h3>Elfte Klasse</h3><span class="muted">Anspruchsvollere Aufgaben und Oberstufenmethoden</span></button>
 </div>
 </section>
 <section class="card hidden" id="subjectBrowser" style="margin-top:18px">
 <button class="btn alt" id="backToFolders">← Klassenordner</button>
 <h2 id="classTitle">📁 Fächer</h2>
+<p class="muted grade-notice" id="gradeNotice" aria-live="polite"></p>
 <div class="tools"><input id="search" placeholder="Fach oder Thema suchen …"><select id="filter"><option value="all">Alle Fächer</option><option value="lang">Sprachen</option><option value="stem">Mathe & Naturwissenschaften</option><option value="soc">Gesellschaft</option><option value="other">Kreativ & Weitere</option></select></div>
 <div class="grid" id="subjects"></div>
 </section>
@@ -191,7 +207,7 @@ main{width:min(100%,1900px);max-width:1900px;margin:0 auto;padding:clamp(20px,3v
 <section class="card" style="margin-top:22px"><h2>Gemischter Wissenstest</h2><p class="muted">10 Fragen aus verschiedenen Fächern.</p><button class="btn" id="mix">Quiz starten</button><div id="mixArea"></div></section>
 <section class="card rankpanel" style="margin-top:18px"><h2>🏆 Rangliste</h2><p class="muted">Globale Rangliste: Verglichen werden die Quizpunkte aller angemeldeten Konten. Angezeigt wird nur dein gewählter Spitzname.</p><ol id="rankList" class="rankList"></ol></section>
 <section class="card" style="margin-top:18px"><h2>So lernst du effektiv</h2><ul><li>Lies die kurze Erklärung aufmerksam.</li><li>Beantworte die Quizfrage ohne nachzusehen.</li><li>Markiere das Thema als gelernt und wiederhole es später.</li></ul><p class="muted">Hinweis: Diese Plattform bietet eine allgemeine Lernbasis. Die genauen Unterrichtsinhalte und Reihenfolgen können je nach Schule und Lehrkraft abweichen. Ergänze sie mit deinen Schulbüchern und Unterrichtsnotizen.</p></section>
-</main><footer>Lernwerk 7 &amp; 9 · Lernen in kleinen Schritten</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</main><footer>Lernwerk 7–11 · Lernen in kleinen Schritten</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const S=[
 ['Deutsch','📚','lang','Sprache, Literatur und Texte','Argumentation|Eine Erörterung braucht eine klare These, passende Argumente und Beispiele sowie ein begründetes Fazit.|Was gehört zu einem guten Argument?|Behauptung, Begründung und Beispiel;Nur eine Meinung;Viele Fremdwörter|0','Kurzgeschichten|Achte bei Kurzgeschichten auf Figuren, Konflikt, Wendepunkt und einen möglichen offenen Schluss.|Was ist typisch für viele Kurzgeschichten?|Eine lange Vorgeschichte;Ein offener Schluss;Viele Kapitel|1','Grammatik|Nebensätze werden oft durch Konjunktionen oder Relativpronomen eingeleitet.|Welches Wort leitet häufig einen Kausalsatz ein?|weil;obwohl;damit|0'],
@@ -601,7 +617,7 @@ function parse(raw){let p=raw.split('|');return {title:p[0],text:p[1],q:p[2],a:p
 function stats(){
  $('done').textContent=done.size;
  $('points').textContent=pts;
- $('subjectCount').textContent=(grade===9?S.length:grade7Subjects().length);
+ $('subjectCount').textContent=currentSubjects().length;
  renderLeaderboard();
 }
 let grade=9;
@@ -696,19 +712,25 @@ function grade7Subjects(){
  });
  return subjects;
 }
-function currentSubjects(){return grade===9?S:grade7Subjects()}
+function currentSubjects(){return grade===7?grade7Subjects():S;}
 function openClass(n){
  grade=n;
+ $('jaronGrade').value=String(n);
  $('gradeFolders').classList.add('hidden');
  $('subjectBrowser').classList.remove('hidden');
  $('detail').classList.add('hidden');
- $('classTitle').textContent=n===9?'📁 Neunte Klasse – Fächer':'📁 Siebte Klasse – Fächer';
+ const names={7:'Siebte',8:'Achte',9:'Neunte',10:'Zehnte',11:'Elfte'};
+ $('classTitle').textContent='📁 '+names[n]+' Klasse – Fächer';
+ $('gradeNotice').textContent=n===7?'Für Klasse 7 gibt es einen eigenen Grundlagenbereich. Gleiche Themen mit deinem Unterricht ab.':n===9?'Die Fachsammlung enthält den bisherigen Lernwerk-Themenbestand für Klasse 9.':'Startbestand für Klasse '+n+': Die Fachübersicht ist verfügbar, aber einzelne Themen sind noch nicht vollständig jahrgangsspezifisch kuratiert. Nutze sie als Übungsbasis und gleiche sie mit deinem Unterricht ab.';
  $('search').value='';$('filter').value='all';
  renderSubjects();stats();
  $('subjectBrowser').scrollIntoView({behavior:'smooth'});
 }
 $('grade9Folder').onclick=()=>openClass(9);
 $('grade7Folder').onclick=()=>openClass(7);
+$('grade8Folder').onclick=()=>openClass(8);
+$('grade10Folder').onclick=()=>openClass(10);
+$('grade11Folder').onclick=()=>openClass(11);
 $('backToFolders').onclick=()=>{
  $('subjectBrowser').classList.add('hidden');$('detail').classList.add('hidden');
  $('gradeFolders').classList.remove('hidden');$('gradeFolders').scrollIntoView({behavior:'smooth'});
@@ -726,7 +748,9 @@ function renderSubjects(){
   const title=document.createElement('h3');title.textContent=s[0];
   const desc=document.createElement('span');desc.className='muted';desc.textContent=s[3];
   const count=document.createElement('small');count.className='muted';count.textContent=n+' von '+(s.length-4)+' Themen gelernt';
-  b.append(icon,title,desc,count);b.onclick=()=>openSubject(s);root.append(b);
+  const progress=document.createElement('span');progress.className='subject-progress';progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','Lernfortschritt '+s[0]);progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax',String(s.length-4));progress.setAttribute('aria-valuenow',String(n));
+  const fill=document.createElement('span');fill.style.width=((s.length>4?100*n/(s.length-4):0))+'%';progress.append(fill);
+  b.append(icon,title,desc,count,progress);b.onclick=()=>openSubject(s);root.append(b);
  });
 }
 function openSubject(s){
