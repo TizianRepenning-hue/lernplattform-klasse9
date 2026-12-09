@@ -1,6 +1,8 @@
-# Lernwerk: Online-Konten und Geräte-Synchronisierung
+# Lernwerk: GitHub-Anmeldung, Online-Konten und Synchronisierung
 
-Die Plattform ist für Supabase Auth + PostgreSQL vorbereitet. Sobald die Schritte unten abgeschlossen sind, kann man sich mit derselben E-Mail-Adresse und demselben Passwort auf mehreren Geräten anmelden. Supabase verwaltet die Passwörter und Sitzungen; Lernwerk speichert selbst keine Passwörter.
+Lernwerk verwendet **GitHub als Anmeldemethode** und **Supabase als Backend** für Benutzerprofile, Lernfortschritt und Rangliste. Lernende melden sich also mit ihrem GitHub-Konto an; Supabase speichert die Lernwerk-Daten getrennt davon.
+
+Wichtig: Ein GitHub-Konto allein ist keine Datenbank für Lernfortschritt oder Ranglisten. Das Supabase-Projekt bleibt dafür erforderlich. Die Website ist vorbereitet, aber die Anmeldung wird erst aktiv, wenn die Einrichtung unten abgeschlossen und getestet wurde.
 
 ## 1. Supabase-Projekt einrichten
 
@@ -16,26 +18,36 @@ Eine erziehungsberechtigte Person sollte beim Erstellen und Verwalten des Cloud-
 
 Der Publishable Key ist für die Verwendung im Browser gedacht. Die Sicherheit kommt durch die Datenbankregeln (Row Level Security) und die eingeschränkten Berechtigungen in `setup.sql`.
 
-## 2. E-Mail-Bestätigung konfigurieren
+## 2. GitHub-Anmeldung konfigurieren
 
-Im Supabase-Dashboard unter **Authentication → URL Configuration** die tatsächliche Website-Adresse als **Site URL** setzen und sie als Redirect URL zulassen. Für die GitHub-Pages-Adresse dieses Repositorys ist das voraussichtlich:
+Die GitHub-Anmeldung benötigt eine GitHub-OAuth-App. Eine erwachsene Vertrauensperson sollte die OAuth-App und das Supabase-Projekt einrichten.
 
-`https://tizianrepenning-hue.github.io/lernplattform-klasse9/`
+1. Im Supabase-Dashboard **Authentication → Sign In / Providers → GitHub** öffnen und GitHub zunächst aktivieren bzw. die dort angezeigte **Callback URL** kopieren. Sie sieht ungefähr so aus:
+   `https://<projekt-ref>.supabase.co/auth/v1/callback`
+2. In GitHub zu **Settings → Developer settings → OAuth Apps** gehen und **New OAuth App** auswählen.
+3. Als **Application name** zum Beispiel `Lernwerk` eintragen.
+4. Als **Homepage URL** die tatsächliche Website-Adresse eintragen. Für GitHub Pages ist sie – sofern Pages für dieses Repository aktiviert ist – voraussichtlich:
+   `https://tizianrepenning-hue.github.io/lernplattform-klasse9/`
+5. Als **Authorization callback URL** exakt die zuvor aus Supabase kopierte Callback URL eintragen und die OAuth-App registrieren.
+6. In GitHub die **Client ID** kopieren und ein **Client secret** erzeugen.
+7. Zurück in Supabase unter **Authentication → Sign In / Providers → GitHub** die Client ID und das Client secret eintragen und speichern.
+8. In Supabase unter **Authentication → URL Configuration** die tatsächliche Website-Adresse als **Site URL** setzen und als Redirect URL zulassen. Bei einer anderen Hosting-Adresse unbedingt die echte Adresse verwenden.
 
-Nur verwenden, wenn das Projekt tatsächlich unter dieser Adresse läuft. Bei einer anderen Domain die echte Adresse eintragen. Trage dieselbe Adresse zusätzlich unter **Redirect URLs** ein (bei Bedarf mit `/**` am Ende). Email confirmation kann eingeschaltet bleiben. Nach der Registrierung muss dann der Bestätigungslink aus der E-Mail geöffnet werden, bevor die Anmeldung funktioniert.
+Das Client secret gehört **nur** in die GitHub-/Supabase-Konfiguration. Es darf niemals in `index.html`, GitHub-Dateien, Screenshots oder Chats eingefügt werden. Lernwerk fordert keine Berechtigung für GitHub-Repositories an; die Anmeldung dient nur zur Identifizierung des Kontos.
 
 ## 3. So funktioniert die Anmeldung
 
-- **Konto erstellen:** Spitzname, E-Mail und ein starkes, einzigartiges Passwort eingeben.
-- **Anmelden:** Dasselbe Konto kann auf einem weiteren Gerät verwendet werden.
-- **Passwort zurücksetzen:** Die E-Mail-Adresse eingeben und den zugesandten Link verwenden.
-- **Abmelden:** Beendet nur die Sitzung auf diesem Gerät. Andere angemeldete Geräte bleiben angemeldet. In Supabase unter **Authentication → Sessions** die Option **Single session per user** ausgeschaltet lassen, damit mehrere Geräte parallel angemeldet bleiben können.
+- Auf **„Mit GitHub anmelden“** klicken.
+- GitHub öffnet die Autorisierungsseite. Dort wird angezeigt, welche Kontoinformationen die Anmeldung verwendet.
+- Nach erfolgreicher Anmeldung kehrt man zu Lernwerk zurück.
+- Danach einen erfundenen Ranglisten-Spitznamen festlegen. Bitte keinen vollständigen Namen, keine Schule und keine anderen persönlichen Angaben verwenden.
+- **Abmelden** beendet nur die Sitzung auf diesem Gerät. Andere angemeldete Geräte bleiben angemeldet.
 
-Bitte als Spitzname nur einen erfundenen Nutzernamen verwenden, nicht den vollständigen Namen, die Schule oder andere persönliche Angaben. Passwörter niemals teilen oder in ein GitHub-Repository schreiben.
+Die OAuth-Anmeldung folgt dem offiziellen Supabase-GitHub-Verfahren: GitHub-OAuth-App erstellen, Zugangsdaten im Supabase-Dashboard hinterlegen und im Browser `signInWithOAuth({ provider: 'github' })` aufrufen.
 
 ## 4. Was synchronisiert wird?
 
-Nach der Anmeldung werden der Lernfortschritt und die Quizpunkte online gespeichert. Die Rangliste zeigt den Spitznamen und die Punktzahl. Die E-Mail-Adresse und die Antworten/der Lernverlauf werden nicht öffentlich in der Rangliste angezeigt.
+Nach der Anmeldung werden Lernfortschritt und Quizpunkte online gespeichert. Die Rangliste zeigt nur den Spitznamen und die Punktzahl. Die E-Mail-Adresse und der Lernverlauf werden nicht öffentlich in der Rangliste angezeigt.
 
 Die Datenbank prüft die gewählte Antwort gegen die 140 freigegebenen Quizaufgaben, lässt jede Aufgabe pro Konto nur einmal zählen und verhindert direkte Änderungen an der Punktzahl. Die Prüfung läuft serverseitig über eine geschützte Datenbankfunktion.
 
@@ -53,11 +65,11 @@ Darin liegen die Fächer. Jedes Fach enthält wiederum zwei Ordner:
 
 ## Hinweis zum aktuellen Stand
 
-Die Kontofunktionen und Synchronisierung sind in `index.html` vorbereitet. Ohne ein eigenes Supabase-Projekt, das SQL-Setup und das Eintragen der Project URL sowie des Publishable Keys bleibt der lokale Lernmodus aktiv. Ich kann die Einrichtung nicht mit einem Projekt ausführen, zu dem kein Dashboard-Zugriff besteht.
+Die GitHub-Anmeldung, Kontoverwaltung und Synchronisierung sind in `index.html` vorbereitet. **Sie sind noch nicht live**, solange kein Supabase-Projekt angelegt, das SQL-Setup ausgeführt, die GitHub-OAuth-App konfiguriert und Project URL sowie Publishable Key in `index.html` eingetragen wurden. Die GitHub-OAuth-Konfiguration kann ich nicht ohne Zugriff auf die jeweiligen Dashboards für dich aktivieren.
 
 ## 6. KI-Buchscanner aktivieren
 
-Der Buchscanner kann Fotos und PDFs bereits im Browser in Text umwandeln. Neu ist die Schaltfläche **„Mit KI ein Lernthema erstellen“**: Sie sendet den überprüften Text an eine geschützte Supabase Edge Function. Die KI erstellt daraus eine eigene Erklärung und eine Quizfrage. Du kannst den Entwurf kontrollieren und anschließend als eigenes Thema speichern.
+Der Buchscanner kann Fotos und PDFs bereits im Browser in Text umwandeln. Die Schaltfläche **„Mit KI ein Lernthema erstellen“** sendet den überprüften Text an eine geschützte Supabase Edge Function. Die KI erstellt daraus eine eigene Erklärung und eine Quizfrage. Du kannst den Entwurf kontrollieren und anschließend als eigenes Thema speichern.
 
 **Die KI-Funktion benötigt zusätzlich einen OpenAI API-Zugang und ist nicht automatisch aktiv.** Eine erziehungsberechtigte Person sollte die Einrichtung und mögliche Kostenkontrolle übernehmen.
 
@@ -67,7 +79,7 @@ Der Buchscanner kann Fotos und PDFs bereits im Browser in Text umwandeln. Neu is
 3. Die Funktion bereitstellen:
    `supabase functions deploy book-to-topic`
 4. Prüfen, dass die Edge Function JWT-Prüfung aktiviert lässt. Sie darf nicht öffentlich ohne Anmeldung aufrufbar sein.
-5. Die Website neu laden, anmelden, ein Fach öffnen, **Eigene Inhalte & Buchscanner** auswählen, Foto/PDF einlesen und danach **Mit KI ein Lernthema erstellen** anklicken.
+5. Website neu laden, mit GitHub anmelden, ein Fach öffnen, **Eigene Inhalte & Buchscanner** auswählen, Foto/PDF einlesen und danach **Mit KI ein Lernthema erstellen** anklicken.
 
 Der geheime OpenAI-Schlüssel gehört niemals in `index.html`, GitHub oder in einen Chat. Nur die Edge Function auf dem Server darf ihn lesen. Die Funktion nimmt maximal 12.000 Zeichen pro Anfrage an. Bei PDFs werden höchstens 30 Seiten verarbeitet; Bildseiten-OCR ist auf 12 Seiten begrenzt.
 
