@@ -161,7 +161,7 @@ function renderProfiles(){
  });
 }
 $('profileSelect').addEventListener('change',e=>{
- saveProfile();activeProfileId=e.target.value;activeProfile=profiles.find(p=>p.id===activeProfileId)||profiles[0];
+ const selectedId=e.target.value;saveProfile();activeProfileId=selectedId;activeProfile=profiles.find(p=>p.id===activeProfileId)||profiles[0];
  pts=activeProfile.points;done=new Set(activeProfile.done);localStorage.setItem('lw9active',activeProfileId);stats();render();
  if(grade===7)render7();
 });
