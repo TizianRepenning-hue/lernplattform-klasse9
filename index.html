@@ -807,35 +807,103 @@ $('saveCustom').onclick=()=>{
 $('exportCustom').onclick=()=>{const data=JSON.stringify(readCustom(),null,2),url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='lernwerk-eigene-inhalte.json';a.click();URL.revokeObjectURL(url)};
 $('importCustom').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const incoming=JSON.parse(await f.text());if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error();const merged={...readCustom(),...incoming};writeCustom(merged);renderCustomList();$('scanStatus').textContent='Import erfolgreich.'}catch{$('scanStatus').textContent='Import fehlgeschlagen: Die JSON-Datei ist ungültig.'}e.target.value=''};
 async function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Bibliothek konnte nicht geladen werden: '+src));document.head.append(s)})}
+let bookOcrWorkerPromise=null;
+async function getBookOcrWorker(status){
+ if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+ if(!bookOcrWorkerPromise){
+  bookOcrWorkerPromise=(async()=>{
+   const worker=await Tesseract.createWorker('deu+spa+eng',1,{logger:m=>{
+    if(m.status)status.textContent='Texterkennung: '+m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'');
+   }});
+   await worker.setParameters({
+    tessedit_pageseg_mode:'6',
+    preserve_interword_spaces:'1'
+   });
+   return worker;
+  })().catch(error=>{bookOcrWorkerPromise=null;throw error});
+ }
+ return bookOcrWorkerPromise;
+}
+async function prepareBookImage(source){
+ let bitmap;
+ if(source instanceof Blob)bitmap=await createImageBitmap(source);
+ else bitmap=source;
+ const maxWidth=2600,scale=Math.min(2.2,maxWidth/bitmap.width,2.2);
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+ canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+ if(source instanceof Blob)bitmap.close?.();
+ const image=ctx.getImageData(0,0,canvas.width,canvas.height),d=image.data;
+ for(let i=0;i<d.length;i+=4){
+  const gray=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+  const enhanced=Math.max(0,Math.min(255,(gray-128)*1.28+128));
+  d[i]=d[i+1]=d[i+2]=enhanced;
+ }
+ ctx.putImageData(image,0,0);
+ return canvas;
+}
+async function recognizeBookCanvas(canvas,status){
+ const worker=await getBookOcrWorker(status);
+ const result=await worker.recognize(canvas);
+ return (result.data.text||'').trim();
+}
+function extractPdfText(items){
+ const lines=[];
+ for(const item of items){
+  if(!item.str?.trim())continue;
+  const y=Math.round(item.transform?.[5]||0);
+  let line=lines.find(x=>Math.abs(x.y-y)<=3);
+  if(!line){line={y,parts:[]};lines.push(line)}
+  line.parts.push({x:item.transform?.[4]||0,text:item.str});
+ }
+ return lines.sort((a,b)=>b.y-a.y).map(line=>line.parts.sort((a,b)=>a.x-b.x).map(x=>x.text).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean).join('\n');
+}
 async function scanBook(fileOverride){
  const file=fileOverride||$('bookFile').files?.[0];
  if(!file){$('scanStatus').textContent='Bitte zuerst ein Foto oder PDF auswählen.';return}
- const out=$('scannedText'),status=$('scanStatus'),button=$('scanBook');button.disabled=true;out.value='';status.textContent='Datei wird vorbereitet …';
+ const out=$('scannedText'),status=$('scanStatus'),button=$('scanBook');
+ button.disabled=true;out.value='';
  try{
   if(file.type==='application/pdf'||file.name?.toLowerCase().endsWith('.pdf')){
    if(!window.pdfjsLib)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let pages=[],ocrPages=0;
-   for(let p=1;p<=Math.min(pdf.numPages,30);p++){
-    status.textContent='PDF-Seite '+p+' von '+Math.min(pdf.numPages,30)+' wird gelesen …';
-    const page=await pdf.getPage(p),pageContent=await page.getTextContent();let txt=pageContent.items.map(x=>x.str).join(' ').trim();
-    if(!txt&&ocrPages<12){
-     if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
-     const viewport=page.getViewport({scale:1.6}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=viewport.width;canvas.height=viewport.height;
-     await page.render({canvasContext:ctx,viewport}).promise;status.textContent='Texterkennung auf PDF-Seite '+p+' …';
-     const result=await Tesseract.recognize(canvas,'deu+spa+eng');txt=result.data.text||'';ocrPages++;canvas.width=0;canvas.height=0;
+   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+   const pages=[];let ocrPages=0;
+   const pageLimit=Math.min(pdf.numPages,30);
+   for(let p=1;p<=pageLimit;p++){
+    status.textContent='PDF-Seite '+p+' von '+pageLimit+' wird gelesen …';
+    const page=await pdf.getPage(p),pageContent=await page.getTextContent();
+    let txt=extractPdfText(pageContent.items);
+    const needsOcr=txt.length<80;
+    if(needsOcr&&ocrPages<20){
+     const viewport=page.getViewport({scale:2.2});
+     const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+     await page.render({canvasContext:ctx,viewport}).promise;
+     status.textContent='Buchseite '+p+': Bild wird verbessert und erkannt …';
+     const prepared=await prepareBookImage(canvas);
+     const recognized=await recognizeBookCanvas(prepared,status);
+     if(recognized.length>txt.length)txt=recognized;
+     ocrPages++;canvas.width=0;canvas.height=0;prepared.width=0;prepared.height=0;
     }
-    pages.push('--- Seite '+p+' ---\n'+txt);
+    pages.push('--- Seite '+p+' ---\n'+(txt||'[Auf dieser Seite wurde kein Text erkannt.]'));
    }
-   out.value=pages.join('\n\n');status.textContent='PDF verarbeitet: '+pdf.numPages+' Seiten gefunden; höchstens 30 Seiten gelesen, davon '+ocrPages+' Bildseiten per OCR erkannt. Bitte Ergebnis kontrollieren.';
+   out.value=pages.join('\n\n');
+   status.textContent='PDF verarbeitet: '+pageLimit+' von '+pdf.numPages+' Seiten gelesen; '+ocrPages+' Bildseiten zusätzlich erkannt. Bitte das Ergebnis kontrollieren.';
   }else if(file.type.startsWith('image/')){
-   if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
-   status.textContent='Texterkennung läuft. Das kann je nach Bild etwas dauern …';
-   const result=await Tesseract.recognize(file,'deu+spa+eng',{logger:m=>{if(m.status)status.textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'')}});
-   out.value=result.data.text||'';status.textContent=out.value.trim()?'Texterkennung abgeschlossen. Bitte Schreibweise, Akzente und Zeilenumbrüche prüfen.':'Es wurde kein Text erkannt. Achte auf gutes Licht, scharfe Schrift und eine gerade Aufnahme.';
+   status.textContent='Bild wird verbessert (Größe, Graustufen und Kontrast) …';
+   const prepared=await prepareBookImage(file);
+   const txt=await recognizeBookCanvas(prepared,status);
+   out.value=txt;
+   prepared.width=0;prepared.height=0;
+   status.textContent=txt?'Texterkennung abgeschlossen. Das Bild wurde optimiert. Bitte besonders Zahlen, Fachbegriffe und Umlaute prüfen.':'Es wurde kein Text erkannt. Fotografiere die Seite möglichst gerade, scharf und bei gleichmäßigem Licht.';
   }else throw new Error('Bitte eine Bilddatei oder PDF auswählen.');
- }catch(err){status.textContent='Einlesen fehlgeschlagen: '+(err.message||'Unbekannter Fehler')+'. Prüfe deine Internetverbindung und die Browserfreigabe für externe Bibliotheken.'}
- finally{button.disabled=false}
+ }catch(err){
+  status.textContent='Einlesen fehlgeschlagen: '+(err.message||'Unbekannter Fehler')+'. Prüfe deine Internetverbindung und versuche es erneut.';
+ }finally{button.disabled=false}
 }
 $('makeAiTopic').onclick=async()=>{
  const source=$('scannedText').value.trim(),button=$('makeAiTopic');
