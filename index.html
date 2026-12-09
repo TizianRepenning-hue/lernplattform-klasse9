@@ -514,7 +514,27 @@ $('backToSubjects').onclick=()=>{
 };
 $('search').oninput=renderSubjects;
 $('filter').onchange=renderSubjects;
-function quiz(target,num){let pool=[...S,...grade7Subjects()].flatMap(s=>s.slice(4).map(x=>({s:s[0],l:parse(x)}))).sort(()=>Math.random()-.5).slice(0,num),i=0,score=0;function draw(){if(i===pool.length){target.innerHTML='<h3>Fertig! '+score+' von '+num+' richtig.</h3><button class="btn alt" id="retry">Nochmal</button>';$('retry').onclick=()=>quiz(target,num);return}let o=pool[i],l=o.l;target.innerHTML='<div class="quiz"><small class="muted">'+(i+1)+'/'+num+' · '+o.s+'</small><h3>'+l.q+'</h3><div class="answers">'+l.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div></div>';target.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{let ok=+b.dataset.a===l.correct;if(ok){score++;awardPoint('mixed-'+o.s+'-'+l.title);}target.querySelector('.feedback').textContent=ok?'Richtig!':'Richtige Antwort: '+l.a[l.correct];target.querySelectorAll('button').forEach(x=>x.disabled=true);let next=document.createElement('button');next.className='btn';next.textContent='Weiter';next.onclick=()=>{i++;draw()};target.querySelector('.quiz').append(next)})}draw()}
+function quiz(target,num){
+ let pool=[
+  ...S.map(s=>({bank:s,grade:9})),
+  ...grade7Subjects().map(s=>({bank:s,grade:7}))
+ ].flatMap(({bank,grade})=>bank.slice(4).map((x,index)=>({s:bank[0],grade,index,l:parse(x)})))
+ .sort(()=>Math.random()-.5).slice(0,num),i=0,score=0;
+ function draw(){
+  if(i===pool.length){target.innerHTML='<h3>Fertig! '+score+' von '+num+' richtig.</h3><button class="btn alt" id="retry">Nochmal</button>';$('retry').onclick=()=>quiz(target,num);return}
+  let o=pool[i],l=o.l;
+  target.innerHTML='<div class="quiz"><small class="muted">'+(i+1)+'/'+num+' · '+o.s+'</small><h3>'+l.q+'</h3><div class="answers">'+l.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div></div>';
+  target.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
+   let ok=+b.dataset.a===l.correct;
+   if(ok){score++;await awardPoint('quiz-g'+o.grade+'-'+o.s+o.index)}
+   target.querySelector('.feedback').textContent=ok?'Richtig!':'Richtige Antwort: '+l.a[l.correct];
+   target.querySelectorAll('button').forEach(x=>x.disabled=true);
+   let next=document.createElement('button');next.className='btn';next.textContent='Weiter';next.onclick=()=>{i++;draw()};
+   target.querySelector('.quiz').append(next);
+  });
+ }
+ draw();
+}
 $('mix').onclick=()=>quiz($('mixArea'),10);
 const G7=[
 {icon:'➗',name:'Mathe',desc:'Brüche, Prozentrechnung und einfache Gleichungen',q:'Wie viel sind 3/4 von 20?',a:['5','15','16'],c:1,why:'20 : 4 = 5 und 5 · 3 = 15.'},
