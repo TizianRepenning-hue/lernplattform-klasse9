@@ -9,20 +9,33 @@ textarea.freeanswer,.jaron input{width:100%;padding:11px;border:1px solid #dfe3e
 .grade7{margin:18px 0}.grade7 .card{border-color:#d6e8df}.grade7 .answers button{width:100%}
 .language-labs{margin:18px 0;padding:20px;border:1px solid #dedcff;border-radius:17px;background:#f8f7ff}.labquestion{background:white;border:1px solid #e3e7f1;border-radius:12px;padding:14px;margin:12px 0;min-height:80px}.labquestion .answers{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.labquestion button:disabled{opacity:.65}.labfeedback{font-weight:700;min-height:24px;margin-top:8px}.grade7 .card{min-width:0}.jaronquick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.jaroninput{display:flex;gap:8px;margin-top:10px}.jaroninput input{flex:1;min-width:0;padding:11px;border:1px solid #dfe3ed;border-radius:9px;font:inherit}.jaronlog{white-space:pre-wrap;line-height:1.55}.jaronquick .btn{font-size:.85rem}
 .profilebar{margin-bottom:18px}.profilecontrols{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.profilecontrols label{display:grid;gap:5px;font-size:.88rem;color:#59627a;flex:1;min-width:170px}.profilecontrols input,.profilecontrols select{padding:10px;border:1px solid #dfe3ed;border-radius:9px;font:inherit;background:white;min-width:0;width:100%}.rankList{padding-left:28px;margin:12px 0}.rankList li{padding:8px 10px;border-bottom:1px solid #edf0f6}.rankList li.current{background:#f1f0ff;border-radius:8px;font-weight:700}.rankList .rankpoints{float:right;color:#5146d8;font-weight:700}.rankList .rankname{overflow-wrap:anywhere}
-@media(max-width:520px){.jaroninput{flex-direction:column}.jaroninput .btn{width:100%}.profilecontrols{align-items:stretch}.profilecontrols label{min-width:100%}}</style></head><body><header><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 9</h1><p>Deine Lernplattform für die 9. Klasse: Themen wiederholen, Wissen testen und deinen Fortschritt festhalten.</p> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
-<button class="btn active" id="grade9btn">Klasse 9</button><button class="btn alt" id="grade7btn">Klasse 7</button>
-<button class="btn alt" id="easyMode">Leicht</button><button class="btn alt" id="hardMode">Anspruchsvoll</button>
+@media(max-width:520px){.jaroninput{flex-direction:column}.jaroninput .btn{width:100%}.profilecontrols{align-items:stretch}.profilecontrols label{min-width:100%}}
+.authpanel{margin:0 0 18px}.authgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}.authgrid label,.nicknameLabel{display:grid;gap:6px;color:#59627a;font-size:.9rem}.authgrid input,.nicknameLabel input{width:100%;min-width:0;padding:11px;border:1px solid #dfe3ed;border-radius:9px;font:inherit;background:white}.authactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.authactions .btn{min-height:42px}.accountlabel{font-weight:700}.nicknameLabel{max-width:360px;margin:12px 0}.foldercard{min-height:138px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.foldercard h3{margin:7px 0 3px}.subjectfolders{margin:15px 0}.gradefolders{margin:4px 0 18px}.gradefolders .grid{margin-top:12px}.gradefolders .foldercard{min-height:150px}.rankList li{list-style-position:outside}
+@media(max-width:600px){.authactions{flex-direction:column;align-items:stretch}.authactions .btn{width:100%}}
+</style></head><body><header><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 9</h1><p>Deine Lernplattform für die 9. Klasse: Themen wiederholen, Wissen testen und deinen Fortschritt festhalten.</p> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
+<button class="btn active" id="easyMode">Leicht</button><button class="btn alt" id="hardMode">Anspruchsvoll</button>
 </div></header><main>
-<section class="card profilebar">
-<h2>👤 Dein Lernprofil</h2>
-<p class="muted">Lege ein Profil mit einem Spitznamen an. Profile und Punkte werden nur in diesem Browser gespeichert – verwende keine persönlichen Daten.</p>
-<div class="profilecontrols">
-<label>Profil auswählen<select id="profileSelect"></select></label>
-<label>Spitzname<input id="profileName" maxlength="20" placeholder="Dein Spitzname"></label>
-<button class="btn" id="saveProfile">Name speichern</button>
-<button class="btn alt" id="newProfile">+ Neues Profil</button>
+<section class="card authpanel">
+<h2>🔐 Benutzerkonto</h2>
+<p class="muted" id="authInfo">Melde dich mit demselben Konto auf mehreren Geräten an. Verwende als Anzeigenamen bitte einen Spitznamen, nicht deinen echten Namen.</p>
+<div id="authLoggedOut" class="authgrid">
+<label>Spitzname für die Rangliste<input id="authNickname" maxlength="20" placeholder="z. B. Lernfuchs" autocomplete="nickname"></label>
+<label>E-Mail-Adresse<input id="authEmail" type="email" placeholder="name@example.com" autocomplete="email"></label>
+<label>Passwort<input id="authPassword" type="password" minlength="10" placeholder="Mindestens 10 Zeichen" autocomplete="current-password"></label>
+<div class="authactions">
+<button class="btn" id="authRegister">Konto erstellen</button>
+<button class="btn alt" id="authLogin">Anmelden</button>
+<button class="btn alt" id="authReset">Passwort zurücksetzen</button>
 </div>
-<p class="muted" id="profileNotice">Deine Quizpunkte gehören zum ausgewählten Profil.</p>
+</div>
+<div id="authLoggedIn" class="hidden">
+<p id="accountLabel" class="accountlabel"></p>
+<label class="nicknameLabel">Ranglisten-Spitzname<input id="profileName" maxlength="20" autocomplete="nickname"></label>
+<div class="authactions">
+<button class="btn" id="saveProfile">Spitznamen speichern</button>
+<button class="btn alt" id="authLogout">Abmelden</button>
+</div>
+</div>
 </section>
 <div class="stats"><div class="card"><strong id="done">0</strong><span class="muted">Themen erledigt</span></div><div class="card"><strong id="points">0</strong><span class="muted">Quizpunkte</span></div><div class="card"><strong id="subjectCount">19</strong><span class="muted">Fächer & Lernbereiche</span></div></div>
 <section class="jaron" id="jaronBox"><h2>🤖 Jaron – dein Lernchat</h2><p class="muted">Frag Jaron zu Unterrichtsthemen. Er erklärt in kleinen Schritten, gibt Beispiele und hilft besonders in Deutsch und Spanisch.</p><div class="jaronquick"><button class="btn alt" data-jaron="Erkläre ser und estar im Spanischen.">🇪🇸 Ser und estar</button><button class="btn alt" data-jaron="Wann schreibt man das oder dass?">📚 Das oder dass?</button><button class="btn alt" data-jaron="Erkläre lineare Funktionen mit einem Beispiel.">➗ Lineare Funktionen</button></div><div class="jaronlog" id="jaronAnswer" aria-live="polite">Hi! Ich bin Jaron. Stell mir eine Frage oder nutze eine Beispiel-Frage oben.</div><p class="muted" id="jaronStatus">KI-Verbindung: wird über die sichere Serverfunktion bereitgestellt. Ohne Einrichtung nutze ich den Offline-Modus.</p><div class="jaroninput"><input id="jaronQuestion" placeholder="Deine Frage, z. B. Wann benutze ich ser?"><button class="btn" id="askJaron">Fragen</button></div><p class="muted" style="font-size:.78rem">Jaron nutzt auf einer eingerichteten Server-Version eine KI. Auf GitHub Pages bleibt der vorbereitete Offline-Lernmodus verfügbar.</p></section>
@@ -31,13 +44,38 @@ textarea.freeanswer,.jaron input{width:100%;padding:11px;border:1px solid #dfe3e
 <h3>🇪🇸 Spanisch – Klasse 7</h3><p class="muted">Vokabeln, ser/estar, gustar, Verben und Alltagssprache mit Sofortfeedback.</p><button class="btn" id="spanish7next">Neue Spanisch-Aufgabe</button><div class="labquestion" id="spanish7question"></div>
 <h3 style="margin-top:24px">📚 Deutsch – Rechtschreibtrainer</h3><p class="muted">Übe das/dass, Großschreibung, Kommas, Wortarten und typische Rechtschreibfallen.</p><button class="btn" id="spelling7next">Neue Rechtschreib-Aufgabe</button><div class="labquestion" id="spelling7question"></div>
 </div><div class="grid" id="grade7cards"></div></section>
+<section class="card gradefolders" id="gradeFolders">
+<h2>📁 Meine Klassen</h2>
+<p class="muted">Öffne zuerst deine Klassenstufe, danach ein Fach und dort den Ordner „Quizzes“.</p>
+<div class="grid">
+<button class="card subject foldercard" id="grade9Folder"><span class="emoji">📁</span><h3>Neunte Klasse</h3><span class="muted">Fächer, Lerninhalte und Quizzes</span></button>
+<button class="card subject foldercard" id="grade7Folder"><span class="emoji">📁</span><h3>Siebte Klasse</h3><span class="muted">Grundlagen, Lerninhalte und Quizzes</span></button>
+</div>
+</section>
+<section class="card hidden" id="subjectBrowser" style="margin-top:18px">
+<button class="btn alt" id="backToFolders">← Klassenordner</button>
+<h2 id="classTitle">📁 Fächer</h2>
 <div class="tools"><input id="search" placeholder="Fach oder Thema suchen …"><select id="filter"><option value="all">Alle Fächer</option><option value="lang">Sprachen</option><option value="stem">Mathe & Naturwissenschaften</option><option value="soc">Gesellschaft</option><option value="other">Kreativ & Weitere</option></select></div>
-<h2>Deine Fächer</h2><div class="grid" id="subjects"></div>
-<section class="card hidden" id="detail" style="margin-top:22px"><button class="btn alt" id="back">← Alle Fächer</button><h2 id="heading"></h2><p class="muted" id="intro"></p><div id="lessons"></div></section>
+<div class="grid" id="subjects"></div>
+</section>
+<section class="card hidden" id="detail" style="margin-top:22px">
+<button class="btn alt" id="backToSubjects">← Fächer</button>
+<h2 id="heading"></h2><p class="muted" id="intro"></p>
+<div class="grid subjectfolders" id="subjectFolders">
+<button class="card subject foldercard" id="openLessonsFolder"><span class="emoji">📁</span><h3>Lerninhalte</h3><span class="muted" id="lessonFolderCount">Erklärungen und Merkhilfen</span></button>
+<button class="card subject foldercard" id="openQuizFolder"><span class="emoji">📁</span><h3>Quizzes</h3><span class="muted" id="quizFolderCount">Aufgaben mit Sofortfeedback</span></button>
+</div>
+<div id="subjectFolderContent" class="hidden">
+<button class="btn alt" id="folderBack">← Fachordner</button>
+<h3 id="folderTitle"></h3>
+<div id="lessons"></div>
+</div>
+</section>
 <section class="card" style="margin-top:22px"><h2>Gemischter Wissenstest</h2><p class="muted">10 Fragen aus verschiedenen Fächern.</p><button class="btn" id="mix">Quiz starten</button><div id="mixArea"></div></section>
-<section class="card rankpanel" style="margin-top:18px"><h2>🏆 Rangliste</h2><p class="muted">Sortiert nach Quizpunkten. Diese Rangliste vergleicht nur Profile in diesem Browser und ist keine öffentliche Online-Rangliste.</p><ol id="rankList" class="rankList"></ol></section>
+<section class="card rankpanel" style="margin-top:18px"><h2>🏆 Rangliste</h2><p class="muted">Globale Rangliste: Verglichen werden die Quizpunkte aller angemeldeten Konten. Angezeigt wird nur dein gewählter Spitzname.</p><ol id="rankList" class="rankList"></ol></section>
 <section class="card" style="margin-top:18px"><h2>So lernst du effektiv</h2><ul><li>Lies die kurze Erklärung aufmerksam.</li><li>Beantworte die Quizfrage ohne nachzusehen.</li><li>Markiere das Thema als gelernt und wiederhole es später.</li></ul><p class="muted">Hinweis: Diese Plattform bietet eine allgemeine Lernbasis. Die genauen Unterrichtsinhalte und Reihenfolgen können je nach Schule und Lehrkraft abweichen. Ergänze sie mit deinen Schulbüchern und Unterrichtsnotizen.</p></section>
-</main><footer>Lernwerk 9 · Lernen in kleinen Schritten</footer><script>
+</main><footer>Lernwerk 9 · Lernen in kleinen Schritten</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 const S=[
 ['Deutsch','📚','lang','Sprache, Literatur und Texte','Argumentation|Eine Erörterung braucht eine klare These, passende Argumente und Beispiele sowie ein begründetes Fazit.|Was gehört zu einem guten Argument?|Behauptung, Begründung und Beispiel;Nur eine Meinung;Viele Fremdwörter|0','Kurzgeschichten|Achte bei Kurzgeschichten auf Figuren, Konflikt, Wendepunkt und einen möglichen offenen Schluss.|Was ist typisch für viele Kurzgeschichten?|Eine lange Vorgeschichte;Ein offener Schluss;Viele Kapitel|1','Grammatik|Nebensätze werden oft durch Konjunktionen oder Relativpronomen eingeleitet.|Welches Wort leitet häufig einen Kausalsatz ein?|weil;obwohl;damit|0'],
 ['Englisch','🇬🇧','lang','Grammar, vocabulary and writing','Tenses|The present perfect uses have/has + past participle for experiences or actions connected to the present.|She … never been to London.|have;has;was|1','If-clauses|First conditional: If + present simple, will + infinitive.|If it rains, we … at home.|stay;will stay;stayed|1','Comment writing|A good comment states an opinion, supports it with reasons and examples, and ends with a conclusion.|What supports your opinion?|Reasons and examples;Only repetition;Unrelated facts|0'],
