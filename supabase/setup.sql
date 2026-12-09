@@ -2,6 +2,8 @@
 -- Run this file once in Supabase Dashboard -> SQL Editor -> New query.
 -- The browser receives only the project's publishable key. Never expose a service_role or secret key.
 
+grant usage on schema public to anon, authenticated;
+
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   nickname text not null default 'Lernende:r'
@@ -20,7 +22,7 @@ create table if not exists public.valid_quiz_awards (
   award_key text primary key
 );
 alter table public.valid_quiz_awards enable row level security;
-revoke all on table public.valid_quiz_awards from anon, authenticated;
+revoke all on table public.valid_quiz_awards from public, anon, authenticated;
 
 insert into public.valid_quiz_awards (award_key) values
   ('quiz-g9-Deutsch0'),
@@ -177,9 +179,9 @@ alter table public.user_progress enable row level security;
 alter table public.quiz_awards enable row level security;
 
 -- Remove broad default permissions; explicitly grant only the needed columns/actions.
-revoke all on table public.profiles from anon, authenticated;
-revoke all on table public.user_progress from anon, authenticated;
-revoke all on table public.quiz_awards from anon, authenticated;
+revoke all on table public.profiles from public, anon, authenticated;
+revoke all on table public.user_progress from public, anon, authenticated;
+revoke all on table public.quiz_awards from public, anon, authenticated;
 
 -- The public leaderboard can read only id, nickname and points (no email or learning history).
 grant select (id, nickname, points) on table public.profiles to anon, authenticated;
