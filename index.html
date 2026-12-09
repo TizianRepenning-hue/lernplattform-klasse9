@@ -141,8 +141,8 @@ main{max-width:1480px;padding:34px clamp(18px,3vw,48px)}
  <h3>📷 Buchseite einlesen</h3>
  <p class="muted">Lade ein Foto oder eine PDF-Seite hoch. Der Browser versucht, den Text zu erkennen. Prüfe das Ergebnis und nutze nur Inhalte, die du verwenden darfst.</p>
  <input id="bookFile" type="file" accept="image/*,.pdf,application/pdf">
- <div class="tools"><button class="btn" id="scanBook">Text erkennen</button></div>
- <div class="scanner-status" id="scanStatus" aria-live="polite">Noch keine Datei ausgewählt.</div>
+ <div class="tools"><button class="btn" id="scanBook">Text erkennen</button><button class="btn" id="makeAiTopic">✨ Mit KI ein Lernthema erstellen</button></div>
+ <div class="scanner-status" id="scanStatus" aria-live="polite">Wähle ein Foto oder PDF aus. Erst wird der Text erkannt, danach kann Jaron daraus ein eigenes Lernthema mit Quiz erstellen.</div>
  <h4>Erkannter Text – vor dem Speichern prüfen</h4>
  <textarea id="scannedText" style="width:100%;min-height:180px;padding:12px;border:1px solid #cddbd8;border-radius:10px;font:inherit" placeholder="Hier erscheint der erkannte Text. Du kannst ihn bearbeiten und oben als Lerninhalt speichern."></textarea>
  <div id="customList" class="learning-menu"></div>
@@ -770,6 +770,28 @@ async function scanBook(){
  }catch(err){status.textContent='Einlesen fehlgeschlagen: '+err.message}
  finally{button.disabled=false}
 }
+$('makeAiTopic').onclick=async()=>{
+ const source=$('scannedText').value.trim(),button=$('makeAiTopic');
+ if(source.length<100){$('scanStatus').textContent='Bitte zuerst eine Buchseite einlesen oder mindestens 100 Zeichen Text einfügen.';return}
+ if(!supabaseClient){$('scanStatus').textContent='Die KI-Funktion ist noch nicht verbunden. Zuerst müssen Supabase und die sichere KI-Serverfunktion eingerichtet werden. Siehe SUPABASE-SETUP.md.';return}
+ button.disabled=true;$('scanStatus').textContent='Jaron erstellt aus deinen Notizen eine verständliche Erklärung und eine Quizfrage …';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('book-to-topic',{body:{text:source,subject:currentSubject?.[0]||'Allgemein',grade}});
+  if(error)throw error;
+  const topic=data?.topic||data;
+  if(!topic||typeof topic.title!=='string'||typeof topic.explanation!=='string'||!Array.isArray(topic.answers)||topic.answers.length!==3||!Number.isInteger(topic.correct)||topic.correct<0||topic.correct>2)throw new Error('Die KI-Antwort hatte nicht das erwartete Format.');
+  $('customTitle').value=topic.title.slice(0,100);
+  $('customText').value=topic.explanation;
+  $('customQuestion').value=String(topic.question||'Was ist die wichtigste Aussage?').slice(0,250);
+  $('customA').value=String(topic.answers[0]).slice(0,180);
+  $('customB').value=String(topic.answers[1]).slice(0,180);
+  $('customC').value=String(topic.answers[2]).slice(0,180);
+  $('customCorrect').value=String(topic.correct);
+  $('scanStatus').textContent='Dein Lernthema ist vorbereitet. Lies es durch, verbessere falls nötig und klicke oben auf „Lerninhalt speichern“.';
+  $('customTitle').scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(err){$('scanStatus').textContent='KI-Erstellung nicht möglich: '+(err.message||'Verbindung fehlgeschlagen')+'. Prüfe die Einrichtung in SUPABASE-SETUP.md.'}
+ finally{button.disabled=false}
+};
 $('scanBook').onclick=scanBook;
 
 $('backToSubjects').onclick=()=>{$('detail').classList.add('hidden');$('subjectBrowser').classList.remove('hidden');$('subjectBrowser').scrollIntoView({behavior:'smooth'});};
