@@ -88,17 +88,10 @@ main{width:min(100%,1900px);max-width:1900px;margin:0 auto;padding:clamp(20px,3v
 <button class="btn active" id="easyMode">Leicht</button><button class="btn alt" id="hardMode">Anspruchsvoll</button>
 </div></header><main>
 <section class="card authpanel">
-<h2>🔐 Benutzerkonto</h2>
-<p class="muted" id="authInfo">Melde dich mit demselben Konto auf mehreren Geräten an. Verwende als Anzeigenamen bitte einen Spitznamen, nicht deinen echten Namen.</p>
-<div id="authLoggedOut" class="authgrid">
-<label>Spitzname für die Rangliste<input id="authNickname" maxlength="20" placeholder="z. B. Lernfuchs" autocomplete="nickname"></label>
-<label>E-Mail-Adresse<input id="authEmail" type="email" placeholder="name@example.com" autocomplete="email"></label>
-<label>Passwort<input id="authPassword" type="password" minlength="10" placeholder="Mindestens 10 Zeichen" autocomplete="current-password"></label>
-<div class="authactions">
-<button class="btn" id="authRegister">Konto erstellen</button>
-<button class="btn alt" id="authLogin">Anmelden</button>
-<button class="btn alt" id="authReset">Passwort zurücksetzen</button>
-</div>
+<h2>🐙 GitHub-Konto</h2>
+<p class="muted" id="authInfo">Melde dich mit deinem GitHub-Konto an. Für die Rangliste verwendest du anschließend einen frei gewählten Spitznamen – nicht deinen echten Namen.</p>
+<div id="authLoggedOut" class="authactions">
+<button class="btn" id="authGitHubLogin">🐙 Mit GitHub anmelden</button>
 </div>
 <div id="authLoggedIn" class="hidden">
 <p id="accountLabel" class="accountlabel"></p>
@@ -108,11 +101,7 @@ main{width:min(100%,1900px);max-width:1900px;margin:0 auto;padding:clamp(20px,3v
 <button class="btn alt" id="authLogout">Abmelden</button>
 </div>
 </div>
-<div id="passwordRecovery" class="hidden recoveryPanel">
-<p class="muted">Setze hier dein neues Passwort.</p>
-<label class="nicknameLabel">Neues Passwort<input id="authNewPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Mindestens 10 Zeichen"></label>
-<button class="btn" id="authUpdatePassword">Neues Passwort speichern</button>
-</div>
+<p class="muted">Lernwerk erhält nur die für die Anmeldung nötigen Kontoinformationen. Es fordert keinen Zugriff auf deine GitHub-Repositories an.</p>
 </section>
 <section class="card stats-panel"><div class="stats">
 <div class="card"><strong id="done">0</strong><span class="muted">Themen erledigt</span></div>
@@ -551,71 +540,34 @@ async function applySession(session){
 }
 async function initAuth(){
  if(!supabaseClient){
-  ['authRegister','authLogin','authReset'].forEach(id=>{const el=$(id);if(el)el.disabled=true});
-  setAuthStatus('Anmeldung ist noch nicht aktiv: In dieser Version fehlen die Supabase-Projekt-URL und der Publishable Key. Deshalb sind Registrierung und Login absichtlich gesperrt. Bitte richte das Projekt mit einer erwachsenen Vertrauensperson nach SUPABASE-SETUP.md ein. Ohne diese Zugangsdaten kann die Website keine echten Konten anlegen oder prüfen.');
+  $('authGitHubLogin').disabled=true;
+  setAuthStatus('GitHub-Anmeldung ist vorbereitet, aber noch nicht aktiv: Es fehlen die Supabase-Projekt-URL und der Publishable Key. Richte das Backend und die GitHub-OAuth-App nach SUPABASE-SETUP.md ein.');
   renderLeaderboard();return;
  }
- supabaseClient.auth.onAuthStateChange((event,session)=>{
-  if(event==='PASSWORD_RECOVERY'){
-   $('passwordRecovery').classList.remove('hidden');
-   setAuthStatus('Wähle jetzt ein neues Passwort mit mindestens 10 Zeichen.');
-  }
+ supabaseClient.auth.onAuthStateChange((_event,session)=>{
   Promise.resolve().then(()=>applySession(session));
  });
  const {data,error}=await supabaseClient.auth.getSession();
  if(error)setAuthStatus('Anmeldestatus konnte nicht geladen werden: '+error.message);
  await applySession(data?.session||null);
 }
-$('authRegister').onclick=async()=>{
+$('authGitHubLogin').onclick=async()=>{
  if(!supabaseClient)return;
- const nickname=$('authNickname').value.trim().replace(/\s+/g,' ').slice(0,20);
- const email=$('authEmail').value.trim();
- const password=$('authPassword').value;
- if(nickname.length<2){setAuthStatus('Bitte gib einen Spitznamen mit mindestens zwei Zeichen ein.');return}
- if(password.length<10){setAuthStatus('Bitte verwende ein Passwort mit mindestens 10 Zeichen.');return}
- setAuthStatus('Dein Konto wird erstellt …');
- const {data,error}=await supabaseClient.auth.signUp({
-  email,password,
-  options:{data:{nickname},emailRedirectTo:window.location.href.split('#')[0]}
+ setAuthStatus('Weiterleitung zu GitHub …');
+ const {error}=await supabaseClient.auth.signInWithOAuth({
+  provider:'github',
+  options:{redirectTo:window.location.href.split('#')[0]}
  });
- if(error){setAuthStatus('Konto konnte nicht erstellt werden: '+error.message);return}
- if(data?.session){await applySession(data.session)}
- else{setAuthStatus('Fast fertig! Bitte bestätige deine E-Mail über den zugesandten Link. Danach kannst du dich hier anmelden.')}
-};
-$('authLogin').onclick=async()=>{
- if(!supabaseClient)return;
- const email=$('authEmail').value.trim(),password=$('authPassword').value;
- if(!email||!password){setAuthStatus('Gib bitte E-Mail und Passwort ein.');return}
- setAuthStatus('Du wirst angemeldet …');
- const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
- if(error){setAuthStatus('Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.');return}
- await applySession(data.session);
-};
-$('authReset').onclick=async()=>{
- if(!supabaseClient)return;
- const email=$('authEmail').value.trim();
- if(!email){setAuthStatus('Trage zuerst deine E-Mail-Adresse ein.');return}
- const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.href.split('#')[0]});
- setAuthStatus(error?'Passwort-Reset konnte nicht gestartet werden: '+error.message:'Falls ein Konto zu dieser Adresse gehört, erhältst du eine E-Mail zum Zurücksetzen des Passworts.');
+ if(error)setAuthStatus('GitHub-Anmeldung konnte nicht gestartet werden: '+error.message);
 };
 $('saveProfile').onclick=async()=>{
  if(!currentUser||!supabaseClient)return;
- const nickname=$('profileName').value.trim().replace(/\s+/g,' ').slice(0,20);
+ const nickname=$('profileName').value.trim().replace(/\\s+/g,' ').slice(0,20);
  if(nickname.length<2){setAuthStatus('Der Spitzname muss mindestens zwei Zeichen lang sein.');return}
  const {error}=await supabaseClient.from('profiles').update({nickname}).eq('id',currentUser.id);
  if(error){setAuthStatus('Spitzname konnte nicht gespeichert werden: '+error.message);return}
  currentNickname=nickname;$('accountLabel').textContent='Angemeldet als '+nickname+'. Dein Lernstand wird zwischen Geräten synchronisiert.';
  setAuthStatus('Spitzname gespeichert.');await refreshLeaderboard();
-};
-$('authUpdatePassword').onclick=async()=>{
- if(!supabaseClient)return;
- const password=$('authNewPassword').value;
- if(password.length<10){setAuthStatus('Das neue Passwort muss mindestens 10 Zeichen lang sein.');return}
- const {error}=await supabaseClient.auth.updateUser({password});
- if(error){setAuthStatus('Passwort konnte nicht geändert werden: '+error.message);return}
- $('authNewPassword').value='';
- $('passwordRecovery').classList.add('hidden');
- setAuthStatus('Dein Passwort wurde geändert.');
 };
 $('authLogout').onclick=async()=>{
  if(!supabaseClient)return;
