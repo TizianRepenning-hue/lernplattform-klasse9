@@ -213,69 +213,306 @@ S.push(
 ]
 );
 const $=x=>document.getElementById(x);
-const profileStorageKey='lw9profiles';
+// Cloud account setup: replace both placeholders with the project's Supabase URL and publishable key.
+const SUPABASE_URL = 'SUPABASE_PROJECT_URL_HIER_EINTRAGEN';
+const SUPABASE_PUBLISHABLE_KEY = 'SUPABASE_PUBLISHABLE_KEY_HIER_EINTRAGEN';
+const cloudConfigured = SUPABASE_URL.startsWith('https://') &&
+  SUPABASE_PUBLISHABLE_KEY.length > 25 &&
+  !SUPABASE_URL.includes('HIER_EINTRAGEN') &&
+  !SUPABASE_PUBLISHABLE_KEY.includes('HIER_EINTRAGEN');
+const supabaseClient = cloudConfigured && window.supabase?.createClient
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+    })
+  : null;
+
 function safeReadJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}}
-let profiles=safeReadJSON(profileStorageKey,null);
-if(!Array.isArray(profiles)||!profiles.length){
- profiles=[{id:'profile-'+Date.now(),name:'Lernende:r',points:+(localStorage.getItem('lw9pts')||0),done:safeReadJSON('lw9done',[]),awarded:[]}];
-}
-profiles=profiles.filter(p=>p&&typeof p==='object').map((p,i)=>({id:String(p.id||('profile-'+i)),name:String(p.name||'Lernende:r').slice(0,20),points:Math.max(0,Number(p.points)||0),done:Array.isArray(p.done)?p.done:[],awarded:Array.isArray(p.awarded)?p.awarded:[]}));
-let activeProfileId=localStorage.getItem('lw9active')||profiles[0].id;
-let activeProfile=profiles.find(p=>p.id===activeProfileId)||profiles[0];
-activeProfileId=activeProfile.id;
-let done=new Set(activeProfile.done);
-let pts=activeProfile.points;
-function saveProfile(){
- activeProfile.points=pts;activeProfile.done=[...done];
- localStorage.setItem(profileStorageKey,JSON.stringify(profiles));
- localStorage.setItem('lw9active',activeProfileId);
+const legacyProfiles=safeReadJSON('lw9profiles',[]);
+const legacyActiveId=localStorage.getItem('lw9active');
+const legacyProfile=Array.isArray(legacyProfiles)?legacyProfiles.find(p=>p&&p.id===legacyActiveId):null;
+let currentUser=null;
+let currentNickname=String(legacyProfile?.name||localStorage.getItem('lw9nickname')||'Gast').slice(0,20);
+let done=new Set(Array.isArray(legacyProfile?.done)?legacyProfile.done:safeReadJSON('lw9done',[]));
+let pts=Math.max(0,Number(legacyProfile?.points??localStorage.getItem('lw9pts')??0)||0);
+let awardedKeys=new Set(Array.isArray(legacyProfile?.awarded)?legacyProfile.awarded:safeReadJSON('lw9awarded',[]));
+let leaderboardCache=[];
+let leaderboardError='';
+
+function setAuthStatus(message){const el=$('authInfo');if(el)el.textContent=message}
+function persistLocalProgress(){
  localStorage.setItem('lw9pts',String(pts));
  localStorage.setItem('lw9done',JSON.stringify([...done]));
- renderProfiles();
+ localStorage.setItem('lw9awarded',JSON.stringify([...awardedKeys]));
+ localStorage.setItem('lw9nickname',currentNickname);
 }
-function awardPoint(key){
- if(key&&activeProfile.awarded.includes(key))return false;
- if(key)activeProfile.awarded.push(key);
- pts++;saveProfile();stats();return true;
+async function persistProgress(){
+ if(!currentUser||!supabaseClient){persistLocalProgress();return}
+ const {error}=await supabaseClient.from('user_progress').upsert({
+   user_id:currentUser.id,
+   completed_topics:[...done],
+   updated_at:new Date().toISOString()
+ },{onConflict:'user_id'});
+ if(error)setAuthStatus('Deine Übung wurde lokal angezeigt, aber die Cloud-Speicherung ist fehlgeschlagen: '+error.message);
 }
-function renderProfiles(){
- const select=$('profileSelect'),list=$('rankList');
- if(!select||!list)return;
- select.innerHTML='';
- profiles.forEach(p=>{const opt=document.createElement('option');opt.value=p.id;opt.textContent=p.name+' · '+p.points+' P';select.append(opt)});
- select.value=activeProfileId;
- const nameInput=$('profileName');if(nameInput&&document.activeElement!==nameInput)nameInput.value=activeProfile.name;
+function renderLeaderboard(){
+ const list=$('rankList');if(!list)return;
  list.innerHTML='';
- [...profiles].sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name,'de')).slice(0,12).forEach((p,i)=>{
-  const li=document.createElement('li');li.className=p.id===activeProfileId?'current':'';
-  const label=document.createElement('span');label.className='rankname';label.textContent=(i+1)+'. '+p.name+(p.id===activeProfileId?' (du)':'');
-  const points=document.createElement('span');points.className='rankpoints';points.textContent=p.points+' P';
+ if(!supabaseClient){
+  const li=document.createElement('li');li.textContent='Die Online-Rangliste wird aktiv, sobald Supabase eingerichtet ist.';list.append(li);return;
+ }
+ if(leaderboardError){
+  const li=document.createElement('li');li.textContent=leaderboardError;list.append(li);return;
+ }
+ if(!leaderboardCache.length){
+  const li=document.createElement('li');li.textContent='Noch keine Konten in der Rangliste. Melde dich an und sammle Quizpunkte!';list.append(li);return;
+ }
+ leaderboardCache.forEach((p,i)=>{
+  const li=document.createElement('li');li.className=currentUser&&p.id===currentUser.id?'current':'';
+  const label=document.createElement('span');label.className='rankname';
+  label.textContent=(i+1)+'. '+String(p.nickname||'Lernende:r')+(currentUser&&p.id===currentUser.id?' (du)':'');
+  const points=document.createElement('span');points.className='rankpoints';points.textContent=(Number(p.points)||0)+' P';
   li.append(label,points);list.append(li);
  });
 }
-$('profileSelect').addEventListener('change',e=>{
- const selectedId=e.target.value;saveProfile();activeProfileId=selectedId;activeProfile=profiles.find(p=>p.id===activeProfileId)||profiles[0];
- pts=activeProfile.points;done=new Set(activeProfile.done);localStorage.setItem('lw9active',activeProfileId);stats();render();
- if(grade===7)render7();
-});
-$('saveProfile').addEventListener('click',()=>{
- const name=$('profileName').value.trim().replace(/\s+/g,' ').slice(0,20);
- if(name.length<2){$('profileNotice').textContent='Bitte gib mindestens zwei Zeichen ein.';return}
- activeProfile.name=name;$('profileNotice').textContent='Profilname gespeichert.';saveProfile();stats();
-});
-$('newProfile').addEventListener('click',()=>{
- if(profiles.length>=12){$('profileNotice').textContent='Maximal 12 lokale Profile pro Browser.';return}
- saveProfile();
- const p={id:'profile-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name:'Neues Profil',points:0,done:[],awarded:[]};
- profiles.push(p);activeProfile=p;activeProfileId=p.id;pts=0;done=new Set();localStorage.setItem('lw9active',activeProfileId);$('profileNotice').textContent='Neues Profil angelegt. Vergib einen Spitznamen.';stats();
-});
+async function refreshLeaderboard(){
+ if(!supabaseClient){renderLeaderboard();return}
+ const {data,error}=await supabaseClient.from('profiles')
+   .select('id,nickname,points')
+   .order('points',{ascending:false})
+   .order('nickname',{ascending:true})
+   .limit(25);
+ if(error){leaderboardError='Rangliste gerade nicht verfügbar. Bitte später erneut versuchen.';leaderboardCache=[]}
+ else{leaderboardError='';leaderboardCache=data||[]}
+ renderLeaderboard();
+}
+async function awardPoint(key){
+ if(!key)return false;
+ if(!currentUser&&awardedKeys.has(key))return false;
+ if(currentUser&&supabaseClient){
+  const {data,error}=await supabaseClient.rpc('award_quiz_point',{p_award_key:key});
+  if(error){setAuthStatus('Quizpunkt konnte nicht synchronisiert werden. '+error.message);return false}
+  pts=Number(data)||0;
+ }else{
+  if(awardedKeys.has(key))return false;
+  awardedKeys.add(key);pts++;persistLocalProgress();
+ }
+ stats();
+ if(currentUser)await refreshLeaderboard();
+ return true;
+}
+async function applySession(session){
+ currentUser=session?.user||null;
+ if(currentUser&&supabaseClient){
+  $('authLoggedOut').classList.add('hidden');
+  $('authLoggedIn').classList.remove('hidden');
+  $('accountLabel').textContent='Angemeldet als '+(currentNickname||'Lernende:r')+'. Du kannst dieses Konto auch auf anderen Geräten verwenden.';
+  const {data:profile,error:profileError}=await supabaseClient.from('profiles')
+    .select('id,nickname,points').eq('id',currentUser.id).maybeSingle();
+  if(profileError||!profile){
+   setAuthStatus('Konto erkannt, aber das Profil fehlt. Prüfe, ob du das SQL-Setup ausgeführt hast.');
+   return;
+  }
+  currentNickname=String(profile.nickname||'Lernende:r');
+  pts=Number(profile.points)||0;
+  $('profileName').value=currentNickname;
+  $('accountLabel').textContent='Angemeldet als '+currentNickname+'. Dein Lernstand wird zwischen Geräten synchronisiert.';
+  const {data:progress,error:progressError}=await supabaseClient.from('user_progress')
+    .select('completed_topics').eq('user_id',currentUser.id).maybeSingle();
+  if(progressError){
+   setAuthStatus('Angemeldet. Das Laden des Lernfortschritts ist fehlgeschlagen.');
+  }else{
+   done=new Set(Array.isArray(progress?.completed_topics)?progress.completed_topics:[]);
+   setAuthStatus('Du bist angemeldet. Quizpunkte und Lernfortschritt werden online gespeichert.');
+  }
+ }else{
+  $('authLoggedOut').classList.remove('hidden');
+  $('authLoggedIn').classList.add('hidden');
+  currentNickname=String(localStorage.getItem('lw9nickname')||legacyProfile?.name||'Gast').slice(0,20);
+  done=new Set(safeReadJSON('lw9done',[]));
+  pts=Math.max(0,Number(localStorage.getItem('lw9pts')||0));
+  awardedKeys=new Set(safeReadJSON('lw9awarded',[]));
+ }
+ stats();
+ await refreshLeaderboard();
+}
+async function initAuth(){
+ if(!supabaseClient){
+  ['authRegister','authLogin','authReset'].forEach(id=>{const el=$(id);if(el)el.disabled=true});
+  setAuthStatus('Online-Anmeldung noch nicht eingerichtet. Trage zuerst die Supabase-Projekt-URL und den Publishable Key in index.html ein und führe supabase/setup.sql aus. Bis dahin läuft das Lernen lokal.');
+  renderLeaderboard();return;
+ }
+ supabaseClient.auth.onAuthStateChange((_event,session)=>{
+  Promise.resolve().then(()=>applySession(session));
+ });
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error)setAuthStatus('Anmeldestatus konnte nicht geladen werden: '+error.message);
+ await applySession(data?.session||null);
+}
+$('authRegister').onclick=async()=>{
+ if(!supabaseClient)return;
+ const nickname=$('authNickname').value.trim().replace(/\s+/g,' ').slice(0,20);
+ const email=$('authEmail').value.trim();
+ const password=$('authPassword').value;
+ if(nickname.length<2){setAuthStatus('Bitte gib einen Spitznamen mit mindestens zwei Zeichen ein.');return}
+ if(password.length<10){setAuthStatus('Bitte verwende ein Passwort mit mindestens 10 Zeichen.');return}
+ setAuthStatus('Dein Konto wird erstellt …');
+ const {data,error}=await supabaseClient.auth.signUp({
+  email,password,
+  options:{data:{nickname},emailRedirectTo:window.location.href.split('#')[0]}
+ });
+ if(error){setAuthStatus('Konto konnte nicht erstellt werden: '+error.message);return}
+ if(data?.session){await applySession(data.session)}
+ else{setAuthStatus('Fast fertig! Bitte bestätige deine E-Mail über den zugesandten Link. Danach kannst du dich hier anmelden.')}
+};
+$('authLogin').onclick=async()=>{
+ if(!supabaseClient)return;
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(!email||!password){setAuthStatus('Gib bitte E-Mail und Passwort ein.');return}
+ setAuthStatus('Du wirst angemeldet …');
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+ if(error){setAuthStatus('Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.');return}
+ await applySession(data.session);
+};
+$('authReset').onclick=async()=>{
+ if(!supabaseClient)return;
+ const email=$('authEmail').value.trim();
+ if(!email){setAuthStatus('Trage zuerst deine E-Mail-Adresse ein.');return}
+ const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.href.split('#')[0]});
+ setAuthStatus(error?'Passwort-Reset konnte nicht gestartet werden: '+error.message:'Falls ein Konto zu dieser Adresse gehört, erhältst du eine E-Mail zum Zurücksetzen des Passworts.');
+};
+$('saveProfile').onclick=async()=>{
+ if(!currentUser||!supabaseClient)return;
+ const nickname=$('profileName').value.trim().replace(/\s+/g,' ').slice(0,20);
+ if(nickname.length<2){setAuthStatus('Der Spitzname muss mindestens zwei Zeichen lang sein.');return}
+ const {error}=await supabaseClient.from('profiles').update({nickname}).eq('id',currentUser.id);
+ if(error){setAuthStatus('Spitzname konnte nicht gespeichert werden: '+error.message);return}
+ currentNickname=nickname;$('accountLabel').textContent='Angemeldet als '+nickname+'. Dein Lernstand wird zwischen Geräten synchronisiert.';
+ setAuthStatus('Spitzname gespeichert.');await refreshLeaderboard();
+};
+$('authLogout').onclick=async()=>{
+ if(!supabaseClient)return;
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){setAuthStatus('Abmelden fehlgeschlagen: '+error.message);return}
+ await applySession(null);setAuthStatus('Du bist abgemeldet. Lokales Lernen bleibt verfügbar.');
+};
 
 function parse(raw){let p=raw.split('|');return {title:p[0],text:p[1],q:p[2],a:p[3].split(';'),correct:+p[4]}}
-function stats(){$('done').textContent=done.size;$('points').textContent=pts;$('subjectCount').textContent=S.length;renderProfiles()}
-function render(){let q=$('search').value.toLowerCase(),f=$('filter').value;$('subjects').innerHTML='';S.filter(s=>(f==='all'||s[2]===f)&&(s[0].toLowerCase().includes(q)||s[3].toLowerCase().includes(q)||s.slice(4).some(x=>parse(x).title.toLowerCase().includes(q)))).forEach((s,i)=>{let n=s.slice(4).filter((x,j)=>done.has(s[0]+j)).length,b=document.createElement('button');b.className='card subject';b.innerHTML='<span class="emoji">'+s[1]+'</span><h3>'+s[0]+'</h3><span class="muted">'+s[3]+'</span><div class="bar"><span style="width:'+n/(s.length-4)*100+'%"></span></div><small class="muted">'+n+' von '+(s.length-4)+' Themen erledigt</small>';b.onclick=()=>openSubject(s);$('subjects').append(b)})}
-function openSubject(s){$('detail').classList.remove('hidden');$('heading').textContent=s[1]+' '+s[0];$('intro').textContent=s[3];$('lessons').innerHTML='';s.slice(4).forEach((raw,i)=>{let l=parse(raw),key=s[0]+i,el=document.createElement('article');el.className='card lesson';el.innerHTML='<h3>'+l.title+'</h3><p>'+l.text+'</p><div class="quiz"><b>'+l.q+'</b><div class="answers">'+l.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div><div class="extra"><b>Eigene Antwort schreiben</b><p class="muted">Erkläre die Frage mit deinen eigenen Worten. Jaron gibt dir sofort eine Rückmeldung.</p><textarea class="freeanswer" placeholder="Deine Antwort …"></textarea><button class="btn alt checkfree">Antwort prüfen</button><div class="feedback freefeedback"></div></div><div class="extra hardtask hidden"><b>Anspruchsvolle Zusatzaufgabe</b><p>Erkläre nicht nur das Ergebnis: Begründe den Lösungsweg, nenne eine mögliche Fehlerquelle und übertrage das Prinzip auf ein eigenes Beispiel.</p><textarea class="freeanswer" placeholder="Deine ausführliche Begründung …"></textarea></div><button class="btn alt mark">Thema als gelernt markieren</button></div>';el.querySelectorAll('[data-a]').forEach(btn=>btn.onclick=()=>{let ok=+btn.dataset.a===l.correct,fb=el.querySelector('.feedback');fb.textContent=ok?'Richtig! Gut gemacht.':'Noch nicht ganz. Lies die Erklärung und versuche es erneut.';fb.style.color=ok?'#16865b':'#bd4545';if(ok&&!el.dataset.scored){awardPoint('topic-'+key);el.dataset.scored='1'}});el.querySelector('.mark').onclick=()=>{done.add(key);saveProfile();stats();render();el.querySelector('h3').textContent='✓ '+l.title};el.querySelector('.checkfree').onclick=()=>{const v=el.querySelector('.freeanswer').value.trim(),fb=el.querySelector('.freefeedback');if(v.length<18){fb.textContent='Schreib bitte einen vollständigen Satz oder zwei, damit Jaron deine Erklärung einschätzen kann.';fb.style.color='#bd4545'}else{const words=v.toLowerCase().split(/[^a-zäöüß]+/).filter(x=>x.length>4);const base=(l.text+' '+l.q).toLowerCase();const hits=words.filter(w=>base.includes(w)).length;fb.textContent=hits>=2?'Guter Ansatz! Deine Antwort greift wichtige Begriffe auf. Vergleiche sie noch mit der Erklärung oben.':'Du hast schon einen eigenen Gedanken formuliert. Ergänze wichtige Fachbegriffe und erkläre den Zusammenhang genauer.';fb.style.color='#16865b'}};$('lessons').append(el)});$('detail').scrollIntoView({behavior:'smooth'})}
-$('search').oninput=render;$('filter').onchange=render;$('back').onclick=()=>$('detail').classList.add('hidden');
-function quiz(target,num){let pool=S.flatMap(s=>s.slice(4).map(x=>({s:s[0],l:parse(x)}))).sort(()=>Math.random()-.5).slice(0,num),i=0,score=0;function draw(){if(i===pool.length){target.innerHTML='<h3>Fertig! '+score+' von '+num+' richtig.</h3><button class="btn alt" id="retry">Nochmal</button>';$('retry').onclick=()=>quiz(target,num);return}let o=pool[i],l=o.l;target.innerHTML='<div class="quiz"><small class="muted">'+(i+1)+'/'+num+' · '+o.s+'</small><h3>'+l.q+'</h3><div class="answers">'+l.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div></div>';target.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{let ok=+b.dataset.a===l.correct;if(ok){score++;pts++;saveProfile();stats()}target.querySelector('.feedback').textContent=ok?'Richtig!':'Richtige Antwort: '+l.a[l.correct];target.querySelectorAll('button').forEach(x=>x.disabled=true);let next=document.createElement('button');next.className='btn';next.textContent='Weiter';next.onclick=()=>{i++;draw()};target.querySelector('.quiz').append(next)})}draw()}
+function stats(){
+ $('done').textContent=done.size;
+ $('points').textContent=pts;
+ $('subjectCount').textContent=(grade===9?S.length:grade7Subjects().length);
+ renderLeaderboard();
+}
+let grade=9;
+let mode='easy';
+let currentSubject=null;
+function grade7Subjects(){
+ const subjects=G7.map((x,i)=>[x.name,x.icon,'stem',x.desc,
+   'Grundwissen|'+x.why+'|'+x.q+'|'+x.a.join(';')+'|'+x.c]);
+ subjects.push(['Spanisch','🇪🇸','lang','Vokabeln, ser/estar, gustar und Alltagssprache',
+   ...spanish7.map((x,i)=>'Übung '+(i+1)+'|'+x[3]+'|'+x[0]+'|'+x[1].join(';')+'|'+x[2])]);
+ subjects.push(['Deutsch – Rechtschreibung','📚','lang','Das/dass, Großschreibung, Kommas und typische Rechtschreibfallen',
+   ...spelling7.map((x,i)=>'Übung '+(i+1)+'|'+x[3]+'|'+x[0]+'|'+x[1].join(';')+'|'+x[2])]);
+ return subjects;
+}
+function currentSubjects(){return grade===9?S:grade7Subjects()}
+function openClass(n){
+ grade=n;
+ $('gradeFolders').classList.add('hidden');
+ $('subjectBrowser').classList.remove('hidden');
+ $('detail').classList.add('hidden');
+ $('classTitle').textContent=n===9?'📁 Neunte Klasse – Fächer':'📁 Siebte Klasse – Fächer';
+ $('search').value='';$('filter').value='all';
+ renderSubjects();stats();
+ $('subjectBrowser').scrollIntoView({behavior:'smooth'});
+}
+$('grade9Folder').onclick=()=>openClass(9);
+$('grade7Folder').onclick=()=>openClass(7);
+$('backToFolders').onclick=()=>{
+ $('subjectBrowser').classList.add('hidden');$('detail').classList.add('hidden');
+ $('gradeFolders').classList.remove('hidden');$('gradeFolders').scrollIntoView({behavior:'smooth'});
+};
+function renderSubjects(){
+ const q=$('search').value.toLowerCase(),f=$('filter').value,root=$('subjects');
+ root.innerHTML='';
+ currentSubjects().filter(s=>(f==='all'||s[2]===f)&&
+  (s[0].toLowerCase().includes(q)||s[3].toLowerCase().includes(q)||s.slice(4).some(x=>parse(x).title.toLowerCase().includes(q))))
+ .forEach((s)=>{
+  const n=s.slice(4).filter((x,j)=>done.has('g'+grade+'-'+s[0]+j)).length;
+  const b=document.createElement('button');b.className='card subject foldercard';
+  const icon=document.createElement('span');icon.className='emoji';icon.textContent=s[1];
+  const title=document.createElement('h3');title.textContent=s[0];
+  const desc=document.createElement('span');desc.className='muted';desc.textContent=s[3];
+  const count=document.createElement('small');count.className='muted';count.textContent=n+' von '+(s.length-4)+' Themen gelernt';
+  b.append(icon,title,desc,count);b.onclick=()=>openSubject(s);root.append(b);
+ });
+}
+function openSubject(s){
+ currentSubject=s;
+ $('subjectBrowser').classList.add('hidden');
+ $('detail').classList.remove('hidden');
+ $('heading').textContent=s[1]+' '+s[0];
+ $('intro').textContent=s[3];
+ $('subjectFolders').classList.remove('hidden');
+ $('subjectFolderContent').classList.add('hidden');
+ $('lessonFolderCount').textContent=(s.length-4)+' Erklärungen und Merkhilfen';
+ $('quizFolderCount').textContent=(s.length-4)+' Aufgaben mit Sofortfeedback';
+ $('detail').scrollIntoView({behavior:'smooth'});
+}
+function showSubjectFolder(type){
+ if(!currentSubject)return;
+ $('subjectFolders').classList.add('hidden');
+ $('subjectFolderContent').classList.remove('hidden');
+ $('folderTitle').textContent=type==='quiz'?'📁 Quizzes':'📁 Lerninhalte';
+ const root=$('lessons');root.innerHTML='';
+ currentSubject.slice(4).forEach((raw,i)=>{
+  const l=parse(raw),key='g'+grade+'-'+currentSubject[0]+i;
+  const el=document.createElement('article');el.className='card lesson';
+  if(type==='learn'){
+   el.innerHTML='<h3></h3><p></p><div class="extra"><b>Merke</b><p class="muted"></p></div><div class="extra hardtask hidden"><b>Anspruchsvolle Zusatzaufgabe</b><p>Erkläre das Prinzip mit eigenen Worten, nenne eine mögliche Fehlerquelle und übertrage es auf ein neues Beispiel.</p><textarea class="freeanswer" placeholder="Deine ausführliche Begründung …"></textarea></div><button class="btn alt mark">Thema als gelernt markieren</button>';
+   el.querySelector('h3').textContent=l.title;
+   el.querySelector('p').textContent=l.text;
+   el.querySelector('.extra p').textContent=l.text;
+   el.querySelector('.mark').onclick=async()=>{
+    done.add(key);await persistProgress();stats();renderSubjects();
+    el.querySelector('.mark').textContent='✓ Als gelernt markiert';
+   };
+  }else{
+   el.innerHTML='<h3></h3><p class="muted"></p><div class="quiz"><b></b><div class="answers"></div><div class="feedback"></div></div>';
+   el.querySelector('h3').textContent=l.title;
+   el.querySelector('.quiz b').textContent=l.q;
+   const answers=el.querySelector('.answers');
+   l.a.forEach((answer,j)=>{
+    const button=document.createElement('button');button.textContent=answer;button.dataset.answer=String(j);
+    button.onclick=async()=>{
+     const ok=j===l.correct,feedback=el.querySelector('.feedback');
+     if(ok){
+      feedback.textContent='Richtig! Gut gemacht.';feedback.style.color='#16865b';
+      el.querySelectorAll('.answers button').forEach(x=>x.disabled=true);
+      done.add(key);await persistProgress();await awardPoint('quiz-'+key);renderSubjects();
+     }else{
+      feedback.textContent='Noch nicht ganz. Lies die Erklärung im Lerninhalte-Ordner und versuche es erneut.';
+      feedback.style.color='#bd4545';
+     }
+    };
+    answers.append(button);
+   });
+  }
+  root.append(el);
+ });
+}
+$('openLessonsFolder').onclick=()=>showSubjectFolder('learn');
+$('openQuizFolder').onclick=()=>showSubjectFolder('quiz');
+$('folderBack').onclick=()=>{
+ $('subjectFolderContent').classList.add('hidden');$('subjectFolders').classList.remove('hidden');
+};
+$('backToSubjects').onclick=()=>{
+ $('detail').classList.add('hidden');$('subjectBrowser').classList.remove('hidden');
+ $('subjectBrowser').scrollIntoView({behavior:'smooth'});
+};
+$('search').oninput=renderSubjects;
+$('filter').onchange=renderSubjects;
+function quiz(target,num){let pool=[...S,...grade7Subjects()].flatMap(s=>s.slice(4).map(x=>({s:s[0],l:parse(x)}))).sort(()=>Math.random()-.5).slice(0,num),i=0,score=0;function draw(){if(i===pool.length){target.innerHTML='<h3>Fertig! '+score+' von '+num+' richtig.</h3><button class="btn alt" id="retry">Nochmal</button>';$('retry').onclick=()=>quiz(target,num);return}let o=pool[i],l=o.l;target.innerHTML='<div class="quiz"><small class="muted">'+(i+1)+'/'+num+' · '+o.s+'</small><h3>'+l.q+'</h3><div class="answers">'+l.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div></div>';target.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{let ok=+b.dataset.a===l.correct;if(ok){score++;awardPoint('mixed-'+o.s+'-'+l.title);}target.querySelector('.feedback').textContent=ok?'Richtig!':'Richtige Antwort: '+l.a[l.correct];target.querySelectorAll('button').forEach(x=>x.disabled=true);let next=document.createElement('button');next.className='btn';next.textContent='Weiter';next.onclick=()=>{i++;draw()};target.querySelector('.quiz').append(next)})}draw()}
 $('mix').onclick=()=>quiz($('mixArea'),10);
 const G7=[
 {icon:'➗',name:'Mathe',desc:'Brüche, Prozentrechnung und einfache Gleichungen',q:'Wie viel sind 3/4 von 20?',a:['5','15','16'],c:1,why:'20 : 4 = 5 und 5 · 3 = 15.'},
@@ -293,8 +530,6 @@ G7.push(
 );
 let grade=9,mode='easy';
 function render7(){const root=$('grade7cards');root.innerHTML='';G7.forEach((x,i)=>{const el=document.createElement('article');el.className='card';el.innerHTML='<h3>'+x.icon+' '+x.name+'</h3><p class="muted">'+x.desc+'</p><b>'+x.q+'</b><div class="answers">'+x.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div>';el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.a===x.c;if(ok)awardPoint('grade7-card-'+i);el.querySelector('.feedback').textContent=ok?'Richtig! '+x.why:'Noch nicht. Tipp: '+x.why;el.querySelector('.feedback').style.color=ok?'#16865b':'#bd4545'});root.append(el)})}
-function setGrade(n){grade=n;$('grade7area').classList.toggle('hidden',n!==7);document.querySelector('.tools').classList.toggle('hidden',n===7);document.querySelector('h2').textContent=n===7?'Klasse 7 – Fächer entdecken':'Deine Fächer';$('subjects').classList.toggle('hidden',n===7);$('detail').classList.add('hidden');$('grade7btn').classList.toggle('active',n===7);$('grade9btn').classList.toggle('active',n===9);if(n===7){render7();$('grade7area').scrollIntoView({behavior:'smooth'})}}
-$('grade7btn').onclick=()=>setGrade(7);$('grade9btn').onclick=()=>setGrade(9);
 function setMode(m){mode=m;$('easyMode').classList.toggle('active',m==='easy');$('hardMode').classList.toggle('active',m==='hard');$('easyMode').classList.toggle('alt',m!=='easy');$('hardMode').classList.toggle('alt',m!=='hard');document.querySelectorAll('#lessons .hardtask').forEach(x=>x.classList.toggle('hidden',m!=='hard'))}
 $('easyMode').onclick=()=>setMode('easy');$('hardMode').onclick=()=>setMode('hard');
 
@@ -382,5 +617,5 @@ function drawLangLabs(){drawLab($('spanish7question'),spanish7,s7i);drawLab($('s
 $('spanish7next').onclick=()=>{s7i++;drawLangLabs()};
 $('spelling7next').onclick=()=>{r7i++;drawLangLabs()};
 const originalRender7=render7;render7=function(){originalRender7();drawLangLabs()};
-render();stats();renderProfiles();
+stats();initAuth();
 </script></body></html>
