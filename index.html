@@ -1345,7 +1345,10 @@ function buildChatGPTPrompt(question){
   exam:'Erstelle einen Lernplan mit Kernwissen, typischen Aufgaben und einer kurzen Selbstkontrolle.',
   feedback:'Prüfe meinen Lösungsweg fair. Zeige den ersten unklaren Schritt und erkläre, wie ich selbst weiterkomme.'
  }[mode]||'Erkläre das Thema verständlich.';
- return 'Du bist mein geduldiger, fachlich sorgfältiger Lerncoach für das Gymnasium in Niedersachsen. Ich bin in Klasse '+level+'.\n\nLernauftrag: '+modeText+'\n\nMeine Frage / mein Thema: '+question+'\n\nArbeitsweise: Antworte auf Deutsch, passe Wortschatz und Tiefe an Klasse '+level+' an, gliedere in kurze Abschnitte, erkläre Fachbegriffe, nutze korrekte Beispiele und zeige Rechen- oder Denkwege vollständig. Nenne typische Fehler und stelle am Ende eine kurze Kontrollfrage. Erfinde keine Lehrplanvorgaben oder Quellen. Wenn wichtige Angaben fehlen, stelle zuerst eine gezielte Rückfrage. Hilf mir beim Lernen, statt nur eine fertige Abgabe zu schreiben.';
+ const lesson=window.JARON_KNOWLEDGE&&window.JARON_KNOWLEDGE.search(question,level);
+ const subjectHint=lesson?'\nFachbereich: '+lesson.subject+'\nPassender Lernbaustein: '+lesson.title:'';
+ const localContext=lesson?'\n\nLernwerk-Wissensbasis:\n'+lesson.explanation+'\nBeispiel: '+lesson.example+'\nTypischer Fehler: '+lesson.commonMistake:'';
+ return 'Du bist mein geduldiger, fachlich sorgfältiger Lerncoach für das Gymnasium in Niedersachsen. Ich bin in Klasse '+level+'.'+subjectHint+'\n\nLernauftrag: '+modeText+'\n\nMeine Frage / mein Thema: '+question+localContext+'\n\nArbeitsweise: Antworte auf Deutsch, passe Wortschatz und Tiefe an Klasse '+level+' an, gliedere in kurze Abschnitte, erkläre Fachbegriffe, nutze korrekte Beispiele und zeige Rechen- oder Denkwege vollständig. Nenne typische Fehler und stelle am Ende eine kurze Kontrollfrage. Erfinde keine Lehrplanvorgaben oder Quellen. Wenn wichtige Angaben fehlen, stelle zuerst eine gezielte Rückfrage. Hilf mir beim Lernen, statt nur eine fertige Abgabe zu schreiben.';
 }
 async function prepareChatGPTPrompt(){
  const q=$('jaronQuestion').value.trim()||lastJaronQuestion;
@@ -1371,7 +1374,10 @@ function askJaron(question){
   const givenWords=given.split(' ').filter(x=>x.length>1);
   const expectedWords=expected.split(' ').filter(x=>x.length>1);
   const overlap=expectedWords.filter(x=>givenWords.includes(x)).length;
-  const correct=given===expected||(expected.length>3&&(given.includes(expected)||expected.includes(given)))||(expectedWords.length>1&&overlap/expectedWords.length>=0.7);
+  const expectedNumbers=expected.match(/\d+(?:[.,/]\d+)?/g)||[];
+  const givenNumbers=given.match(/\d+(?:[.,/]\d+)?/g)||[];
+  const numericMatch=expectedNumbers.length>0&&expectedNumbers.every(n=>givenNumbers.includes(n));
+  const correct=given===expected||(expected.length>3&&(given.includes(expected)||expected.includes(given)))||(expectedWords.length>1&&overlap/expectedWords.length>=0.7)||numericMatch;
   const pending=jaronPendingCheck;
   jaronPendingCheck=null;
   const response=correct
