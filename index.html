@@ -480,6 +480,7 @@ for(const subject of S){
 }
 const $=x=>document.getElementById(x);
 // Lokaler Kontomodus: keine Cloud, kein API-Aufruf.
+const supabaseClient = null;
 
 function safeReadJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}}
 const legacyProfiles=safeReadJSON('lw9profiles',[]);
