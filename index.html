@@ -788,7 +788,7 @@ function readCustom(){try{return JSON.parse(localStorage.getItem(CUSTOM_KEY)||'{
 function writeCustom(data){localStorage.setItem(CUSTOM_KEY,JSON.stringify(data))}
 function customBucket(){const all=readCustom(),key=grade+'|'+(currentSubject?.[0]||'');all[key]=Array.isArray(all[key])?all[key]:[];return {all,key,list:all[key]}}
 function openMyContent(){
- $('subjectFolders').classList.add('hidden');$('subjectFolderContent').classList.add('hidden');$('myContentPanel').classList.remove('hidden');
+ $('subjectFolders').classList.add('hidden');$('subjectFolderContent').classList.remove('hidden');$('myContentPanel').classList.remove('hidden');
  $('myContentSubject').textContent=currentSubject?.[0]||'Fach';renderCustomList();
  $('myContentPanel').scrollIntoView({behavior:'smooth'});
 }
