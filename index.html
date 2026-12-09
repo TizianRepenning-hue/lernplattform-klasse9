@@ -207,7 +207,7 @@ button:disabled{cursor:not-allowed;opacity:.62}
 </section>
 </div>
 </section>
-<section class="jaron" id="jaronBox"><h2>🤖 Jaron – dein Lerncoach</h2><p class="muted">Jaron unterstützt dich beim Verstehen, Wiederholen und Planen. Wähle Klassenstufe und Lernmodus. Die eingebaute Version arbeitet offline mit vorbereiteten Lernhilfen; offene Fragen kannst du als Lernauftrag an ChatGPT Free übergeben.</p><div class="jaron-settings"><label>Klassenstufe<select id="jaronGrade"><option value="7">Klasse 7</option><option value="8">Klasse 8</option><option value="9" selected>Klasse 9</option><option value="10">Klasse 10</option><option value="11">Klasse 11</option></select></label><label>Lernmodus<select id="jaronMode"><option value="explain">Thema verstehen</option><option value="practice">Üben und abgefragt werden</option><option value="exam">Arbeit / Klausur vorbereiten</option><option value="feedback">Eigenen Lösungsweg prüfen</option></select></label></div><div class="jaronquick"><button class="btn alt" data-jaron="Erkläre ser und estar mit Beispielen und einer Übung.">🇪🇸 Ser / estar</button><button class="btn alt" data-jaron="Erkläre por und para mit Beispielen.">🇪🇸 Por / para</button><button class="btn alt" data-jaron="Erkläre die spanischen Vergangenheitszeiten.">🇪🇸 Vergangenheitszeiten</button><button class="btn alt" data-jaron="Erkläre Kommasetzung mit Beispielen.">📚 Kommasetzung</button><button class="btn alt" data-jaron="Erkläre lineare und quadratische Funktionen.">➗ Funktionen</button><button class="btn alt" data-jaron="Wie analysiere ich eine historische Quelle?">🏛️ Quellenanalyse</button><button class="btn alt" data-jaron="Erstelle mir einen Lernplan für eine Klassenarbeit.">🗓️ Lernplan</button><button class="btn alt" data-jaron="Wie lerne ich mit Karteikarten und aktiver Erinnerung?">🧠 Lernmethoden</button></div><div class="jaronlog" id="jaronAnswer" aria-live="polite">Hi! Ich bin Jaron. Stell mir eine Frage oder wähle einen Lernimpuls.</div><p class="muted" id="jaronStatus">Offline-Lernmodus aktiv · Wähle Klasse und Lernmodus.</p><div class="jaroninput"><input id="jaronQuestion" maxlength="1000" placeholder="Fach, Thema oder konkrete Aufgabe eingeben …"><button class="btn" id="askJaron">Fragen</button></div><div class="chatgpt-bridge"><h3>✨ Mit ChatGPT Free weiterlernen</h3><p class="muted">Deine Frage wird in einen passenden Lernauftrag mit Klassenstufe und Lernmodus umgewandelt. Kopiere den Auftrag und füge ihn im geöffneten ChatGPT ein. Das ist keine direkte Verbindung und benötigt keinen API-Schlüssel.</p><textarea id="chatgptPrompt" readonly rows="5" aria-label="Vorbereiteter Lernauftrag für ChatGPT" placeholder="Hier erscheint dein Lernauftrag."></textarea><div class="tools"><button class="btn alt" id="copyChatGPTPrompt" type="button">Lernauftrag kopieren</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT Free öffnen ↗</a></div><p class="muted" id="chatgptStatus" aria-live="polite">Tipp: Gib erst deine Frage ein, kopiere dann den Lernauftrag und füge ihn bei ChatGPT ein. Teile keine Passwörter oder privaten Daten.</p></div></section>
+<section class="jaron" id="jaronBox"><h2>🤖 Jaron – dein Lerncoach</h2><p class="muted">Jaron unterstützt dich beim Verstehen, Wiederholen und Planen. Wähle Klassenstufe und Lernmodus. Die Offline-Version greift auf eine kuratierte Wissensbibliothek mit über 100 Lernbausteinen für viele Fächer zu. Für offene Fragen kannst du einen passenden Lernauftrag an ChatGPT Free übergeben.</p><div class="jaron-settings"><label>Klassenstufe<select id="jaronGrade"><option value="7">Klasse 7</option><option value="8">Klasse 8</option><option value="9" selected>Klasse 9</option><option value="10">Klasse 10</option><option value="11">Klasse 11</option></select></label><label>Lernmodus<select id="jaronMode"><option value="explain">Thema verstehen</option><option value="practice">Üben und abgefragt werden</option><option value="exam">Arbeit / Klausur vorbereiten</option><option value="feedback">Eigenen Lösungsweg prüfen</option></select></label></div><div class="jaronquick"><button class="btn alt" data-jaron="Erkläre ser und estar mit Beispielen und einer Übung.">🇪🇸 Ser / estar</button><button class="btn alt" data-jaron="Erkläre por und para mit Beispielen.">🇪🇸 Por / para</button><button class="btn alt" data-jaron="Erkläre die spanischen Vergangenheitszeiten.">🇪🇸 Vergangenheitszeiten</button><button class="btn alt" data-jaron="Erkläre Kommasetzung mit Beispielen.">📚 Kommasetzung</button><button class="btn alt" data-jaron="Erkläre lineare und quadratische Funktionen.">➗ Funktionen</button><button class="btn alt" data-jaron="Wie analysiere ich eine historische Quelle?">🏛️ Quellenanalyse</button><button class="btn alt" data-jaron="Erstelle mir einen Lernplan für eine Klassenarbeit.">🗓️ Lernplan</button><button class="btn alt" data-jaron="Wie lerne ich mit Karteikarten und aktiver Erinnerung?">🧠 Lernmethoden</button></div><div class="jaronlog" id="jaronAnswer" aria-live="polite">Hi! Ich bin Jaron. Stell mir eine Frage oder wähle einen Lernimpuls.</div><p class="muted" id="jaronStatus">Offline-Lernmodus aktiv · Wähle Klasse und Lernmodus.</p><div class="jaroninput"><input id="jaronQuestion" maxlength="1000" placeholder="Fach, Thema oder konkrete Aufgabe eingeben …"><button class="btn" id="askJaron">Fragen</button></div><div class="chatgpt-bridge"><h3>✨ Mit ChatGPT Free weiterlernen</h3><p class="muted">Deine Frage wird in einen passenden Lernauftrag mit Klassenstufe und Lernmodus umgewandelt. Kopiere den Auftrag und füge ihn im geöffneten ChatGPT ein. Das ist keine direkte Verbindung und benötigt keinen API-Schlüssel.</p><textarea id="chatgptPrompt" readonly rows="5" aria-label="Vorbereiteter Lernauftrag für ChatGPT" placeholder="Hier erscheint dein Lernauftrag."></textarea><div class="tools"><button class="btn alt" id="copyChatGPTPrompt" type="button">Lernauftrag kopieren</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT Free öffnen ↗</a></div><p class="muted" id="chatgptStatus" aria-live="polite">Tipp: Gib erst deine Frage ein, kopiere dann den Lernauftrag und füge ihn bei ChatGPT ein. Teile keine Passwörter oder privaten Daten.</p></div></section>
 <section class="grade7 card hidden" id="grade7area"><h2>Klasse 7 – Grundlagen stärken</h2><p class="muted">Ein eigener Lernbereich mit kurzen Erklärungen, Übungsaufgaben und direktem Feedback.</p>
 <div class="language-labs">
 <h3>🇪🇸 Spanisch – Klasse 7</h3><p class="muted">Vokabeln, ser/estar, gustar, Verben und Alltagssprache mit Sofortfeedback.</p><button class="btn" id="spanish7next">Neue Spanisch-Aufgabe</button><div class="labquestion" id="spanish7question"></div>
@@ -218,6 +218,7 @@ button:disabled{cursor:not-allowed;opacity:.62}
 <section class="card rankpanel" style="margin-top:18px"><h2>🏆 Rangliste</h2><p class="muted">Globale Rangliste: Verglichen werden die Quizpunkte aller angemeldeten Konten. Angezeigt wird nur dein gewählter Spitzname.</p><ol id="rankList" class="rankList"></ol></section>
 <section class="card" style="margin-top:18px"><h2>So lernst du effektiv</h2><ul><li>Lies die kurze Erklärung aufmerksam.</li><li>Beantworte die Quizfrage ohne nachzusehen.</li><li>Markiere das Thema als gelernt und wiederhole es später.</li></ul><p class="muted">Hinweis: Diese Plattform bietet eine allgemeine Lernbasis. Die genauen Unterrichtsinhalte und Reihenfolgen können je nach Schule und Lehrkraft abweichen. Ergänze sie mit deinen Schulbüchern und Unterrichtsnotizen.</p></section>
 </main><footer>Lernwerk 7–11 · Lernen in kleinen Schritten</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="jaron-knowledge.js"></script>
 <script>
 const S=[
 ['Deutsch','📚','lang','Sprache, Literatur und Texte','Argumentation|Eine Erörterung braucht eine klare These, passende Argumente und Beispiele sowie ein begründetes Fazit.|Was gehört zu einem guten Argument?|Behauptung, Begründung und Beispiel;Nur eine Meinung;Viele Fremdwörter|0','Kurzgeschichten|Achte bei Kurzgeschichten auf Figuren, Konflikt, Wendepunkt und einen möglichen offenen Schluss.|Was ist typisch für viele Kurzgeschichten?|Eine lange Vorgeschichte;Ein offener Schluss;Viele Kapitel|1','Grammatik|Nebensätze werden oft durch Konjunktionen oder Relativpronomen eingeleitet.|Welches Wort leitet häufig einen Kausalsatz ein?|weil;obwohl;damit|0'],
@@ -1293,6 +1294,23 @@ function jaronReply(raw){
  const teach=(body)=>body+'\n\n'+levelHint+'\n'+modeHint;
  const lang=jaronLanguageCoach(q);
  if(lang)return teach(lang);
+ const knowledge=window.JARON_KNOWLEDGE&&window.JARON_KNOWLEDGE.search(q,level);
+ if(knowledge){
+  const overview='📘 '+knowledge.subject+' · '+knowledge.title+'\n\n'+knowledge.explanation;
+  const example='\n\n💡 Beispiel\n'+knowledge.example;
+  const mistakes='\n\n⚠️ Häufiger Fehler\n'+knowledge.commonMistake;
+  if(mode==='practice'){
+   jaronPendingCheck={answer:knowledge.answer,explanation:knowledge.explanation,title:knowledge.title,question:knowledge.question};
+   return teach(overview+example+mistakes+'\n\n🧠 Deine Aufgabe\n'+knowledge.question+'\n\nAntworte selbst. Ich prüfe danach deine Antwort und gebe dir bei Bedarf einen Hinweis.');
+  }
+  if(mode==='feedback'){
+   return teach(overview+example+mistakes+'\n\nSchicke mir deinen eigenen Lösungsweg oder deine Erklärung. Ich helfe dir, den ersten unklaren Schritt zu finden.');
+  }
+  if(mode==='exam'){
+   return teach(overview+example+mistakes+'\n\n📝 Selbstkontrolle\n'+knowledge.question+'\n\nLösung zur Kontrolle: '+knowledge.answer+'\n\nVersuche danach, das Thema ohne Vorlage in eigenen Worten zu erklären.');
+  }
+  return teach(overview+example+mistakes+'\n\n✅ Mini-Check\n'+knowledge.question+'\nLösung: '+knowledge.answer);
+ }
  if(has(/^(hi|hallo|hey|guten tag|moin)\b/))return teach('Hallo! Ich unterstütze dich in den Schulfächern. Nenne mir Fach, Thema und was genau unklar ist. Wir gehen in kleinen Schritten vor und enden mit einer Kontrollfrage.');
  if(has(/lernplan|pruefung|prufung|klassenarbeit|klausur|test vorbereiten|arbeit vorbereiten/))return teach('🗓️ LERNPLAN IN 5 SCHRITTEN\n\n1. Sammle alle Themen und markiere: sicher / unsicher / noch offen.\n2. Beginne mit den unsicheren Grundlagen.\n3. Lerne in überschaubaren Einheiten und plane kurze Pausen ein.\n4. Schließe die Unterlagen und rufe Wissen aus dem Kopf ab: erklären, rechnen, skizzieren oder Karteikarten beantworten.\n5. Mache eine Probeaufgabe und wiederhole Fehler später noch einmal.\n\nSchreibe die Themen und den Termin der Arbeit auf. Dann lässt sich ein genauer Zeitplan erstellen.');
  if(has(/karteikart|lernkarte|vokabelkarte|abfragen|abgefragt/))return teach('🧠 AKTIVES ABRUFEN\n\nGute Karteikarten enthalten eine klare Frage und eine kurze Antwort. Eine Karte sollte nur einen Lernschritt prüfen.\n\nBeispiel: Vorderseite: „Was bedeutet Photosynthese?“ Rückseite: „Pflanzen wandeln mit Lichtenergie Wasser und Kohlenstoffdioxid in Glucose und Sauerstoff um.“\n\nAntworte zuerst ohne auf die Rückseite zu schauen. Wiederhole schwierige Karten häufiger und sichere Karten mit größeren Abständen. Vermeide ganze Textseiten auf einer Karte.');
@@ -1317,6 +1335,7 @@ function jaronReply(raw){
 }
 let jaronHistory=[];
 let lastJaronQuestion='';
+let jaronPendingCheck=null;
 function buildChatGPTPrompt(question){
  const level=Number($('jaronGrade').value||grade||9);
  const mode=$('jaronMode').value;
@@ -1346,6 +1365,25 @@ function askJaron(question){
  if(q.length>1000){out.textContent='Bitte kürze deine Frage auf höchstens 1.000 Zeichen.';return}
  lastJaronQuestion=q;
  $('chatgptPrompt').value=buildChatGPTPrompt(q);
+ if(jaronPendingCheck){
+  const clean=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9/]+/g,' ').trim().replace(/\s+/g,' ');
+  const given=clean(q),expected=clean(jaronPendingCheck.answer.split(/[.,;]/)[0]);
+  const givenWords=given.split(' ').filter(x=>x.length>1);
+  const expectedWords=expected.split(' ').filter(x=>x.length>1);
+  const overlap=expectedWords.filter(x=>givenWords.includes(x)).length;
+  const correct=given===expected||(expected.length>3&&(given.includes(expected)||expected.includes(given)))||(expectedWords.length>1&&overlap/expectedWords.length>=0.7);
+  const pending=jaronPendingCheck;
+  jaronPendingCheck=null;
+  const response=correct
+   ? '✅ Richtig! Deine Antwort passt.\n\nThema: '+pending.title+'\n\n'+pending.explanation
+   : 'Noch nicht ganz. Lies diesen Hinweis noch einmal:\n\n'+pending.explanation+'\n\nVersuche es erneut: '+pending.question;
+  if(!correct)jaronPendingCheck=pending;
+  out.textContent='Du: '+q+'\n\nJaron: '+response;
+  jaronHistory=[...jaronHistory,{role:'user',content:q},{role:'assistant',content:response}].slice(-8);
+  $('jaronStatus').textContent=correct?'Wissenscheck bestanden · Du kannst zum nächsten Thema wechseln.':'Wissenscheck offen · Lies den Hinweis und probiere es erneut.';
+  input.value='';
+  return;
+ }
  const answer=jaronReply(q);
  jaronHistory=[...jaronHistory,{role:'user',content:q},{role:'assistant',content:answer}].slice(-8);
  out.textContent='Du: '+q+'\n\nJaron (Offline-Lernmodus): '+answer;
@@ -1358,6 +1396,7 @@ $('askJaron').onclick=()=>askJaron();
 $('jaronQuestion').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();askJaron()}});
 document.querySelectorAll('[data-jaron]').forEach(b=>b.onclick=()=>{askJaron(b.dataset.jaron);$('chatgptPrompt').value=buildChatGPTPrompt(b.dataset.jaron)});
 $('jaronGrade').value=String(grade);
+if(window.JARON_KNOWLEDGE){$('jaronStatus').textContent='Offline-Lernmodus aktiv · '+window.JARON_KNOWLEDGE.items.length+' kuratierte Lernbausteine verfügbar.';}
 $('jaronGrade').addEventListener('change',()=>{$('jaronStatus').textContent='Lernniveau auf Klasse '+$('jaronGrade').value+' eingestellt.'});
 $('jaronQuestion').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();askJaron()}});
 
