@@ -1,6 +1,6 @@
-# Lernwerk: GitHub-Anmeldung, Online-Konten und Synchronisierung
+# Lernwerk: Benutzername, Passwort und Online-Synchronisierung
 
-Lernwerk verwendet **GitHub als Anmeldemethode** und **Supabase als Backend** für Benutzerprofile, Lernfortschritt und Rangliste. Lernende melden sich also mit ihrem GitHub-Konto an; Supabase speichert die Lernwerk-Daten getrennt davon.
+Lernwerk verwendet **Benutzername und Passwort** über Supabase Auth. Supabase speichert Benutzerkonten, Profile, Lernfortschritt und Rangliste. Eine GitHub-Anmeldung ist dafür nicht mehr erforderlich.
 
 Wichtig: Ein GitHub-Konto allein ist keine Datenbank für Lernfortschritt oder Ranglisten. Das Supabase-Projekt bleibt dafür erforderlich. Die Website ist vorbereitet, aber die Anmeldung wird erst aktiv, wenn die Einrichtung unten abgeschlossen und getestet wurde.
 
@@ -65,7 +65,7 @@ Darin liegen die Fächer. Jedes Fach enthält wiederum zwei Ordner:
 
 ## Hinweis zum aktuellen Stand
 
-Die GitHub-Anmeldung, Kontoverwaltung und Synchronisierung sind in `index.html` vorbereitet. **Sie sind noch nicht live**, solange kein Supabase-Projekt angelegt, das SQL-Setup ausgeführt, die GitHub-OAuth-App konfiguriert und Project URL sowie Publishable Key in `index.html` eingetragen wurden. Die GitHub-OAuth-Konfiguration kann ich nicht ohne Zugriff auf die jeweiligen Dashboards für dich aktivieren.
+Die Benutzername-/Passwort-Oberfläche ist in `index.html` eingebaut. **Sie funktioniert erst**, wenn das SQL-Setup ausgeführt und in Supabase die E-Mail-Bestätigung ausgeschaltet wurde. Diese Dashboard-Einstellung kann ich nicht direkt für dich ändern. Die vorhandene Project URL und der Publishable Key sind bereits in der Website hinterlegt.
 
 ## 6. KI-Themengenerator und Internetrecherche aktivieren
 
@@ -79,7 +79,7 @@ Im Fachordner **„Eigene Inhalte & Buchscanner“** gibt es jetzt zwei Wege: Du
 3. Die Funktion bereitstellen:
    `supabase functions deploy book-to-topic`
 4. Prüfen, dass die Edge Function JWT-Prüfung aktiviert lässt. Sie darf nicht öffentlich ohne Anmeldung aufrufbar sein.
-5. Website neu laden, mit GitHub anmelden, ein Fach öffnen und **Eigene Inhalte & Buchscanner** auswählen. Für die Browser-Recherche ein Thema in **„Thema frei eingeben & im Internet recherchieren“** schreiben und **„Thema recherchieren & erstellen“** anklicken. Alternativ Foto/PDF einlesen und **„Mit KI ein Lernthema erstellen“** verwenden.
+5. Website neu laden, mit deinem Lernwerk-Benutzerkonto anmelden, ein Fach öffnen und **Eigene Inhalte & Buchscanner** auswählen. Für die Browser-Recherche ein Thema in **„Thema frei eingeben & im Internet recherchieren“** schreiben und **„Thema recherchieren & erstellen“** anklicken. Alternativ Foto/PDF einlesen und **„Mit KI ein Lernthema erstellen“** verwenden.
 
 Der geheime OpenAI-Schlüssel gehört niemals in `index.html`, GitHub oder in einen Chat. Nur die Edge Function auf dem Server darf ihn lesen. Die Funktion nimmt für Buchtexte maximal 12.000 Zeichen und für frei eingegebene Themen 5 bis 500 Zeichen pro Anfrage an. Bei der freien Themeneingabe wird die integrierte OpenAI-Websuche verpflichtend verwendet. Suchquellen werden – sofern von der Websuche als Quellenangaben zurückgegeben – als Links angezeigt. Bei PDFs werden höchstens 30 Seiten verarbeitet; Bildseiten-OCR ist auf 12 Seiten begrenzt.
 
