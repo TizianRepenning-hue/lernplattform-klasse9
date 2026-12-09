@@ -458,6 +458,7 @@ function renderSubjects(){
  root.innerHTML='';
  currentSubjects().filter(s=>(f==='all'||s[2]===f)&&
   (s[0].toLowerCase().includes(q)||s[3].toLowerCase().includes(q)||s.slice(4).some(x=>parse(x).title.toLowerCase().includes(q))))
+ .sort((a,b)=>a[0].localeCompare(b[0],'de'))
  .forEach((s)=>{
   const n=s.slice(4).filter((x,j)=>done.has('g'+grade+'-'+s[0]+j)).length;
   const b=document.createElement('button');b.className='card subject foldercard';
