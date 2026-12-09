@@ -10,7 +10,7 @@ textarea.freeanswer,.jaron input{width:100%;padding:11px;border:1px solid #dfe3e
 .language-labs{margin:18px 0;padding:20px;border:1px solid #dedcff;border-radius:17px;background:#f8f7ff}.labquestion{background:white;border:1px solid #e3e7f1;border-radius:12px;padding:14px;margin:12px 0;min-height:80px}.labquestion .answers{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.labquestion button:disabled{opacity:.65}.labfeedback{font-weight:700;min-height:24px;margin-top:8px}.grade7 .card{min-width:0}.jaronquick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.jaroninput{display:flex;gap:8px;margin-top:10px}.jaroninput input{flex:1;min-width:0;padding:11px;border:1px solid #dfe3ed;border-radius:9px;font:inherit}.jaronlog{white-space:pre-wrap;line-height:1.55}.jaronquick .btn{font-size:.85rem}
 .profilebar{margin-bottom:18px}.profilecontrols{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.profilecontrols label{display:grid;gap:5px;font-size:.88rem;color:#59627a;flex:1;min-width:170px}.profilecontrols input,.profilecontrols select{padding:10px;border:1px solid #dfe3ed;border-radius:9px;font:inherit;background:white;min-width:0;width:100%}.rankList{padding-left:28px;margin:12px 0}.rankList li{padding:8px 10px;border-bottom:1px solid #edf0f6}.rankList li.current{background:#f1f0ff;border-radius:8px;font-weight:700}.rankList .rankpoints{float:right;color:#5146d8;font-weight:700}.rankList .rankname{overflow-wrap:anywhere}
 @media(max-width:520px){.jaroninput{flex-direction:column}.jaroninput .btn{width:100%}.profilecontrols{align-items:stretch}.profilecontrols label{min-width:100%}}
-.authpanel{margin:0 0 18px}.authgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}.authgrid label,.nicknameLabel{display:grid;gap:6px;color:#59627a;font-size:.9rem}.authgrid input,.nicknameLabel input{width:100%;min-width:0;padding:11px;border:1px solid #dfe3ed;border-radius:9px;font:inherit;background:white}.authactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.authactions .btn{min-height:42px}.accountlabel{font-weight:700}.nicknameLabel{max-width:360px;margin:12px 0}.foldercard{min-height:138px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.foldercard h3{margin:7px 0 3px}.subjectfolders{margin:15px 0}.gradefolders{margin:4px 0 18px}.gradefolders .grid{margin-top:12px}.gradefolders .foldercard{min-height:150px}.rankList li{list-style-position:outside}
+.authpanel{margin:0 0 18px}.recoveryPanel{margin-top:14px;padding:14px;border:1px solid #dcd9ff;border-radius:10px;background:#f8f7ff}.authgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}.authgrid label,.nicknameLabel{display:grid;gap:6px;color:#59627a;font-size:.9rem}.authgrid input,.nicknameLabel input{width:100%;min-width:0;padding:11px;border:1px solid #dfe3ed;border-radius:9px;font:inherit;background:white}.authactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.authactions .btn{min-height:42px}.accountlabel{font-weight:700}.nicknameLabel{max-width:360px;margin:12px 0}.foldercard{min-height:138px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.foldercard h3{margin:7px 0 3px}.subjectfolders{margin:15px 0}.gradefolders{margin:4px 0 18px}.gradefolders .grid{margin-top:12px}.gradefolders .foldercard{min-height:150px}.rankList li{list-style-position:outside}
 @media(max-width:600px){.authactions{flex-direction:column;align-items:stretch}.authactions .btn{width:100%}}
 </style></head><body><header><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 9</h1><p>Deine Lernplattform für die 9. Klasse: Themen wiederholen, Wissen testen und deinen Fortschritt festhalten.</p> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
 <button class="btn active" id="easyMode">Leicht</button><button class="btn alt" id="hardMode">Anspruchsvoll</button>
@@ -35,6 +35,11 @@ textarea.freeanswer,.jaron input{width:100%;padding:11px;border:1px solid #dfe3e
 <button class="btn" id="saveProfile">Spitznamen speichern</button>
 <button class="btn alt" id="authLogout">Abmelden</button>
 </div>
+</div>
+<div id="passwordRecovery" class="hidden recoveryPanel">
+<p class="muted">Setze hier dein neues Passwort.</p>
+<label class="nicknameLabel">Neues Passwort<input id="authNewPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Mindestens 10 Zeichen"></label>
+<button class="btn" id="authUpdatePassword">Neues Passwort speichern</button>
 </div>
 </section>
 <div class="stats"><div class="card"><strong id="done">0</strong><span class="muted">Themen erledigt</span></div>
@@ -343,7 +348,11 @@ async function initAuth(){
   setAuthStatus('Online-Anmeldung noch nicht eingerichtet. Trage zuerst die Supabase-Projekt-URL und den Publishable Key in index.html ein und führe supabase/setup.sql aus. Bis dahin läuft das Lernen lokal.');
   renderLeaderboard();return;
  }
- supabaseClient.auth.onAuthStateChange((_event,session)=>{
+ supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'){
+   $('passwordRecovery').classList.remove('hidden');
+   setAuthStatus('Wähle jetzt ein neues Passwort mit mindestens 10 Zeichen.');
+  }
   Promise.resolve().then(()=>applySession(session));
  });
  const {data,error}=await supabaseClient.auth.getSession();
@@ -390,6 +399,16 @@ $('saveProfile').onclick=async()=>{
  if(error){setAuthStatus('Spitzname konnte nicht gespeichert werden: '+error.message);return}
  currentNickname=nickname;$('accountLabel').textContent='Angemeldet als '+nickname+'. Dein Lernstand wird zwischen Geräten synchronisiert.';
  setAuthStatus('Spitzname gespeichert.');await refreshLeaderboard();
+};
+$('authUpdatePassword').onclick=async()=>{
+ if(!supabaseClient)return;
+ const password=$('authNewPassword').value;
+ if(password.length<10){setAuthStatus('Das neue Passwort muss mindestens 10 Zeichen lang sein.');return}
+ const {error}=await supabaseClient.auth.updateUser({password});
+ if(error){setAuthStatus('Passwort konnte nicht geändert werden: '+error.message);return}
+ $('authNewPassword').value='';
+ $('passwordRecovery').classList.add('hidden');
+ setAuthStatus('Dein Passwort wurde geändert.');
 };
 $('authLogout').onclick=async()=>{
  if(!supabaseClient)return;
