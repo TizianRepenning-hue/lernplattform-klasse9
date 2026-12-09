@@ -66,6 +66,24 @@ main{max-width:1480px;padding:34px clamp(18px,3vw,48px)}
 .editor-panel textarea{min-height:110px}
 .scanner-status{white-space:pre-wrap;background:#fff;border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:10px}
 @media(max-width:600px){main{padding:16px 12px}.card{padding:16px}.gradefolders .foldercard{min-height:140px}}
+
+/* Layout-Fix: Lernbereich nutzt die gesamte verfügbare Breite */
+main{width:min(100%,1900px);max-width:1900px;margin:0 auto;padding:clamp(20px,3vw,54px)}
+.stats-panel{margin:0 0 22px;padding:14px;background:rgba(255,255,255,.72)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}
+.stats>.card{min-width:0;padding:22px}
+#gradeFolders,#subjectBrowser,#detail{width:100%;max-width:none;margin-left:0;margin-right:0}
+#gradeFolders>.grid,#subjects,.subjectfolders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;width:100%}
+#subjects>.foldercard,#gradeFolders .foldercard,.subjectfolders .foldercard{min-height:190px;padding:28px}
+#subjectFolderContent,#lessons{width:100%;max-width:none}
+#lessons{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:22px}
+#lessons>.lesson,#lessons>.btn{grid-column:1/-1}
+.learning-menu{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.topic-tile{min-height:150px;padding:22px;font-size:1.04rem}
+.lesson{padding:clamp(24px,4vw,56px);font-size:1.08rem;line-height:1.85}
+.lesson .lesson-expansion{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+@media(min-width:1500px){#lessons{grid-template-columns:repeat(2,minmax(0,1fr))}#lessons>.lesson,#lessons>.btn{grid-column:1/-1}}
+@media(max-width:650px){main{padding:14px 10px}.stats{grid-template-columns:1fr}.stats>.card{padding:15px}#gradeFolders>.grid,#subjects,.subjectfolders{grid-template-columns:1fr}#lessons{grid-template-columns:1fr}.lesson{padding:18px}}
 </style></head><body><header><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 7 &amp; 9</h1><p>Dein digitaler Lernraum für Klasse 7 und 9: verstehen, üben, wiederholen und eigene Lernmaterialien aufbauen.</p> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
 <button class="btn active" id="easyMode">Leicht</button><button class="btn alt" id="hardMode">Anspruchsvoll</button>
 </div></header><main>
@@ -96,10 +114,14 @@ main{max-width:1480px;padding:34px clamp(18px,3vw,48px)}
 <button class="btn" id="authUpdatePassword">Neues Passwort speichern</button>
 </div>
 </section>
-<div class="stats"><div class="card"><strong id="done">0</strong><span class="muted">Themen erledigt</span></div>
+<section class="card stats-panel"><div class="stats">
+<div class="card"><strong id="done">0</strong><span class="muted">Themen erledigt</span></div>
+<div class="card"><strong id="points">0</strong><span class="muted">Quizpunkte</span></div>
+<div class="card"><strong id="subjectCount">19</strong><span class="muted">Fächer & Lernbereiche</span></div>
+</div></section>
 <section class="card gradefolders" id="gradeFolders">
 <h2>📁 Meine Klassen</h2>
-<p class="muted">Öffne zuerst deine Klassenstufe, danach ein Fach und dort den Ordner „Quizzes“.</p>
+<p class="muted">Öffne zuerst deine Klassenstufe, danach ein Fach und dort Lerninhalte oder Quizzes.</p>
 <div class="grid">
 <button class="card subject foldercard" id="grade9Folder"><span class="emoji">📁</span><h3>Neunte Klasse</h3><span class="muted">Fächer, Lerninhalte und Quizzes</span></button>
 <button class="card subject foldercard" id="grade7Folder"><span class="emoji">📁</span><h3>Siebte Klasse</h3><span class="muted">Grundlagen, Lerninhalte und Quizzes</span></button>
@@ -123,34 +145,32 @@ main{max-width:1480px;padding:34px clamp(18px,3vw,48px)}
 <button class="btn alt" id="folderBack">← Fachordner</button>
 <h3 id="folderTitle"></h3>
 <div id="lessons"></div>
-
 <section class="editor-panel hidden" id="myContentPanel">
- <h3>📚 Eigene Lerninhalte für <span id="myContentSubject"></span></h3>
- <p class="muted">Erstelle eigene Lernkarten oder übernimm Text aus einem Buch. Deine persönlichen Inhalte werden zunächst nur in diesem Browser gespeichert.</p>
- <div class="editor-grid">
-  <label>Titel<input id="customTitle" maxlength="100" placeholder="z. B. Unregelmäßige Verben"></label>
-  <label>Frage<input id="customQuestion" maxlength="250" placeholder="Was möchtest du üben?"></label>
-  <label>Antwort A<input id="customA" maxlength="180" placeholder="Antwort A"></label>
-  <label>Antwort B<input id="customB" maxlength="180" placeholder="Antwort B"></label>
-  <label>Antwort C<input id="customC" maxlength="180" placeholder="Antwort C"></label>
-  <label>Richtige Antwort<select id="customCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option></select></label>
- </div>
- <label style="display:block;margin-top:10px">Erklärung / Lerntext<textarea id="customText" placeholder="Schreibe eine Erklärung oder füge den erkannten Buchtext hier ein …"></textarea></label>
- <div class="tools"><button class="btn" id="saveCustom">+ Lerninhalt speichern</button><button class="btn alt" id="exportCustom">Eigene Inhalte exportieren</button><label class="btn alt" style="display:inline-flex;align-items:center;gap:8px">Importieren<input id="importCustom" type="file" accept=".json,application/json" style="display:none"></label></div>
- <hr style="border:0;border-top:1px solid #dce6e8;margin:18px 0">
- <h3>📷 Buchseite einlesen</h3>
- <p class="muted">Lade ein Foto oder eine PDF-Seite hoch. Der Browser versucht, den Text zu erkennen. Prüfe das Ergebnis und nutze nur Inhalte, die du verwenden darfst.</p>
- <input id="bookFile" type="file" accept="image/*,.pdf,application/pdf">
- <div class="tools"><button class="btn" id="scanBook">Text erkennen</button><button class="btn" id="makeAiTopic">✨ Mit KI ein Lernthema erstellen</button></div>
- <div class="scanner-status" id="scanStatus" aria-live="polite">Wähle ein Foto oder PDF aus. Erst wird der Text erkannt, danach kann Jaron daraus ein eigenes Lernthema mit Quiz erstellen.</div>
- <h4>Erkannter Text – vor dem Speichern prüfen</h4>
- <textarea id="scannedText" style="width:100%;min-height:180px;padding:12px;border:1px solid #cddbd8;border-radius:10px;font:inherit" placeholder="Hier erscheint der erkannte Text. Du kannst ihn bearbeiten und oben als Lerninhalt speichern."></textarea>
- <div id="customList" class="learning-menu"></div>
- <p class="muted" style="font-size:.82rem">Hinweis: OCR kann Fehler machen, besonders bei Handschrift, Tabellen und schlechter Bildqualität. PDF-Text wird direkt ausgelesen; Bildseiten werden per Texterkennung verarbeitet. Die Erkennung läuft über externe Bibliotheken im Browser.</p>
+<h3>📚 Eigene Lerninhalte für <span id="myContentSubject"></span></h3>
+<p class="muted">Erstelle eigene Lernkarten oder übernimm Text aus einem Buch. Deine persönlichen Inhalte werden zunächst nur in diesem Browser gespeichert.</p>
+<div class="editor-grid">
+<label>Titel<input id="customTitle" maxlength="100" placeholder="z. B. Unregelmäßige Verben"></label>
+<label>Frage<input id="customQuestion" maxlength="250" placeholder="Was möchtest du üben?"></label>
+<label>Antwort A<input id="customA" maxlength="180" placeholder="Antwort A"></label>
+<label>Antwort B<input id="customB" maxlength="180" placeholder="Antwort B"></label>
+<label>Antwort C<input id="customC" maxlength="180" placeholder="Antwort C"></label>
+<label>Richtige Antwort<select id="customCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option></select></label>
+</div>
+<label style="display:block;margin-top:10px">Erklärung / Lerntext<textarea id="customText" placeholder="Schreibe eine Erklärung oder füge den erkannten Buchtext hier ein …"></textarea></label>
+<div class="tools"><button class="btn" id="saveCustom">+ Lerninhalt speichern</button><button class="btn alt" id="exportCustom">Eigene Inhalte exportieren</button><label class="btn alt" style="display:inline-flex;align-items:center;gap:8px">Importieren<input id="importCustom" type="file" accept=".json,application/json" style="display:none"></label></div>
+<hr style="border:0;border-top:1px solid #dce6e8;margin:18px 0">
+<h3>📷 Buchseite einlesen</h3>
+<p class="muted">Lade ein Foto oder eine PDF-Seite hoch. Der Browser versucht, den Text zu erkennen. Prüfe das Ergebnis und nutze nur Inhalte, die du verwenden darfst.</p>
+<input id="bookFile" type="file" accept="image/*,.pdf,application/pdf">
+<div class="tools"><button class="btn" id="scanBook">Text erkennen</button><button class="btn" id="makeAiTopic">✨ Mit KI ein Lernthema erstellen</button></div>
+<div class="scanner-status" id="scanStatus" aria-live="polite">Wähle ein Foto oder PDF aus. Erst wird der Text erkannt, danach kann Jaron daraus ein eigenes Lernthema mit Quiz erstellen.</div>
+<h4>Erkannter Text – vor dem Speichern prüfen</h4>
+<textarea id="scannedText" style="width:100%;min-height:180px;padding:12px;border:1px solid #cddbd8;border-radius:10px;font:inherit" placeholder="Hier erscheint der erkannte Text. Du kannst ihn bearbeiten und oben als Lerninhalt speichern."></textarea>
+<div id="customList" class="learning-menu"></div>
+<p class="muted" style="font-size:.82rem">Hinweis: OCR kann Fehler machen, besonders bei Handschrift, Tabellen und schlechter Bildqualität. PDF-Text wird direkt ausgelesen; Bildseiten werden per Texterkennung verarbeitet. Die Erkennung läuft über externe Bibliotheken im Browser.</p>
 </section>
 </div>
 </section>
-<div class="card"><strong id="points">0</strong><span class="muted">Quizpunkte</span></div><div class="card"><strong id="subjectCount">19</strong><span class="muted">Fächer & Lernbereiche</span></div></div>
 <section class="jaron" id="jaronBox"><h2>🤖 Jaron – dein Lernchat</h2><p class="muted">Frag Jaron zu Deutsch und Spanisch – von Grundlagen bis zu anspruchsvolleren Grammatik- und Textaufgaben. Im Offline-Modus nutzt er viele vorbereitete Erklärungen.</p><div class="jaronquick"><button class="btn alt" data-jaron="Erkläre ser und estar mit Beispielen und Übung.">🇪🇸 Ser / estar</button><button class="btn alt" data-jaron="Erkläre por und para.">🇪🇸 Por / para</button><button class="btn alt" data-jaron="Erkläre die spanischen Vergangenheitszeiten.">🇪🇸 Vergangenheitszeiten</button><button class="btn alt" data-jaron="Erkläre Kommasetzung mit Beispielen.">📚 Kommasetzung</button><button class="btn alt" data-jaron="Erkläre Satzglieder und die vier Fälle.">📚 Satzglieder &amp; Fälle</button><button class="btn alt" data-jaron="Wie schreibe ich eine gute Erörterung?">✍️ Erörterung</button></div><div class="jaronlog" id="jaronAnswer" aria-live="polite">Hi! Ich bin Jaron. Stell mir eine Frage oder nutze eine Beispiel-Frage oben.</div><p class="muted" id="jaronStatus">KI-Verbindung: wird über die sichere Serverfunktion bereitgestellt. Ohne Einrichtung nutze ich den Offline-Modus.</p><div class="jaroninput"><input id="jaronQuestion" placeholder="Deine Frage zu Deutsch, Spanisch oder einem anderen Fach …"><button class="btn" id="askJaron">Fragen</button></div><p class="muted" style="font-size:.78rem">Jaron nutzt auf einer eingerichteten Server-Version eine KI. Auf GitHub Pages bleibt der vorbereitete Offline-Lernmodus verfügbar.</p></section>
 <section class="grade7 card hidden" id="grade7area"><h2>Klasse 7 – Grundlagen stärken</h2><p class="muted">Ein eigener Lernbereich mit kurzen Erklärungen, Übungsaufgaben und direktem Feedback.</p>
 <div class="language-labs">
@@ -614,6 +634,80 @@ function stats(){
 let grade=9;
 let mode='easy';
 let currentSubject=null;
+const GRADE7_EXTRA={
+'Mathe':[
+['Natürliche Zahlen und Rechenregeln','Bei Punkt-vor-Strich rechnest du Multiplikationen und Divisionen vor Additionen und Subtraktionen. Klammern haben Vorrang. Beispiel: 8 + 3 · 4 = 20, nicht 44.','Wie lautet 8 + 3 · 4?',['20','44','32'],0],
+['Brüche erweitern und kürzen','Beim Erweitern multiplizierst du Zähler und Nenner mit derselben Zahl. Beim Kürzen teilst du beide durch denselben gemeinsamen Teiler. Der Wert des Bruchs bleibt gleich.','Wie lautet 2/3 erweitert mit 4?',['6/7','8/12','8/3'],1],
+['Dezimalzahlen vergleichen','Vergleiche Stellenwerte. Du kannst Nullen anhängen, ohne den Wert zu ändern: 0,7 = 0,70. Danach vergleichst du von links nach rechts.','Welche Zahl ist größer?',['0,56','0,6','Beide gleich'],1],
+['Prozent als Hundertstel','Prozent bedeutet „von hundert“. 25 % sind 25/100 = 1/4. Für 25 % von 80 rechnest du 80 · 0,25 = 20.','Wie viel sind 10 % von 70?',['7','10','17'],0]
+],
+'Deutsch':[
+['Wortarten erkennen','Nomen benennen Menschen, Dinge und Begriffe. Verben drücken Handlungen oder Zustände aus. Adjektive beschreiben Eigenschaften. Frage im Satz nach der Aufgabe des Wortes.','Welche Wortart ist „freundlich“?',['Nomen','Verb','Adjektiv'],2],
+['Satzglieder mit der Umstellprobe','Satzglieder sind Wörter oder Wortgruppen, die gemeinsam verschoben werden können. Im Satz „Am Morgen liest Mia ein Buch“ ist „Am Morgen“ eine Zeitangabe.','Was ist „Mia“ in „Mia liest ein Buch“?',['Subjekt','Prädikat','Akkusativobjekt'],0],
+['Erzählung spannend gestalten','Eine Erzählung hat Einleitung, Hauptteil und Schluss. Spannung entsteht durch passende Details, abwechslungsreiche Satzanfänge und einen Höhepunkt.','Wo liegt der Höhepunkt?',['Im spannendsten Moment','Immer im ersten Satz','Nur im Schluss'],0],
+['Informationen aus Sachtexten','Überfliege zuerst Überschrift und Absätze. Lies dann gezielt, markiere Schlüsselbegriffe und fasse jeden Abschnitt in einem eigenen Satz zusammen.','Was ist eine gute Zusammenfassung?',['Eine Abschrift','Die wichtigsten Aussagen in eigenen Worten','Eine persönliche Bewertung'],1]
+],
+'Englisch':[
+['Simple present','Das simple present nutzt du für Gewohnheiten und Fakten. Bei he, she und it bekommt das Verb meist -s oder -es: she watches, he plays.','Choose: He ___ to school.',['go','goes','going'],1],
+['To be und to have','To be: I am, you are, he/she/it is. To have: I have, you have, he/she/it has. Lerne die Formen mit Beispielsätzen.','Choose: They ___ happy.',['is','am','are'],2],
+['There is und there are','There is steht bei einer Sache im Singular. There are nutzt du bei mehreren Dingen. Beispiel: There is a desk. There are two chairs.','___ three books on the table.',['There is','There are','It are'],1],
+['Fragen mit do und does','Im simple present nutzt du do für I, you, we, they und does für he, she, it. Das Vollverb bleibt in der Grundform.','___ she like music?',['Do','Does','Is'],1]
+],
+'Biologie':[
+['Kennzeichen des Lebens','Lebewesen wachsen, entwickeln sich, nehmen Stoffe und Energie auf, reagieren auf Reize und pflanzen sich fort. Einzelne Merkmale allein reichen nicht immer zur Einordnung.','Welches ist ein Kennzeichen des Lebens?',['Wachstum','Rostbildung','Verdampfen'],0],
+['Nahrungsketten','Eine Nahrungskette zeigt, wer von wem lebt. Pflanzen sind häufig Produzenten. Pflanzenfresser sind Konsumenten erster Ordnung; Räuber können weitere Konsumenten sein.','Wer ist meist Produzent?',['Grüne Pflanze','Fuchs','Regenwurm'],0],
+['Wirbeltiere ordnen','Zu den Wirbeltieren gehören Fische, Amphibien, Reptilien, Vögel und Säugetiere. Sie besitzen eine Wirbelsäule und unterscheiden sich unter anderem in Körperbedeckung und Fortpflanzung.','Welche Gruppe gehört zu den Wirbeltieren?',['Insekten','Vögel','Würmer'],1],
+['Pflanzenorgane','Wurzeln nehmen Wasser und Mineralstoffe auf. Der Spross trägt Blätter und Blüten. Blätter betreiben Fotosynthese und ermöglichen Gasaustausch.','Welches Organ nimmt Wasser aus dem Boden auf?',['Blüte','Wurzel','Frucht'],1]
+],
+'Erdkunde':[
+['Karten lesen','Eine Legende erklärt die Zeichen einer Karte. Der Maßstab setzt Kartenstrecke und Wirklichkeit ins Verhältnis. Himmelsrichtungen helfen bei der Orientierung.','Wozu dient die Legende?',['Sie erklärt Kartensymbole','Sie zeigt nur Höhen','Sie ersetzt den Maßstab'],0],
+['Wetter und Klima','Wetter beschreibt den aktuellen Zustand der Atmosphäre an einem Ort. Klima fasst typische Wetterverhältnisse über einen langen Zeitraum zusammen.','Was beschreibt Klima?',['Das Wetter einer Stunde','Langjährige typische Wetterverhältnisse','Nur die Temperatur heute'],1],
+['Wasserkreislauf','Wasser verdunstet, steigt auf, kühlt ab und kondensiert zu Wolken. Niederschlag gelangt in Gewässer und Boden; der Kreislauf beginnt erneut.','Wie entstehen Wolken?',['Durch Kondensation','Durch das Gefrieren von Gestein','Durch Wind allein'],0],
+['Nachhaltigkeit im Alltag','Nachhaltig handeln bedeutet, Ressourcen so zu nutzen, dass Umwelt und Lebensgrundlagen langfristig erhalten bleiben. Dazu gehören Reparieren, Wiederverwenden und Energie sparen.','Was ist ein nachhaltiges Beispiel?',['Einweg statt Mehrweg','Dinge reparieren','Licht unnötig anlassen'],1]
+],
+'Geschichte':[
+['Zeitstrahl und Epochen','Ein Zeitstrahl ordnet Ereignisse chronologisch. Epochen sind größere Zeitabschnitte, die Historiker zur Orientierung verwenden. Übergänge sind nicht überall gleichzeitig.','Was bedeutet chronologisch?',['Nach Wichtigkeit','Nach zeitlicher Reihenfolge','Nach Größe'],1],
+['Antikes Griechenland','Die griechische Welt bestand aus vielen Stadtstaaten, den Poleis. Athen entwickelte eine frühe Form direkter Demokratie, allerdings waren viele Menschen davon ausgeschlossen.','Wie nannte man einen griechischen Stadtstaat?',['Polis','Provinz','Republik'],0],
+['Römisches Reich','Rom entwickelte sich von einer Stadt zu einem großen Reich. Straßen, Verwaltung und Recht halfen, große Gebiete zu verbinden.','Was verband viele Teile des Römischen Reiches?',['Straßennetze','Raumfahrt','Eisenbahn'],0],
+['Quellen untersuchen','Bei einer Quelle fragst du: Wer hat sie wann erstellt? An wen richtet sie sich? Welche Absicht könnte dahinterstehen? Eine Quelle zeigt eine Perspektive, nicht automatisch die ganze Wahrheit.','Warum prüft man den Urheber?',['Um Perspektive und Absicht einzuordnen','Nur um die Länge zu kennen','Damit man nichts hinterfragt'],0]
+],
+'Chemie':[
+['Stoffe und Eigenschaften','Stoffe lassen sich durch Eigenschaften wie Farbe, Dichte, Löslichkeit und Schmelztemperatur unterscheiden. Beobachtung und Deutung sollten getrennt werden.','Welche Angabe ist eine Stoffeigenschaft?',['Dichte','Lieblingsfarbe','Preis im Laden'],0],
+['Reinstoffe und Gemische','Ein Reinstoff besteht aus einer Stoffart. Ein Gemisch enthält mehrere Stoffe. Gemische können homogen oder heterogen sein.','Was ist ein Gemisch?',['Destilliertes Wasser','Luft','Reines Kupfer'],1],
+['Aggregatzustände','Stoffe können fest, flüssig oder gasförmig sein. Beim Schmelzen wird fest zu flüssig, beim Verdampfen flüssig zu gasförmig.','Wie heißt fest zu flüssig?',['Kondensieren','Erstarren','Schmelzen'],2],
+['Trennverfahren','Filtrieren trennt unlösliche Feststoffe von Flüssigkeiten. Eindampfen gewinnt gelöste Feststoffe zurück. Sieben trennt Feststoffe unterschiedlicher Korngröße.','Welches Verfahren trennt Sand von Wasser?',['Filtrieren','Schmelzen','Magnetisieren'],0]
+],
+'Physik':[
+['Messen und Einheiten','Messwerte bestehen aus Zahl und Einheit. Länge misst du zum Beispiel in Metern, Zeit in Sekunden und Masse in Kilogramm.','Welche Einheit gehört zur Länge?',['Sekunde','Meter','Kilogramm'],1],
+['Geschwindigkeit','Die mittlere Geschwindigkeit berechnest du mit v = s/t. Teile die zurückgelegte Strecke durch die benötigte Zeit und achte auf passende Einheiten.','Ein Weg von 100 m dauert 20 s. Wie groß ist v?',['5 m/s','20 m/s','80 m/s'],0],
+['Kräfte erkennen','Kräfte können Bewegungen ändern oder Körper verformen. Die Gewichtskraft wirkt durch die Anziehung der Erde nach unten.','Was kann eine Kraft bewirken?',['Bewegung ändern','Masse verschwinden lassen','Zeit anhalten'],0],
+['Energieformen','Bewegte Körper besitzen Bewegungsenergie. Gespeicherte Energie kann zum Beispiel Lageenergie oder Spannenergie sein. Energie wird übertragen und umgewandelt.','Welche Energie hat ein rollender Ball?',['Bewegungsenergie','Nur Lageenergie','Keine Energie'],0]
+],
+'Politik & Werte':[
+['Regeln und Fairness','Regeln machen Erwartungen klar und schützen die Rechte aller Beteiligten. Gute Regeln gelten nachvollziehbar und werden möglichst gemeinsam vereinbart.','Was macht eine faire Regel aus?',['Sie gilt nachvollziehbar für alle','Sie gilt nur für Freunde','Sie darf nie erklärt werden'],0],
+['Kinderrechte','Kinder haben eigene Rechte, etwa auf Schutz, Bildung und Beteiligung. Erwachsene und staatliche Stellen tragen Verantwortung, diese Rechte zu achten.','Welches ist ein Kinderrecht?',['Recht auf Bildung','Recht auf Ausgrenzung','Pflicht zu gefährlicher Arbeit'],0],
+['Demokratie in der Schule','In einer Klassensprecherwahl können Schülerinnen und Schüler mitbestimmen. Eine faire Wahl braucht klare Regeln und eine freie Entscheidung.','Was gehört zu einer fairen Wahl?',['Geheime und freie Stimmabgabe','Druck auf Wählende','Nur eine erlaubte Meinung'],0],
+['Konflikte lösen','Bei Konflikten hilft es, einander ausreden zu lassen, Beobachtungen von Bewertungen zu trennen und gemeinsam nach Lösungen zu suchen.','Was hilft bei einem Konflikt?',['Zuhören und Ich-Botschaften','Beleidigen','Nicht ausreden lassen'],0]
+],
+'Kunst & Musik':[
+['Farben mischen','Im klassischen Malfarbenunterricht gelten Rot, Gelb und Blau als Primärfarben. Durch Mischung entstehen Sekundärfarben wie Orange, Grün und Violett.','Welche Mischung ergibt Grün?',['Gelb und Blau','Rot und Gelb','Rot und Blau'],0],
+['Bildgestaltung','Bildausschnitt, Perspektive, Kontrast und Anordnung lenken den Blick. Ein starker Hell-Dunkel-Kontrast kann ein Motiv hervorheben.','Was kann Kontrast bewirken?',['Ein Motiv hervorheben','Alle Formen entfernen','Farben unsichtbar machen'],0],
+['Rhythmus in der Musik','Rhythmus ordnet Klänge und Pausen in der Zeit. Ein regelmäßiger Puls hilft, Musik gemeinsam und gleichmäßig auszuführen.','Was ist der Puls?',['Der gleichmäßige Grundschlag','Die Lautstärke','Die Tonhöhe'],0],
+['Instrumentengruppen','Streichinstrumente erzeugen Töne durch schwingende Saiten, Blasinstrumente durch schwingende Luft. Schlaginstrumente werden angeschlagen oder geschüttelt.','Zu welcher Gruppe gehört die Geige?',['Streichinstrument','Blasinstrument','Schlaginstrument'],0]
+],
+'Spanisch':[
+['Begrüßungen und Verabschiedungen','Hola heißt Hallo. Buenos días bedeutet Guten Morgen. Buenas tardes heißt Guten Tag oder Guten Abend. Hasta luego bedeutet Bis später.','Wie heißt „Bis später“?',['Hasta luego','Buenos días','Gracias'],0],
+['Regelmäßige Verben auf -AR','Bei hablar lauten die Präsensformen: hablo, hablas, habla, hablamos, habláis, hablan. Die Endung passt zur Person.','Wie heißt „wir sprechen“?',['hablan','hablamos','hablas'],1],
+['Ser und estar','Ser nutzt du oft für Identität, Herkunft und Eigenschaften. Estar verwendest du häufig für Orte und vorübergehende Zustände. Beispiel: Soy de Alemania. Estoy en casa.','Wie heißt „Ich bin zu Hause“?',['Soy en casa','Estoy en casa','Es en casa'],1],
+['Fragen stellen','Qué fragt nach Dingen oder Informationen, dónde nach Orten, cuándo nach Zeit und quién nach Personen. Fragezeichen stehen im Spanischen am Anfang und Ende.','Welches Wort fragt nach einem Ort?',['Cuándo','Quién','Dónde'],2]
+],
+'Deutsch – Rechtschreibung':[
+['Das oder dass','Das kann Artikel oder Pronomen sein. Prüfe, ob du dieses, jenes oder welches einsetzen kannst. Dass leitet einen Nebensatz ein und lässt sich nicht so ersetzen.','„Ich hoffe, ___ du kommst.“',['das','dass','daß'],1],
+['Seit oder seid','Seit beschreibt Zeit: seit gestern. Seid ist eine Form von sein: Ihr seid pünktlich.','„Ihr ___ heute früh dran.“',['seit','seid','seidt'],1],
+['Großschreibung','Nomen und nominalisierte Wörter schreibt man groß: das Lesen, beim Schwimmen, etwas Schönes. Ein Artikel oder eine Präposition mit Artikel kann ein Hinweis sein.','Welche Form ist richtig?',['beim laufen','beim Laufen','Beim laufen'],1],
+['Kommas bei Nebensätzen','Nebensätze werden durch Kommas abgetrennt. Einleitewörter sind zum Beispiel weil, dass, obwohl und wenn.','Welcher Satz ist richtig?',['Ich lerne, weil morgen ein Test ist.','Ich lerne weil, morgen ein Test ist.','Ich lerne weil morgen, ein Test ist.'],0]
+]
+};
 function grade7Subjects(){
  const subjects=G7.map((x,i)=>[x.name,x.icon,'stem',x.desc,
    'Grundwissen|'+x.why+'|'+x.q+'|'+x.a.join(';')+'|'+x.c]);
@@ -621,6 +715,12 @@ function grade7Subjects(){
    ...spanish7.map((x,i)=>'Übung '+(i+1)+'|'+x[3]+'|'+x[0]+'|'+x[1].join(';')+'|'+x[2])]);
  subjects.push(['Deutsch – Rechtschreibung','📚','lang','Das/dass, Großschreibung, Kommas und typische Rechtschreibfallen',
    ...spelling7.map((x,i)=>'Übung '+(i+1)+'|'+x[3]+'|'+x[0]+'|'+x[1].join(';')+'|'+x[2])]);
+ subjects.forEach(subject=>{
+  const additions=GRADE7_EXTRA[subject[0]]||[];
+  additions.forEach(([title,explanation,question,a,b,c,correct])=>{
+   subject.push([title,explanation,question,[a,b,c].join(';'),correct].join('|'));
+  });
+ });
  return subjects;
 }
 function currentSubjects(){return grade===9?S:grade7Subjects()}
