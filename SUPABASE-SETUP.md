@@ -37,7 +37,7 @@ Bitte als Spitzname nur einen erfundenen Nutzernamen verwenden, nicht den vollst
 
 Nach der Anmeldung werden der Lernfortschritt und die Quizpunkte online gespeichert. Die Rangliste zeigt den Spitznamen und die Punktzahl. Die E-Mail-Adresse und die Antworten/der Lernverlauf werden nicht öffentlich in der Rangliste angezeigt.
 
-Die Datenbank verhindert, dass ein Quizpunkt für denselben Quizschlüssel mehrfach vergeben wird. Punkte können nur über die geschützte Datenbankfunktion erhöht werden; der Browser darf die Punktzahl nicht direkt ändern.
+Die Datenbank lässt Punkte nur für die 140 freigegebenen Quizaufgaben zu und verhindert, dass dieselbe Aufgabe mehrfach gewertet wird. Punkte können nur über die geschützte Datenbankfunktion erhöht werden; der Browser darf die Punktzahl nicht direkt ändern.
 
 ## 5. Ordnerstruktur der Lernplattform
 
