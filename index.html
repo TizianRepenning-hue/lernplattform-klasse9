@@ -412,7 +412,7 @@ $('authUpdatePassword').onclick=async()=>{
 };
 $('authLogout').onclick=async()=>{
  if(!supabaseClient)return;
- const {error}=await supabaseClient.auth.signOut();
+ const {error}=await supabaseClient.auth.signOut({scope:'local'});
  if(error){setAuthStatus('Abmelden fehlgeschlagen: '+error.message);return}
  await applySession(null);setAuthStatus('Du bist abgemeldet. Lokales Lernen bleibt verfügbar.');
 };
