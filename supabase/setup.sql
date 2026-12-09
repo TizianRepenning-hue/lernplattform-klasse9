@@ -53,7 +53,7 @@ insert into public.valid_quiz_awards (award_key, correct_answer) values
   ('quiz-g9-Französisch / 2. Fremdsprache3', 1),
   ('quiz-g9-Französisch / 2. Fremdsprache4', 0),
   ('quiz-g9-Mathematik0', 1),
-  ('quiz-g9-Mathematik1', NaN),
+  ('quiz-g9-Mathematik1', 2),
   ('quiz-g9-Mathematik2', 0),
   ('quiz-g9-Mathematik3', 1),
   ('quiz-g9-Mathematik4', 1),
