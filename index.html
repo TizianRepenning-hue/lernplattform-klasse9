@@ -18,7 +18,28 @@ textarea.freeanswer,.jaron input{width:100%;padding:11px;border:1px solid #dfe3e
 body{background:radial-gradient(ellipse at 10% 0%,#e4f2ee 0,transparent 35%),#f2f6fb}
 header{background:linear-gradient(115deg,#103c3b,#176b61 58%,#398879);padding-top:46px;padding-bottom:38px}
 header h1{letter-spacing:-.04em}header p{color:#e0f1ec}
-main{max-width:1120px;padding-top:28px}
+main{max-width:1480px;padding:34px clamp(18px,3vw,48px)}
+#detail,#subjectBrowser,.authpanel,.rankpanel{max-width:none}
+#subjectFolderContent{width:100%}
+#lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:stretch}
+#lessons>.btn{grid-column:1/-1;justify-self:start}
+.learning-menu{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.topic-tile{min-height:180px;padding:24px;font-size:1.04rem;line-height:1.65;border-radius:20px;box-shadow:0 6px 20px rgba(27,54,67,.05)}
+.topic-tile strong{font-size:1.2rem;margin-bottom:12px}
+.topic-tile small{display:block;margin-top:14px;color:#176b61;font-weight:700}
+.lesson{grid-column:1/-1;padding:clamp(22px,4vw,48px);font-size:1.08rem;line-height:1.8}
+.lesson h3{font-size:clamp(1.5rem,3vw,2.1rem);margin-top:0}
+.lesson .extra{padding:18px 22px;margin:18px 0;font-size:1.03rem;line-height:1.8}
+.lesson .lesson-expansion{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:22px 0}
+.lesson .lesson-expansion section{background:#f5faf8;border:1px solid #dcebe6;border-radius:14px;padding:18px}
+.lesson .lesson-expansion h4{margin:0 0 8px;color:#155b52}
+.authpanel{padding:26px}
+.authpanel h2{font-size:1.6rem}
+.gradefolders .grid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.gradefolders .foldercard{min-height:210px}
+.subjectfolders{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.subjectfolders .foldercard{min-height:210px}
+@media(max-width:600px){main{padding:16px 12px}#lessons{grid-template-columns:1fr}.lesson{padding:18px}.topic-tile{min-height:145px}}
 .card{border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 18px rgba(27,54,67,.045);padding:20px}
 .stats .card{border-top:3px solid #6aab9e}
 .btn{background:var(--brand);border-radius:11px}.btn:hover{background:var(--brand2)}
@@ -103,7 +124,7 @@ main{max-width:1120px;padding-top:28px}
 <h3 id="folderTitle"></h3>
 <div id="lessons"></div>
 
-<section class="editor-panel" id="myContentPanel" class="hidden">
+<section class="editor-panel hidden" id="myContentPanel">
  <h3>📚 Eigene Lerninhalte für <span id="myContentSubject"></span></h3>
  <p class="muted">Erstelle eigene Lernkarten oder übernimm Text aus einem Buch. Deine persönlichen Inhalte werden zunächst nur in diesem Browser gespeichert.</p>
  <div class="editor-grid">
@@ -404,7 +425,7 @@ async function applySession(session){
 async function initAuth(){
  if(!supabaseClient){
   ['authRegister','authLogin','authReset'].forEach(id=>{const el=$(id);if(el)el.disabled=true});
-  setAuthStatus('Online-Anmeldung noch nicht eingerichtet. Trage zuerst die Supabase-Projekt-URL und den Publishable Key in index.html ein und führe supabase/setup.sql aus. Bis dahin läuft das Lernen lokal.');
+  setAuthStatus('Anmeldung ist noch nicht aktiv: In dieser Version fehlen die Supabase-Projekt-URL und der Publishable Key. Deshalb sind Registrierung und Login absichtlich gesperrt. Bitte richte das Projekt mit einer erwachsenen Vertrauensperson nach SUPABASE-SETUP.md ein. Ohne diese Zugangsdaten kann die Website keine echten Konten anlegen oder prüfen.');
   renderLeaderboard();return;
  }
  supabaseClient.auth.onAuthStateChange((event,session)=>{
@@ -560,6 +581,15 @@ function renderSingleTopic(i,type){
  if(type==='learn'){
   el.innerHTML='<h3></h3><p></p><div class="extra"><b>Merke</b><p class="muted"></p></div><div class="extra hardtask hidden"><b>Anspruchsvolle Zusatzaufgabe</b><p>Erkläre das Prinzip mit eigenen Worten, nenne eine mögliche Fehlerquelle und übertrage es auf ein neues Beispiel.</p><textarea class="freeanswer" placeholder="Deine ausführliche Begründung …"></textarea></div><button class="btn alt mark">Thema als gelernt markieren</button>';
   el.querySelector('h3').textContent=l.title;el.querySelector('p').textContent=l.text;el.querySelector('.extra p').textContent=l.text;
+  const expansion=document.createElement('div');expansion.className='lesson-expansion';
+  const details=[
+   ['🧭 Schritt für Schritt','Lies zuerst die Erklärung und markiere die Fachbegriffe. Formuliere danach die Regel mit eigenen Worten. Prüfe anschließend an einem eigenen Beispiel, ob du sie wirklich anwenden kannst.'],
+   ['💡 Beispiel und Anwendung','Übertrage die Regel auf eine neue Situation. Schreibe ein eigenes Beispiel auf und erkläre, warum es passt. Vergleiche es mit der Erklärung oben und verbessere deine Formulierung.'],
+   ['⚠️ Häufige Fehler','Lerne nicht nur eine Definition auswendig. Verwechsle ähnliche Begriffe nicht, überspringe keine Zwischenschritte und begründe deine Antworten mit einem konkreten Hinweis aus dem Thema.'],
+   ['📝 Selbstkontrolle','Kannst du das Thema ohne Vorlage erklären? Kannst du ein richtiges und ein falsches Beispiel unterscheiden? Kannst du jemand anderem erklären, warum die Lösung stimmt? Wenn nicht, lies den Abschnitt noch einmal und versuche es erneut.']
+  ];
+  details.forEach(([heading,body])=>{const box=document.createElement('section'),h=document.createElement('h4'),p=document.createElement('p');h.textContent=heading;p.textContent=body;box.append(h,p);expansion.append(box)});
+  el.append(expansion);
   el.querySelector('.mark').onclick=async()=>{done.add(key);await persistProgress();stats();renderSubjects();el.querySelector('.mark').textContent='✓ Als gelernt markiert';};
  }else{
   el.innerHTML='<h3></h3><p class="muted"></p><div class="quiz"><b></b><div class="answers"></div><div class="feedback"></div></div>';
