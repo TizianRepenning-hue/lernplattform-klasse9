@@ -495,12 +495,6 @@ let leaderboardCache=[];
 let leaderboardError='';
 
 function setAuthStatus(message){const el=$('authInfo');if(el)el.textContent=message}
-function persistLocalProgress(){
- localStorage.setItem('lw9pts',String(pts));
- localStorage.setItem('lw9done',JSON.stringify([...done]));
- localStorage.setItem('lw9awarded',JSON.stringify([...awardedKeys]));
- localStorage.setItem('lw9nickname',currentNickname);
-}
 const LOCAL_ACCOUNTS_KEY='lernwerk_local_accounts_v1';
 const LOCAL_SESSION_KEY='lernwerk_local_session_v1';
 function loadLocalAccounts(){
@@ -516,6 +510,11 @@ function bytesToBase64(bytes){
 }
 function base64ToBytes(value){
  const binary=atob(value);return Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+}
+function createLocalAccountId(){
+ const bytes=new Uint8Array(16);
+ crypto.getRandomValues(bytes);
+ return 'local_'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 }
 async function hashLocalPassword(password,salt){
  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
@@ -614,7 +613,7 @@ $('authRegister').onclick=async()=>{
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const hash=await hashLocalPassword(credentials.password,salt);
   const account={
-   id:'local_'+crypto.randomUUID(),
+   id:createLocalAccountId(),
    username:credentials.username,
    salt:bytesToBase64(salt),
    passwordHash:bytesToBase64(hash),
