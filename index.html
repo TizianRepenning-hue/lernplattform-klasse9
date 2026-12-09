@@ -7,12 +7,25 @@ textarea.freeanswer,.jaron input{width:100%;padding:11px;border:1px solid #dfe3e
 .jaron input{min-height:0;margin:8px 0}.jaronlog{padding:10px;background:white;border-radius:9px;margin-top:9px;min-height:42px}
 .extra{border-left:3px solid #655be0;padding:9px 12px;background:#f4f3ff;border-radius:7px;margin:10px 0}
 .grade7{margin:18px 0}.grade7 .card{border-color:#d6e8df}.grade7 .answers button{width:100%}
-.language-labs{margin:18px 0;padding:20px;border:1px solid #dedcff;border-radius:17px;background:#f8f7ff}.labquestion{background:white;border:1px solid #e3e7f1;border-radius:12px;padding:14px;margin:12px 0;min-height:80px}.labquestion .answers{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.labquestion button:disabled{opacity:.65}.labfeedback{font-weight:700;min-height:24px;margin-top:8px}.grade7 .card{min-width:0}.jaronquick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.jaroninput{display:flex;gap:8px;margin-top:10px}.jaroninput input{flex:1;min-width:0;padding:11px;border:1px solid #dfe3ed;border-radius:9px;font:inherit}.jaronlog{white-space:pre-wrap;line-height:1.55}.jaronquick .btn{font-size:.85rem}@media(max-width:520px){.jaroninput{flex-direction:column}.jaroninput .btn{width:100%}}</style></head><body><header><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 9</h1><p>Deine Lernplattform für die 9. Klasse: Themen wiederholen, Wissen testen und deinen Fortschritt festhalten.</p> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
+.language-labs{margin:18px 0;padding:20px;border:1px solid #dedcff;border-radius:17px;background:#f8f7ff}.labquestion{background:white;border:1px solid #e3e7f1;border-radius:12px;padding:14px;margin:12px 0;min-height:80px}.labquestion .answers{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.labquestion button:disabled{opacity:.65}.labfeedback{font-weight:700;min-height:24px;margin-top:8px}.grade7 .card{min-width:0}.jaronquick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.jaroninput{display:flex;gap:8px;margin-top:10px}.jaroninput input{flex:1;min-width:0;padding:11px;border:1px solid #dfe3ed;border-radius:9px;font:inherit}.jaronlog{white-space:pre-wrap;line-height:1.55}.jaronquick .btn{font-size:.85rem}
+.profilebar{margin-bottom:18px}.profilecontrols{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.profilecontrols label{display:grid;gap:5px;font-size:.88rem;color:#59627a;flex:1;min-width:170px}.profilecontrols input,.profilecontrols select{padding:10px;border:1px solid #dfe3ed;border-radius:9px;font:inherit;background:white;min-width:0;width:100%}.rankList{padding-left:28px;margin:12px 0}.rankList li{padding:8px 10px;border-bottom:1px solid #edf0f6}.rankList li.current{background:#f1f0ff;border-radius:8px;font-weight:700}.rankList .rankpoints{float:right;color:#5146d8;font-weight:700}.rankList .rankname{overflow-wrap:anywhere}
+@media(max-width:520px){.jaroninput{flex-direction:column}.jaroninput .btn{width:100%}.profilecontrols{align-items:stretch}.profilecontrols label{min-width:100%}}</style></head><body><header><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 9</h1><p>Deine Lernplattform für die 9. Klasse: Themen wiederholen, Wissen testen und deinen Fortschritt festhalten.</p> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
 <button class="btn active" id="grade9btn">Klasse 9</button><button class="btn alt" id="grade7btn">Klasse 7</button>
 <button class="btn alt" id="easyMode">Leicht</button><button class="btn alt" id="hardMode">Anspruchsvoll</button>
 </div></header><main>
-<div class="stats"><div class="card"><strong id="done">0</strong><span class="muted">Themen erledigt</span></div><div class="card"><strong id="points">0</strong><span class="muted">Quizpunkte</span></div><div class="card"><strong>16</strong><span class="muted">Fächer</span></div></div>
-<section class="jaron" id="jaronBox"><h2>🤖 Jaron – dein Lernchat</h2><p class="muted">Frag Jaron zu Unterrichtsthemen. Er erklärt in kleinen Schritten, gibt Beispiele und hilft besonders in Deutsch und Spanisch.</p><div class="jaronquick"><button class="btn alt" data-jaron="Erkläre ser und estar im Spanischen.">🇪🇸 Ser und estar</button><button class="btn alt" data-jaron="Wann schreibt man das oder dass?">📚 Das oder dass?</button><button class="btn alt" data-jaron="Erkläre lineare Funktionen mit einem Beispiel.">➗ Lineare Funktionen</button></div><div class="jaronlog" id="jaronAnswer" aria-live="polite">Hi! Ich bin Jaron. Stell mir eine Frage oder nutze eine Beispiel-Frage oben.</div><div class="jaroninput"><input id="jaronQuestion" placeholder="Deine Frage, z. B. Wann benutze ich ser?"><button class="btn" id="askJaron">Fragen</button></div><p class="muted" style="font-size:.78rem">Jaron läuft offline mit vorbereiteten Erklärungen und erkennt passende Themen. Er ist noch kein mit dem Internet verbundenes ChatGPT-Modell.</p></section>
+<section class="card profilebar">
+<h2>👤 Dein Lernprofil</h2>
+<p class="muted">Lege ein Profil mit einem Spitznamen an. Profile und Punkte werden nur in diesem Browser gespeichert – verwende keine persönlichen Daten.</p>
+<div class="profilecontrols">
+<label>Profil auswählen<select id="profileSelect"></select></label>
+<label>Spitzname<input id="profileName" maxlength="20" placeholder="Dein Spitzname"></label>
+<button class="btn" id="saveProfile">Name speichern</button>
+<button class="btn alt" id="newProfile">+ Neues Profil</button>
+</div>
+<p class="muted" id="profileNotice">Deine Quizpunkte gehören zum ausgewählten Profil.</p>
+</section>
+<div class="stats"><div class="card"><strong id="done">0</strong><span class="muted">Themen erledigt</span></div><div class="card"><strong id="points">0</strong><span class="muted">Quizpunkte</span></div><div class="card"><strong id="subjectCount">19</strong><span class="muted">Fächer & Lernbereiche</span></div></div>
+<section class="jaron" id="jaronBox"><h2>🤖 Jaron – dein Lernchat</h2><p class="muted">Frag Jaron zu Unterrichtsthemen. Er erklärt in kleinen Schritten, gibt Beispiele und hilft besonders in Deutsch und Spanisch.</p><div class="jaronquick"><button class="btn alt" data-jaron="Erkläre ser und estar im Spanischen.">🇪🇸 Ser und estar</button><button class="btn alt" data-jaron="Wann schreibt man das oder dass?">📚 Das oder dass?</button><button class="btn alt" data-jaron="Erkläre lineare Funktionen mit einem Beispiel.">➗ Lineare Funktionen</button></div><div class="jaronlog" id="jaronAnswer" aria-live="polite">Hi! Ich bin Jaron. Stell mir eine Frage oder nutze eine Beispiel-Frage oben.</div><p class="muted" id="jaronStatus">KI-Verbindung: wird über die sichere Serverfunktion bereitgestellt. Ohne Einrichtung nutze ich den Offline-Modus.</p><div class="jaroninput"><input id="jaronQuestion" placeholder="Deine Frage, z. B. Wann benutze ich ser?"><button class="btn" id="askJaron">Fragen</button></div><p class="muted" style="font-size:.78rem">Jaron nutzt auf einer eingerichteten Server-Version eine KI. Auf GitHub Pages bleibt der vorbereitete Offline-Lernmodus verfügbar.</p></section>
 <section class="grade7 card hidden" id="grade7area"><h2>Klasse 7 – Grundlagen stärken</h2><p class="muted">Ein eigener Lernbereich mit kurzen Erklärungen, Übungsaufgaben und direktem Feedback.</p>
 <div class="language-labs">
 <h3>🇪🇸 Spanisch – Klasse 7</h3><p class="muted">Vokabeln, ser/estar, gustar, Verben und Alltagssprache mit Sofortfeedback.</p><button class="btn" id="spanish7next">Neue Spanisch-Aufgabe</button><div class="labquestion" id="spanish7question"></div>
@@ -22,6 +35,7 @@ textarea.freeanswer,.jaron input{width:100%;padding:11px;border:1px solid #dfe3e
 <h2>Deine Fächer</h2><div class="grid" id="subjects"></div>
 <section class="card hidden" id="detail" style="margin-top:22px"><button class="btn alt" id="back">← Alle Fächer</button><h2 id="heading"></h2><p class="muted" id="intro"></p><div id="lessons"></div></section>
 <section class="card" style="margin-top:22px"><h2>Gemischter Wissenstest</h2><p class="muted">10 Fragen aus verschiedenen Fächern.</p><button class="btn" id="mix">Quiz starten</button><div id="mixArea"></div></section>
+<section class="card rankpanel" style="margin-top:18px"><h2>🏆 Rangliste</h2><p class="muted">Sortiert nach Quizpunkten. Diese Rangliste vergleicht nur Profile in diesem Browser und ist keine öffentliche Online-Rangliste.</p><ol id="rankList" class="rankList"></ol></section>
 <section class="card" style="margin-top:18px"><h2>So lernst du effektiv</h2><ul><li>Lies die kurze Erklärung aufmerksam.</li><li>Beantworte die Quizfrage ohne nachzusehen.</li><li>Markiere das Thema als gelernt und wiederhole es später.</li></ul><p class="muted">Hinweis: Diese Plattform bietet eine allgemeine Lernbasis. Die genauen Unterrichtsinhalte und Reihenfolgen können je nach Schule und Lehrkraft abweichen. Ergänze sie mit deinen Schulbüchern und Unterrichtsnotizen.</p></section>
 </main><footer>Lernwerk 9 · Lernen in kleinen Schritten</footer><script>
 const S=[
@@ -105,11 +119,68 @@ S[8].push(
 'Bevölkerungsentwicklung|Geburtenrate, Sterberate und Migration beeinflussen die Bevölkerungszahl.|Was bedeutet Migration?|Wanderung von Menschen;Wetterwechsel;Geburtenzahl|0',
 'Nachhaltigkeit|Nachhaltige Entwicklung berücksichtigt ökologische, soziale und wirtschaftliche Folgen langfristig.|Welche Entscheidung ist eher nachhaltig?|Ressourcen verschwenden;Reparieren und wiederverwenden;Einwegprodukte bevorzugen|1'
 );
-const done=new Set(JSON.parse(localStorage.getItem('lw9done')||'[]'));let pts=+(localStorage.getItem('lw9pts')||0);const $=x=>document.getElementById(x);
+const $=x=>document.getElementById(x);
+const profileStorageKey='lw9profiles';
+function safeReadJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}}
+let profiles=safeReadJSON(profileStorageKey,null);
+if(!Array.isArray(profiles)||!profiles.length){
+ profiles=[{id:'profile-'+Date.now(),name:'Lernende:r',points:+(localStorage.getItem('lw9pts')||0),done:safeReadJSON('lw9done',[]),awarded:[]}];
+}
+profiles=profiles.filter(p=>p&&typeof p==='object').map((p,i)=>({id:String(p.id||('profile-'+i)),name:String(p.name||'Lernende:r').slice(0,20),points:Math.max(0,Number(p.points)||0),done:Array.isArray(p.done)?p.done:[],awarded:Array.isArray(p.awarded)?p.awarded:[]}));
+let activeProfileId=localStorage.getItem('lw9active')||profiles[0].id;
+let activeProfile=profiles.find(p=>p.id===activeProfileId)||profiles[0];
+activeProfileId=activeProfile.id;
+let done=new Set(activeProfile.done);
+let pts=activeProfile.points;
+function saveProfile(){
+ activeProfile.points=pts;activeProfile.done=[...done];
+ localStorage.setItem(profileStorageKey,JSON.stringify(profiles));
+ localStorage.setItem('lw9active',activeProfileId);
+ localStorage.setItem('lw9pts',String(pts));
+ localStorage.setItem('lw9done',JSON.stringify([...done]));
+ renderProfiles();
+}
+function awardPoint(key){
+ if(key&&activeProfile.awarded.includes(key))return false;
+ if(key)activeProfile.awarded.push(key);
+ pts++;saveProfile();stats();return true;
+}
+function renderProfiles(){
+ const select=$('profileSelect'),list=$('rankList');
+ if(!select||!list)return;
+ select.innerHTML='';
+ profiles.forEach(p=>{const opt=document.createElement('option');opt.value=p.id;opt.textContent=p.name+' · '+p.points+' P';select.append(opt)});
+ select.value=activeProfileId;
+ const nameInput=$('profileName');if(nameInput&&document.activeElement!==nameInput)nameInput.value=activeProfile.name;
+ list.innerHTML='';
+ [...profiles].sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name,'de')).slice(0,12).forEach((p,i)=>{
+  const li=document.createElement('li');li.className=p.id===activeProfileId?'current':'';
+  const label=document.createElement('span');label.className='rankname';label.textContent=(i+1)+'. '+p.name+(p.id===activeProfileId?' (du)':'');
+  const points=document.createElement('span');points.className='rankpoints';points.textContent=p.points+' P';
+  li.append(label,points);list.append(li);
+ });
+}
+$('profileSelect').addEventListener('change',e=>{
+ saveProfile();activeProfileId=e.target.value;activeProfile=profiles.find(p=>p.id===activeProfileId)||profiles[0];
+ pts=activeProfile.points;done=new Set(activeProfile.done);localStorage.setItem('lw9active',activeProfileId);stats();render();
+ if(grade===7)render7();
+});
+$('saveProfile').addEventListener('click',()=>{
+ const name=$('profileName').value.trim().replace(/\s+/g,' ').slice(0,20);
+ if(name.length<2){$('profileNotice').textContent='Bitte gib mindestens zwei Zeichen ein.';return}
+ activeProfile.name=name;$('profileNotice').textContent='Profilname gespeichert.';saveProfile();stats();
+});
+$('newProfile').addEventListener('click',()=>{
+ if(profiles.length>=12){$('profileNotice').textContent='Maximal 12 lokale Profile pro Browser.';return}
+ saveProfile();
+ const p={id:'profile-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name:'Neues Profil',points:0,done:[],awarded:[]};
+ profiles.push(p);activeProfile=p;activeProfileId=p.id;pts=0;done=new Set();localStorage.setItem('lw9active',activeProfileId);$('profileNotice').textContent='Neues Profil angelegt. Vergib einen Spitznamen.';stats();
+});
+
 function parse(raw){let p=raw.split('|');return {title:p[0],text:p[1],q:p[2],a:p[3].split(';'),correct:+p[4]}}
-function stats(){$('done').textContent=done.size;$('points').textContent=pts}
+function stats(){$('done').textContent=done.size;$('points').textContent=pts;$('subjectCount').textContent=S.length;renderProfiles()}
 function render(){let q=$('search').value.toLowerCase(),f=$('filter').value;$('subjects').innerHTML='';S.filter(s=>(f==='all'||s[2]===f)&&(s[0].toLowerCase().includes(q)||s[3].toLowerCase().includes(q)||s.slice(4).some(x=>parse(x).title.toLowerCase().includes(q)))).forEach((s,i)=>{let n=s.slice(4).filter((x,j)=>done.has(s[0]+j)).length,b=document.createElement('button');b.className='card subject';b.innerHTML='<span class="emoji">'+s[1]+'</span><h3>'+s[0]+'</h3><span class="muted">'+s[3]+'</span><div class="bar"><span style="width:'+n/(s.length-4)*100+'%"></span></div><small class="muted">'+n+' von '+(s.length-4)+' Themen erledigt</small>';b.onclick=()=>openSubject(s);$('subjects').append(b)})}
-function openSubject(s){$('detail').classList.remove('hidden');$('heading').textContent=s[1]+' '+s[0];$('intro').textContent=s[3];$('lessons').innerHTML='';s.slice(4).forEach((raw,i)=>{let l=parse(raw),key=s[0]+i,el=document.createElement('article');el.className='card lesson';el.innerHTML='<h3>'+l.title+'</h3><p>'+l.text+'</p><div class="quiz"><b>'+l.q+'</b><div class="answers">'+l.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div><div class="extra"><b>Eigene Antwort schreiben</b><p class="muted">Erkläre die Frage mit deinen eigenen Worten. Jaron gibt dir sofort eine Rückmeldung.</p><textarea class="freeanswer" placeholder="Deine Antwort …"></textarea><button class="btn alt checkfree">Antwort prüfen</button><div class="feedback freefeedback"></div></div><div class="extra hardtask hidden"><b>Anspruchsvolle Zusatzaufgabe</b><p>Erkläre nicht nur das Ergebnis: Begründe den Lösungsweg, nenne eine mögliche Fehlerquelle und übertrage das Prinzip auf ein eigenes Beispiel.</p><textarea class="freeanswer" placeholder="Deine ausführliche Begründung …"></textarea></div><button class="btn alt mark">Thema als gelernt markieren</button></div>';el.querySelectorAll('[data-a]').forEach(btn=>btn.onclick=()=>{let ok=+btn.dataset.a===l.correct,fb=el.querySelector('.feedback');fb.textContent=ok?'Richtig! Gut gemacht.':'Noch nicht ganz. Lies die Erklärung und versuche es erneut.';fb.style.color=ok?'#16865b':'#bd4545';if(ok&&!el.dataset.scored){pts++;localStorage.setItem('lw9pts',pts);stats();el.dataset.scored='1'}});el.querySelector('.mark').onclick=()=>{done.add(key);localStorage.setItem('lw9done',JSON.stringify([...done]));stats();render();el.querySelector('h3').textContent='✓ '+l.title};el.querySelector('.checkfree').onclick=()=>{const v=el.querySelector('.freeanswer').value.trim(),fb=el.querySelector('.freefeedback');if(v.length<18){fb.textContent='Schreib bitte einen vollständigen Satz oder zwei, damit Jaron deine Erklärung einschätzen kann.';fb.style.color='#bd4545'}else{const words=v.toLowerCase().split(/[^a-zäöüß]+/).filter(x=>x.length>4);const base=(l.text+' '+l.q).toLowerCase();const hits=words.filter(w=>base.includes(w)).length;fb.textContent=hits>=2?'Guter Ansatz! Deine Antwort greift wichtige Begriffe auf. Vergleiche sie noch mit der Erklärung oben.':'Du hast schon einen eigenen Gedanken formuliert. Ergänze wichtige Fachbegriffe und erkläre den Zusammenhang genauer.';fb.style.color='#16865b'}};$('lessons').append(el)});$('detail').scrollIntoView({behavior:'smooth'})}
+function openSubject(s){$('detail').classList.remove('hidden');$('heading').textContent=s[1]+' '+s[0];$('intro').textContent=s[3];$('lessons').innerHTML='';s.slice(4).forEach((raw,i)=>{let l=parse(raw),key=s[0]+i,el=document.createElement('article');el.className='card lesson';el.innerHTML='<h3>'+l.title+'</h3><p>'+l.text+'</p><div class="quiz"><b>'+l.q+'</b><div class="answers">'+l.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div><div class="extra"><b>Eigene Antwort schreiben</b><p class="muted">Erkläre die Frage mit deinen eigenen Worten. Jaron gibt dir sofort eine Rückmeldung.</p><textarea class="freeanswer" placeholder="Deine Antwort …"></textarea><button class="btn alt checkfree">Antwort prüfen</button><div class="feedback freefeedback"></div></div><div class="extra hardtask hidden"><b>Anspruchsvolle Zusatzaufgabe</b><p>Erkläre nicht nur das Ergebnis: Begründe den Lösungsweg, nenne eine mögliche Fehlerquelle und übertrage das Prinzip auf ein eigenes Beispiel.</p><textarea class="freeanswer" placeholder="Deine ausführliche Begründung …"></textarea></div><button class="btn alt mark">Thema als gelernt markieren</button></div>';el.querySelectorAll('[data-a]').forEach(btn=>btn.onclick=()=>{let ok=+btn.dataset.a===l.correct,fb=el.querySelector('.feedback');fb.textContent=ok?'Richtig! Gut gemacht.':'Noch nicht ganz. Lies die Erklärung und versuche es erneut.';fb.style.color=ok?'#16865b':'#bd4545';if(ok&&!el.dataset.scored){pts++;saveProfile();stats();el.dataset.scored='1'}});el.querySelector('.mark').onclick=()=>{done.add(key);saveProfile();stats();render();el.querySelector('h3').textContent='✓ '+l.title};el.querySelector('.checkfree').onclick=()=>{const v=el.querySelector('.freeanswer').value.trim(),fb=el.querySelector('.freefeedback');if(v.length<18){fb.textContent='Schreib bitte einen vollständigen Satz oder zwei, damit Jaron deine Erklärung einschätzen kann.';fb.style.color='#bd4545'}else{const words=v.toLowerCase().split(/[^a-zäöüß]+/).filter(x=>x.length>4);const base=(l.text+' '+l.q).toLowerCase();const hits=words.filter(w=>base.includes(w)).length;fb.textContent=hits>=2?'Guter Ansatz! Deine Antwort greift wichtige Begriffe auf. Vergleiche sie noch mit der Erklärung oben.':'Du hast schon einen eigenen Gedanken formuliert. Ergänze wichtige Fachbegriffe und erkläre den Zusammenhang genauer.';fb.style.color='#16865b'}};$('lessons').append(el)});$('detail').scrollIntoView({behavior:'smooth'})}
 $('search').oninput=render;$('filter').onchange=render;$('back').onclick=()=>$('detail').classList.add('hidden');
 function quiz(target,num){let pool=S.flatMap(s=>s.slice(4).map(x=>({s:s[0],l:parse(x)}))).sort(()=>Math.random()-.5).slice(0,num),i=0,score=0;function draw(){if(i===pool.length){target.innerHTML='<h3>Fertig! '+score+' von '+num+' richtig.</h3><button class="btn alt" id="retry">Nochmal</button>';$('retry').onclick=()=>quiz(target,num);return}let o=pool[i],l=o.l;target.innerHTML='<div class="quiz"><small class="muted">'+(i+1)+'/'+num+' · '+o.s+'</small><h3>'+l.q+'</h3><div class="answers">'+l.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div></div>';target.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{let ok=+b.dataset.a===l.correct;if(ok){score++;pts++;localStorage.setItem('lw9pts',pts);stats()}target.querySelector('.feedback').textContent=ok?'Richtig!':'Richtige Antwort: '+l.a[l.correct];target.querySelectorAll('button').forEach(x=>x.disabled=true);let next=document.createElement('button');next.className='btn';next.textContent='Weiter';next.onclick=()=>{i++;draw()};target.querySelector('.quiz').append(next)})}draw()}
 $('mix').onclick=()=>quiz($('mixArea'),10);
@@ -119,8 +190,16 @@ const G7=[
 {icon:'🇬🇧',name:'Englisch',desc:'Simple present und Grundwortschatz',q:'Choose the correct form: She ___ football.',a:['play','plays','playing'],c:1,why:'Bei he/she/it bekommt das Verb im simple present meist ein -s.'},
 {icon:'🌱',name:'Biologie',desc:'Ökosysteme und Aufbau von Lebewesen',q:'Was brauchen Pflanzen für die Fotosynthese?',a:['Licht, Wasser und Kohlenstoffdioxid','Nur Sauerstoff','Nur Erde'],c:0,why:'Pflanzen nutzen Lichtenergie, Wasser und Kohlenstoffdioxid.'}
 ];
+G7.push(
+{icon:'🌍',name:'Erdkunde',desc:'Klimazonen, Karten und Nachhaltigkeit',q:'Was zeigt ein Maßstab auf einer Karte?',a:['Verhältnis von Karte zu Wirklichkeit','Die Höhe eines Berges','Die Einwohnerzahl'],c:0,why:'Der Maßstab zeigt, wie Kartenentfernungen in Wirklichkeitsentfernungen umgerechnet werden.'},
+{icon:'🏛️',name:'Geschichte',desc:'Antike, Mittelalter und historische Quellen',q:'Was ist eine historische Quelle?',a:['Ein Zeugnis aus der Vergangenheit','Eine erfundene Zukunftsprognose','Ein Mathebuch'],c:0,why:'Quellen sind überlieferte Zeugnisse, die Informationen über die Vergangenheit geben.'},
+{icon:'⚗️',name:'Chemie',desc:'Stoffe, Eigenschaften und Teilchen',q:'Was ist ein Reinstoff?',a:['Ein Stoff mit einheitlicher Zusammensetzung','Immer eine Mischung','Nur ein Gas'],c:0,why:'Ein Reinstoff besteht aus nur einer Stoffart.'},
+{icon:'🔭',name:'Physik',desc:'Bewegung, Kräfte und Energie',q:'In welcher Einheit wird Zeit gemessen?',a:['Meter','Sekunde','Newton'],c:1,why:'Die SI-Einheit der Zeit ist die Sekunde.'},
+{icon:'⚖️',name:'Politik & Werte',desc:'Regeln, Rechte und Zusammenleben',q:'Warum gibt es Regeln?',a:['Sie ermöglichen faires Zusammenleben','Sie verhindern jede Diskussion','Sie gelten nur für einzelne Personen'],c:0,why:'Gemeinsame Regeln schützen Rechte und helfen, Konflikte fair zu lösen.'},
+{icon:'🎨',name:'Kunst & Musik',desc:'Farben, Gestaltung und Klang',q:'Welche Farben sind Primärfarben im klassischen Farbkreis?',a:['Rot, Gelb und Blau','Grün, Orange und Violett','Schwarz, Weiß und Grau'],c:0,why:'Im klassischen Malfarbenmodell gelten Rot, Gelb und Blau als Primärfarben.'}
+);
 let grade=9,mode='easy';
-function render7(){const root=$('grade7cards');root.innerHTML='';G7.forEach((x,i)=>{const el=document.createElement('article');el.className='card';el.innerHTML='<h3>'+x.icon+' '+x.name+'</h3><p class="muted">'+x.desc+'</p><b>'+x.q+'</b><div class="answers">'+x.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div>';el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.a===x.c;el.querySelector('.feedback').textContent=ok?'Richtig! '+x.why:'Noch nicht. Tipp: '+x.why;el.querySelector('.feedback').style.color=ok?'#16865b':'#bd4545'});root.append(el)})}
+function render7(){const root=$('grade7cards');root.innerHTML='';G7.forEach((x,i)=>{const el=document.createElement('article');el.className='card';el.innerHTML='<h3>'+x.icon+' '+x.name+'</h3><p class="muted">'+x.desc+'</p><b>'+x.q+'</b><div class="answers">'+x.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div>';el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.a===x.c;if(ok)awardPoint('grade7-card-'+i);el.querySelector('.feedback').textContent=ok?'Richtig! '+x.why:'Noch nicht. Tipp: '+x.why;el.querySelector('.feedback').style.color=ok?'#16865b':'#bd4545'});root.append(el)})}
 function setGrade(n){grade=n;$('grade7area').classList.toggle('hidden',n!==7);document.querySelector('.tools').classList.toggle('hidden',n===7);document.querySelector('h2').textContent=n===7?'Klasse 7 – Fächer entdecken':'Deine Fächer';$('subjects').classList.toggle('hidden',n===7);$('detail').classList.add('hidden');$('grade7btn').classList.toggle('active',n===7);$('grade9btn').classList.toggle('active',n===9);if(n===7){render7();$('grade7area').scrollIntoView({behavior:'smooth'})}}
 $('grade7btn').onclick=()=>setGrade(7);$('grade9btn').onclick=()=>setGrade(9);
 function setMode(m){mode=m;$('easyMode').classList.toggle('active',m==='easy');$('hardMode').classList.toggle('active',m==='hard');$('easyMode').classList.toggle('alt',m!=='easy');$('hardMode').classList.toggle('alt',m!=='hard');document.querySelectorAll('#lessons .hardtask').forEach(x=>x.classList.toggle('hidden',m!=='hard'))}
@@ -148,13 +227,29 @@ function jaronReply(raw){
  if(has(/politik|wirtschaft|grundgesetz|grundrecht/))return '⚖️ Politik-Wirtschaft-Tipp: Unterscheide Beschreibung, Erklärung und Bewertung. Bei einer Bewertung nennst du Kriterien, prüfst Folgen und begründest dein Urteil. Grundrechte schützen zentrale Freiheiten und die Menschenwürde.';
  return 'Gute Frage! Ich habe dazu noch keine fertige Spezial-Erklärung. Versuch es mit einem genaueren Stichwort oder nenne das Fach. Ich kann besonders bei Deutsch (Rechtschreibung, Kommas, Erörterung), Spanisch (ser/estar, gustar, Verben), Mathe, Englisch, Bio, Chemie und Physik helfen.';
 }
-function askJaron(question){
- const input=$('jaronQuestion'),out=$('jaronAnswer'),q=(question||input.value).trim();
+let jaronHistory=[];
+async function askJaron(question){
+ const input=$('jaronQuestion'),out=$('jaronAnswer'),button=$('askJaron'),q=(question||input.value).trim();
  if(!q){out.textContent='Schreib zuerst eine Frage in das Eingabefeld.';input.focus();return}
- out.textContent='Jaron überlegt …';
- const answer=jaronReply(q);
- out.textContent='Du: '+q+'\\n\\nJaron: '+answer;
- input.value='';
+ if(q.length>1000){out.textContent='Bitte kürze deine Frage auf höchstens 1.000 Zeichen.';return}
+ const messages=[...jaronHistory,{role:'user',content:q}].slice(-8);
+ input.disabled=true;button.disabled=true;out.textContent='Jaron denkt nach …';
+ try{
+  const response=await fetch('/api/jaron',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||typeof data.answer!=='string'||!data.answer.trim())throw new Error('KI-Dienst nicht erreichbar');
+  const answer=data.answer.trim();
+  jaronHistory=[...messages,{role:'assistant',content:answer}].slice(-8);
+  out.textContent='Du: '+q+'\n\nJaron: '+answer;
+  $('jaronStatus').textContent='KI-Modus aktiv · Deine aktuelle Unterhaltung bleibt in diesem Tab.';
+ }catch(error){
+  const answer=jaronReply(q);
+  jaronHistory=[...messages,{role:'assistant',content:answer}].slice(-8);
+  out.textContent='Du: '+q+'\n\nJaron (Offline-Lernmodus): '+answer+'\n\nDie KI-Serverfunktion ist auf dieser Website noch nicht erreichbar.';
+  $('jaronStatus').textContent='Offline-Modus aktiv · Für echte KI-Antworten muss die Website über Vercel mit OPENAI_API_KEY bereitgestellt werden.';
+ }finally{
+  input.disabled=false;button.disabled=false;input.value='';input.focus();
+ }
 }
 $('askJaron').onclick=()=>askJaron();
 $('jaronQuestion').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();askJaron()}});
@@ -188,11 +283,11 @@ const spelling7=[
 ['Wähle richtig.',['Ich weiß, dass du lernst.','Ich weiß das du lernst.'],0,'Vor dem dass-Nebensatz steht ein Komma.'],
 ['Welche Schreibweise stimmt?',['interessant','interesant'],0,'Interessant wird mit doppeltem s geschrieben.']
 ];
-function drawLab(root,bank,index){const x=bank[index%bank.length];root.innerHTML='<h4>'+x[0]+'</h4><div class="answers">'+x[1].map((v,i)=>'<button data-lab="'+i+'">'+v+'</button>').join('')+'</div><div class="labfeedback"></div>';root.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.lab===x[2],f=root.querySelector('.labfeedback');f.textContent=(ok?'Richtig! ':'Noch nicht. ')+x[3];f.style.color=ok?'#16865b':'#bd4545';root.querySelectorAll('button').forEach(z=>z.disabled=true)})}
+function drawLab(root,bank,index){const x=bank[index%bank.length];root.innerHTML='<h4>'+x[0]+'</h4><div class="answers">'+x[1].map((v,i)=>'<button data-lab="'+i+'">'+v+'</button>').join('')+'</div><div class="labfeedback"></div>';root.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.lab===x[2],f=root.querySelector('.labfeedback');if(ok)awardPoint((root.id==='spanish7question'?'grade7-spanish-':'grade7-spelling-')+index);f.textContent=(ok?'Richtig! ':'Noch nicht. ')+x[3];f.style.color=ok?'#16865b':'#bd4545';root.querySelectorAll('button').forEach(z=>z.disabled=true)})}
 let s7i=0,r7i=0;
 function drawLangLabs(){drawLab($('spanish7question'),spanish7,s7i);drawLab($('spelling7question'),spelling7,r7i)}
 $('spanish7next').onclick=()=>{s7i++;drawLangLabs()};
 $('spelling7next').onclick=()=>{r7i++;drawLangLabs()};
 const originalRender7=render7;render7=function(){originalRender7();drawLangLabs()};
-render();stats();
+render();stats();renderProfiles();
 </script></body></html>
