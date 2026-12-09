@@ -11,7 +11,7 @@ textarea.freeanswer,.jaron input{width:100%;padding:11px;border:1px solid #dfe3e
 <button class="btn active" id="grade9btn">Klasse 9</button><button class="btn alt" id="grade7btn">Klasse 7</button>
 <button class="btn alt" id="easyMode">Leicht</button><button class="btn alt" id="hardMode">Anspruchsvoll</button>
 </div></header><main>
-<div class="stats"><div class="card"><strong id="done">0</strong><span class="muted">Themen erledigt</span></div><div class="card"><strong id="points">0</strong><span class="muted">Quizpunkte</span></div><div class="card"><strong>15</strong><span class="muted">Fächer</span></div></div>
+<div class="stats"><div class="card"><strong id="done">0</strong><span class="muted">Themen erledigt</span></div><div class="card"><strong id="points">0</strong><span class="muted">Quizpunkte</span></div><div class="card"><strong>16</strong><span class="muted">Fächer</span></div></div>
 <section class="jaron" id="jaronBox"><h2>🤖 Jaron – dein Lernhelfer</h2><p class="muted">Stell eine Frage zu einem Schulthema. Jaron antwortet sofort mit kurzen Erklärungen und Lerntipps.</p><input id="jaronQuestion" placeholder="z. B. Wie löse ich eine lineare Gleichung?"><button class="btn" id="askJaron">Jaron fragen</button><div class="jaronlog" id="jaronAnswer">Hi! Ich bin Jaron. Schreib mir, wobei du Hilfe brauchst.</div></section>
 <section class="grade7 card hidden" id="grade7area"><h2>Klasse 7 – Grundlagen stärken</h2><p class="muted">Ein eigener Lernbereich mit kurzen Erklärungen, Übungsaufgaben und direktem Feedback.</p>
 <div class="language-labs">
@@ -71,6 +71,40 @@ S.push(['Spanisch','🇪🇸','lang','Vocabulario · gramática · lectura · co
 'Leseverstehen|Schlüsselwörter und Kontext helfen beim Verstehen.|Was hilft zuerst?|Jedes Wort sofort nachschlagen;Aufgabe und Schlüsselwörter lesen;Text ignorieren|1',
 'Alltag|„¿Cuánto cuesta?“ fragt nach dem Preis.|Was bedeutet „¿Cuánto cuesta?“|Wie spät ist es?;Wie viel kostet es?;Wo ist der Bahnhof?|1'
 ]);
+
+S[1].push(
+'Passive voice|The passive focuses on the action or result. Form: be + past participle.|Choose the passive sentence.|The window was broken.;Someone broke the window.;They are breaking the window.|0',
+'Reported speech|In reported speech, pronouns and often verb tenses change to fit the reporting context.|He said, “I am tired.” becomes …|He said he is tired.;He said he was tired.;He says he tired.|1',
+'Relative clauses|Relative clauses give more information about a noun. Common relative pronouns are who, which and that.|A person ___ helps others is kind.|which;who;where|1',
+'Linking words|Linking words show relationships such as contrast, reason or result.|Which word signals contrast?|because;however;therefore|1'
+);
+S[3].push(
+'Steigung berechnen|Die Steigung zwischen zwei Punkten ist die Änderung von y geteilt durch die Änderung von x.|A(1|2), B(3|6): Wie groß ist m?|1;2;4|1',
+'Terme vereinfachen|Gleichartige Terme dürfen zusammengefasst werden.|Vereinfache 3x + 2x - 4.|5x - 4;5x + 4;6x - 4|0',
+'Binomische Formel|Die erste binomische Formel lautet (a+b)² = a² + 2ab + b².|Wie lautet (x+3)²?|x²+9;x²+6x+9;x²+3x+9|1',
+'Prozentrechnung|Prozentwert = Grundwert · Prozentsatz / 100.|Wie viel sind 15 % von 80?|8;12;15|1'
+);
+S[4].push(
+'Zellorganellen|Mitochondrien sind wichtige Orte der Zellatmung und stellen nutzbare Energie bereit.|Welche Funktion haben Mitochondrien?|Energieumwandlung;Fotosynthese;Speicherung der Erbinformation|0',
+'Nahrungskette|Pflanzen sind Produzenten. Pflanzenfresser und Fleischfresser sind Konsumenten.|Was ist ein Produzent?|Fuchs;Gras;Pilz als Zersetzer|1',
+'Natürliche Selektion|Individuen mit vorteilhaften erblichen Merkmalen können sich unter bestimmten Bedingungen häufiger fortpflanzen.|Was beeinflusst Selektion?|Umweltbedingungen;Wunsch eines Tieres;Absichtliche Veränderung einzelner Gene|0'
+);
+S[5].push(
+'Periodensystem|Elemente sind nach steigender Ordnungszahl angeordnet.|Was gibt die Ordnungszahl an?|Zahl der Protonen;Zahl der Neutronen;Masse in Gramm|0',
+'Teilchenmodell|Beim Erwärmen bewegen sich Teilchen im Allgemeinen schneller.|Was passiert beim Erwärmen eines Stoffes?|Teilchen bewegen sich schneller;Teilchen verschwinden;Atome werden größer|0'
+);
+S[6].push(
+'Geschwindigkeit|Geschwindigkeit berechnet sich aus Strecke geteilt durch Zeit: v = s/t.|Ein Weg von 100 m dauert 20 s. Wie groß ist v?|2 m/s;5 m/s;20 m/s|1',
+'Energieerhaltung|Energie wird nicht erzeugt oder vernichtet, sondern umgewandelt und übertragen.|Was gilt für Energie in einem abgeschlossenen System?|Sie bleibt erhalten;Sie verschwindet;Sie entsteht aus dem Nichts|0'
+);
+S[7].push(
+'Quellenkritik|Historische Quellen müssen nach Urheber, Zeit, Absicht, Adressaten und Aussagewert untersucht werden.|Was ist eine wichtige Frage an eine Quelle?|Wer hat sie warum erstellt?;Ist sie schön gestaltet?;Wie lang ist sie?|0',
+'Industriegesellschaft|Die Industrialisierung führte unter anderem zu Urbanisierung, neuen Arbeitsformen und sozialen Fragen.|Was bedeutet Urbanisierung?|Wachstum der Städte;Rückgang von Handel;Landwirtschaft ohne Maschinen|0'
+);
+S[8].push(
+'Bevölkerungsentwicklung|Geburtenrate, Sterberate und Migration beeinflussen die Bevölkerungszahl.|Was bedeutet Migration?|Wanderung von Menschen;Wetterwechsel;Geburtenzahl|0',
+'Nachhaltigkeit|Nachhaltige Entwicklung berücksichtigt ökologische, soziale und wirtschaftliche Folgen langfristig.|Welche Entscheidung ist eher nachhaltig?|Ressourcen verschwenden;Reparieren und wiederverwenden;Einwegprodukte bevorzugen|1'
+);
 const done=new Set(JSON.parse(localStorage.getItem('lw9done')||'[]'));let pts=+(localStorage.getItem('lw9pts')||0);const $=x=>document.getElementById(x);
 function parse(raw){let p=raw.split('|');return {title:p[0],text:p[1],q:p[2],a:p[3].split(';'),correct:+p[4]}}
 function stats(){$('done').textContent=done.size;$('points').textContent=pts}
