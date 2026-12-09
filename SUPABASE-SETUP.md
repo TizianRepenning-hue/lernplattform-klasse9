@@ -67,9 +67,9 @@ Darin liegen die Fächer. Jedes Fach enthält wiederum zwei Ordner:
 
 Die GitHub-Anmeldung, Kontoverwaltung und Synchronisierung sind in `index.html` vorbereitet. **Sie sind noch nicht live**, solange kein Supabase-Projekt angelegt, das SQL-Setup ausgeführt, die GitHub-OAuth-App konfiguriert und Project URL sowie Publishable Key in `index.html` eingetragen wurden. Die GitHub-OAuth-Konfiguration kann ich nicht ohne Zugriff auf die jeweiligen Dashboards für dich aktivieren.
 
-## 6. KI-Buchscanner aktivieren
+## 6. KI-Themengenerator und Internetrecherche aktivieren
 
-Der Buchscanner kann Fotos und PDFs bereits im Browser in Text umwandeln. Die Schaltfläche **„Mit KI ein Lernthema erstellen“** sendet den überprüften Text an eine geschützte Supabase Edge Function. Die KI erstellt daraus eine eigene Erklärung und eine Quizfrage. Du kannst den Entwurf kontrollieren und anschließend als eigenes Thema speichern.
+Im Fachordner **„Eigene Inhalte & Buchscanner“** gibt es jetzt zwei Wege: Du kannst direkt ein Thema oder eine Frage eingeben und die KI recherchiert dazu im Internet; oder du liest eine Buchseite ein und lässt daraus ein Lernthema erstellen. Die KI erstellt eine eigene Erklärung, Beispiele und eine Quizfrage. Bei der freien Themeneingabe werden die recherchierten Quellen als Links angezeigt. Du kannst den Entwurf kontrollieren und anschließend als eigenes Thema speichern.
 
 **Die KI-Funktion benötigt zusätzlich einen OpenAI API-Zugang und ist nicht automatisch aktiv.** Eine erziehungsberechtigte Person sollte die Einrichtung und mögliche Kostenkontrolle übernehmen.
 
@@ -79,8 +79,8 @@ Der Buchscanner kann Fotos und PDFs bereits im Browser in Text umwandeln. Die Sc
 3. Die Funktion bereitstellen:
    `supabase functions deploy book-to-topic`
 4. Prüfen, dass die Edge Function JWT-Prüfung aktiviert lässt. Sie darf nicht öffentlich ohne Anmeldung aufrufbar sein.
-5. Website neu laden, mit GitHub anmelden, ein Fach öffnen, **Eigene Inhalte & Buchscanner** auswählen, Foto/PDF einlesen und danach **Mit KI ein Lernthema erstellen** anklicken.
+5. Website neu laden, mit GitHub anmelden, ein Fach öffnen und **Eigene Inhalte & Buchscanner** auswählen. Für die Browser-Recherche ein Thema in **„Thema frei eingeben & im Internet recherchieren“** schreiben und **„Thema recherchieren & erstellen“** anklicken. Alternativ Foto/PDF einlesen und **„Mit KI ein Lernthema erstellen“** verwenden.
 
-Der geheime OpenAI-Schlüssel gehört niemals in `index.html`, GitHub oder in einen Chat. Nur die Edge Function auf dem Server darf ihn lesen. Die Funktion nimmt maximal 12.000 Zeichen pro Anfrage an. Bei PDFs werden höchstens 30 Seiten verarbeitet; Bildseiten-OCR ist auf 12 Seiten begrenzt.
+Der geheime OpenAI-Schlüssel gehört niemals in `index.html`, GitHub oder in einen Chat. Nur die Edge Function auf dem Server darf ihn lesen. Die Funktion nimmt für Buchtexte maximal 12.000 Zeichen und für frei eingegebene Themen 5 bis 500 Zeichen pro Anfrage an. Bei der freien Themeneingabe wird die integrierte OpenAI-Websuche verpflichtend verwendet. Suchquellen werden – sofern von der Websuche als Quellenangaben zurückgegeben – als Links angezeigt. Bei PDFs werden höchstens 30 Seiten verarbeitet; Bildseiten-OCR ist auf 12 Seiten begrenzt.
 
 Die KI soll den Stoff zusammenfassen und eigenständige Erklärungen erstellen, keine längeren Buchpassagen kopieren. Prüfe jedes Ergebnis fachlich, bevor du es speicherst. Lade nur Seiten hoch, die du verwenden darfst, und beachte Urheberrecht sowie Datenschutz.
