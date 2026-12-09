@@ -528,7 +528,7 @@ G7.push(
 {icon:'⚖️',name:'Politik & Werte',desc:'Regeln, Rechte und Zusammenleben',q:'Warum gibt es Regeln?',a:['Sie ermöglichen faires Zusammenleben','Sie verhindern jede Diskussion','Sie gelten nur für einzelne Personen'],c:0,why:'Gemeinsame Regeln schützen Rechte und helfen, Konflikte fair zu lösen.'},
 {icon:'🎨',name:'Kunst & Musik',desc:'Farben, Gestaltung und Klang',q:'Welche Farben sind Primärfarben im klassischen Farbkreis?',a:['Rot, Gelb und Blau','Grün, Orange und Violett','Schwarz, Weiß und Grau'],c:0,why:'Im klassischen Malfarbenmodell gelten Rot, Gelb und Blau als Primärfarben.'}
 );
-let grade=9,mode='easy';
+// grade and mode are initialized in the folder navigation above.
 function render7(){const root=$('grade7cards');root.innerHTML='';G7.forEach((x,i)=>{const el=document.createElement('article');el.className='card';el.innerHTML='<h3>'+x.icon+' '+x.name+'</h3><p class="muted">'+x.desc+'</p><b>'+x.q+'</b><div class="answers">'+x.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div>';el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.a===x.c;if(ok)awardPoint('grade7-card-'+i);el.querySelector('.feedback').textContent=ok?'Richtig! '+x.why:'Noch nicht. Tipp: '+x.why;el.querySelector('.feedback').style.color=ok?'#16865b':'#bd4545'});root.append(el)})}
 function setMode(m){mode=m;$('easyMode').classList.toggle('active',m==='easy');$('hardMode').classList.toggle('active',m==='hard');$('easyMode').classList.toggle('alt',m!=='easy');$('hardMode').classList.toggle('alt',m!=='hard');document.querySelectorAll('#lessons .hardtask').forEach(x=>x.classList.toggle('hidden',m!=='hard'))}
 $('easyMode').onclick=()=>setMode('easy');$('hardMode').onclick=()=>setMode('hard');
