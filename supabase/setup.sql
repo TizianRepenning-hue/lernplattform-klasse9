@@ -8,9 +8,15 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   nickname text not null default 'Lernende:r'
     check (char_length(nickname) between 2 and 20),
+  username text,
   points integer not null default 0 check (points >= 0),
   created_at timestamptz not null default now()
 );
+
+-- Usernames are unique; legacy profiles may keep username NULL.
+alter table public.profiles add column if not exists username text;
+create unique index if not exists profiles_username_unique
+  on public.profiles (username) where username is not null;
 
 create table if not exists public.user_progress (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -236,10 +242,11 @@ security definer
 set search_path = ''
 as $$
 begin
-  insert into public.profiles (id, nickname)
+  insert into public.profiles (id, nickname, username)
   values (
     new.id,
-    left(coalesce(nullif(trim(new.raw_user_meta_data ->> 'nickname'), ''), 'Lernende:r'), 20)
+    left(coalesce(nullif(trim(new.raw_user_meta_data ->> 'nickname'), ''), 'Lernende:r'), 20),
+    nullif(lower(trim(new.raw_user_meta_data ->> 'username')), '')
   )
   on conflict (id) do nothing;
   return new;
@@ -254,10 +261,11 @@ after insert on auth.users
 for each row execute function public.create_lernwerk_profile();
 
 -- Backfill profiles for accounts that existed before this SQL was installed.
-insert into public.profiles (id, nickname)
+insert into public.profiles (id, nickname, username)
 select
   u.id,
-  left(coalesce(nullif(trim(u.raw_user_meta_data ->> 'nickname'), ''), 'Lernende:r'), 20)
+  left(coalesce(nullif(trim(u.raw_user_meta_data ->> 'nickname'), ''), 'Lernende:r'), 20),
+  nullif(lower(trim(u.raw_user_meta_data ->> 'username')), '')
 from auth.users as u
 on conflict (id) do nothing;
 
