@@ -149,13 +149,17 @@ main{width:min(100%,1900px);max-width:1900px;margin:0 auto;padding:clamp(20px,3v
 <div class="tools"><button class="btn" id="saveCustom">+ Lerninhalt speichern</button><button class="btn alt" id="exportCustom">Eigene Inhalte exportieren</button><label class="btn alt" style="display:inline-flex;align-items:center;gap:8px">Importieren<input id="importCustom" type="file" accept=".json,application/json" style="display:none"></label></div>
 <hr style="border:0;border-top:1px solid #dce6e8;margin:18px 0">
 <h3>📷 Buchseite einlesen</h3>
-<p class="muted">Lade ein Foto oder eine PDF-Seite hoch. Der Browser versucht, den Text zu erkennen. Prüfe das Ergebnis und nutze nur Inhalte, die du verwenden darfst.</p>
+<p class="muted">Am Laptop kannst du die Webcam starten oder ein Foto/PDF auswählen. Auf HTTPS fragt der Browser nach der Kameraberechtigung. Prüfe den erkannten Text vor dem Speichern.</p>
 <input id="bookFile" type="file" accept="image/*,.pdf,application/pdf">
 <input id="cameraFile" type="file" accept="image/*" capture="environment" aria-label="Foto mit der Kamera aufnehmen" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;left:-10000px">
 <div class="tools">
-<button class="btn" id="openCamera" type="button">📸 Kamera öffnen</button>
+<button class="btn" id="openCamera" type="button">📸 Webcam starten</button>
 <button class="btn alt" id="scanBook" type="button">Text erkennen</button>
 <button class="btn" id="makeAiTopic" type="button">✨ Mit KI ein Lernthema erstellen</button>
+</div>
+<div id="webcamPanel" hidden style="margin:12px 0;padding:14px;border:1px solid #cddbd8;border-radius:12px;background:#f7faf9">
+<video id="webcamVideo" autoplay playsinline muted style="display:block;width:100%;max-width:680px;max-height:480px;object-fit:contain;background:#172b32;border-radius:10px;margin:0 auto"></video>
+<div class="tools" style="margin-top:10px"><button class="btn" id="captureBookPhoto" type="button">Foto aufnehmen und erkennen</button><button class="btn alt" id="closeWebcam" type="button">Webcam schließen</button></div>
 </div>
 <div class="scanner-status" id="scanStatus" aria-live="polite">Fotografiere eine Buchseite oder wähle ein Foto/PDF aus. Danach wird der Text erkannt.</div>
 <h4>Erkannter Text – vor dem Speichern prüfen</h4>
@@ -802,33 +806,34 @@ $('saveCustom').onclick=()=>{
 $('exportCustom').onclick=()=>{const data=JSON.stringify(readCustom(),null,2),url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='lernwerk-eigene-inhalte.json';a.click();URL.revokeObjectURL(url)};
 $('importCustom').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const incoming=JSON.parse(await f.text());if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error();const merged={...readCustom(),...incoming};writeCustom(merged);renderCustomList();$('scanStatus').textContent='Import erfolgreich.'}catch{$('scanStatus').textContent='Import fehlgeschlagen: Die JSON-Datei ist ungültig.'}e.target.value=''};
 async function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Bibliothek konnte nicht geladen werden: '+src));document.head.append(s)})}
-async function scanBook(){
- const file=$('bookFile').files?.[0];if(!file){$('scanStatus').textContent='Bitte zuerst ein Foto oder PDF auswählen.';return}
+async function scanBook(fileOverride){
+ const file=fileOverride||$('bookFile').files?.[0];
+ if(!file){$('scanStatus').textContent='Bitte zuerst ein Foto oder PDF auswählen.';return}
  const out=$('scannedText'),status=$('scanStatus'),button=$('scanBook');button.disabled=true;out.value='';status.textContent='Datei wird vorbereitet …';
  try{
-  if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
+  if(file.type==='application/pdf'||file.name?.toLowerCase().endsWith('.pdf')){
    if(!window.pdfjsLib)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
    const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let pages=[],ocrPages=0;
    for(let p=1;p<=Math.min(pdf.numPages,30);p++){
     status.textContent='PDF-Seite '+p+' von '+Math.min(pdf.numPages,30)+' wird gelesen …';
-    const page=await pdf.getPage(p),content=await page.getTextContent();let txt=content.items.map(x=>x.str).join(' ').trim();
+    const page=await pdf.getPage(p),pageContent=await page.getTextContent();let txt=pageContent.items.map(x=>x.str).join(' ').trim();
     if(!txt&&ocrPages<12){
      if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
      const viewport=page.getViewport({scale:1.6}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=viewport.width;canvas.height=viewport.height;
      await page.render({canvasContext:ctx,viewport}).promise;status.textContent='Texterkennung auf PDF-Seite '+p+' …';
      const result=await Tesseract.recognize(canvas,'deu+spa+eng');txt=result.data.text||'';ocrPages++;canvas.width=0;canvas.height=0;
     }
-    pages.push('--- Seite '+p+' ---\\n'+txt);
+    pages.push('--- Seite '+p+' ---\n'+txt);
    }
-   out.value=pages.join('\\n\\n');status.textContent='PDF verarbeitet: '+pdf.numPages+' Seiten gefunden; höchstens 30 Seiten gelesen, davon '+ocrPages+' Bildseiten per OCR erkannt. Bitte Ergebnis kontrollieren.';
+   out.value=pages.join('\n\n');status.textContent='PDF verarbeitet: '+pdf.numPages+' Seiten gefunden; höchstens 30 Seiten gelesen, davon '+ocrPages+' Bildseiten per OCR erkannt. Bitte Ergebnis kontrollieren.';
   }else if(file.type.startsWith('image/')){
    if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
    status.textContent='Texterkennung läuft. Das kann je nach Bild etwas dauern …';
    const result=await Tesseract.recognize(file,'deu+spa+eng',{logger:m=>{if(m.status)status.textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'')}});
-   out.value=result.data.text||'';status.textContent='Texterkennung abgeschlossen. Bitte Schreibweise, Akzente und Zeilenumbrüche prüfen.';
+   out.value=result.data.text||'';status.textContent=out.value.trim()?'Texterkennung abgeschlossen. Bitte Schreibweise, Akzente und Zeilenumbrüche prüfen.':'Es wurde kein Text erkannt. Achte auf gutes Licht, scharfe Schrift und eine gerade Aufnahme.';
   }else throw new Error('Bitte eine Bilddatei oder PDF auswählen.');
- }catch(err){status.textContent='Einlesen fehlgeschlagen: '+err.message}
+ }catch(err){status.textContent='Einlesen fehlgeschlagen: '+(err.message||'Unbekannter Fehler')+'. Prüfe deine Internetverbindung und die Browserfreigabe für externe Bibliotheken.'}
  finally{button.disabled=false}
 }
 $('makeAiTopic').onclick=async()=>{
@@ -853,16 +858,43 @@ $('makeAiTopic').onclick=async()=>{
  }catch(err){$('scanStatus').textContent='KI-Erstellung nicht möglich: '+(err.message||'Verbindung fehlgeschlagen')+'. Prüfe die Einrichtung in SUPABASE-SETUP.md.'}
  finally{button.disabled=false}
 };
-$('scanBook').onclick=scanBook;
-$('openCamera').onclick=()=>{const camera=$('cameraFile');camera.value='';try{camera.click();$('scanStatus').textContent='Kamera oder Fotoauswahl sollte sich jetzt öffnen. Falls nichts passiert, prüfe die Website-Berechtigungen oder nutze „Foto/PDF auswählen“.'}catch(error){$('scanStatus').textContent='Kamera konnte nicht geöffnet werden. Bitte nutze „Foto/PDF auswählen“. '+(error.message||'')}};
-$('cameraFile').onchange=()=>{
- const file=$('cameraFile').files?.[0];if(!file)return;
+let activeWebcamStream=null;
+function stopBookWebcam(){
+ if(activeWebcamStream){activeWebcamStream.getTracks().forEach(track=>track.stop());activeWebcamStream=null}
+ const video=$('webcamVideo');if(video)video.srcObject=null;
+ const panel=$('webcamPanel');if(panel)panel.hidden=true;
+}
+$('scanBook').onclick=()=>scanBook();
+$('openCamera').onclick=async()=>{
+ const panel=$('webcamPanel'),video=$('webcamVideo');
+ if(!navigator.mediaDevices?.getUserMedia){
+  $('scanStatus').textContent='Dieser Browser bietet hier keinen Webcam-Zugriff. Nutze „Foto/PDF auswählen“ oder öffne Lernwerk über eine sichere HTTPS-Adresse.';
+  return;
+ }
  try{
-  const transfer=new DataTransfer();transfer.items.add(file);$('bookFile').files=transfer.files;
-  $('scanStatus').textContent='Foto ausgewählt. Die Texterkennung startet …';
-  scanBook();
- }catch(error){$('scanStatus').textContent='Das Foto konnte nicht übernommen werden. Bitte nutze alternativ „Foto/PDF auswählen“. '+error.message}
+  $('openCamera').disabled=true;$('scanStatus').textContent='Webcam wird gestartet. Bitte erlaube den Kamerazugriff im Browser …';
+  activeWebcamStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+  video.srcObject=activeWebcamStream;panel.hidden=false;await video.play();
+  $('scanStatus').textContent='Webcam ist bereit. Richte die Buchseite gut sichtbar aus und nimm ein Foto auf.';
+ }catch(error){
+  stopBookWebcam();
+  const messages={NotAllowedError:'Der Kamerazugriff wurde blockiert. Erlaube die Kamera in den Website-Einstellungen deines Browsers.',NotFoundError:'Es wurde keine Kamera gefunden. Nutze „Foto/PDF auswählen“.',NotReadableError:'Die Kamera wird gerade von einem anderen Programm verwendet. Schließe dieses Programm und versuche es erneut.',SecurityError:'Die Webcam benötigt eine sichere HTTPS-Verbindung.'};
+  $('scanStatus').textContent=(messages[error.name]||'Die Webcam konnte nicht gestartet werden.')+' Du kannst stattdessen ein Foto oder PDF auswählen.';
+ }finally{$('openCamera').disabled=false}
 };
+$('captureBookPhoto').onclick=async()=>{
+ const video=$('webcamVideo');
+ if(!video.videoWidth||!video.videoHeight){$('scanStatus').textContent='Die Kamera ist noch nicht bereit. Bitte einen Moment warten.';return}
+ try{
+  const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+  const ctx=canvas.getContext('2d');ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Foto konnte nicht erstellt werden.')),'image/jpeg',0.94));
+  const photo=new File([blob],'buchseite-webcam.jpg',{type:'image/jpeg',lastModified:Date.now()});
+  stopBookWebcam();$('scanStatus').textContent='Foto aufgenommen. Die Texterkennung startet …';await scanBook(photo);
+ }catch(error){$('scanStatus').textContent='Foto konnte nicht verarbeitet werden: '+(error.message||'Unbekannter Fehler')}
+};
+$('closeWebcam').onclick=()=>{stopBookWebcam();$('scanStatus').textContent='Webcam geschlossen.'};
+$('cameraFile').onchange=()=>{const file=$('cameraFile').files?.[0];if(file)scanBook(file)};
 $('useSummary').onclick=()=>{
  const summary=$('bookSummary').value.trim();
  if(summary.length<40){$('scanStatus').textContent='Bitte schreibe eine etwas ausführlichere Zusammenfassung (mindestens 40 Zeichen).';return}
