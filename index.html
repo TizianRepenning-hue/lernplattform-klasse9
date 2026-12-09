@@ -611,9 +611,19 @@ async function scanBook(){
   if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
    if(!window.pdfjsLib)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let pages=[];
-   for(let p=1;p<=Math.min(pdf.numPages,30);p++){status.textContent='PDF-Text wird gelesen: Seite '+p+' von '+Math.min(pdf.numPages,30);const page=await pdf.getPage(p),content=await page.getTextContent(),txt=content.items.map(x=>x.str).join(' ');pages.push('--- Seite '+p+' ---\\n'+txt)}
-   out.value=pages.join('\\n\\n');if(!out.value.trim())status.textContent='Die PDF enthält keinen auswählbaren Text. Bitte exportiere die Seiten als Bilder oder nutze ein Foto.';else status.textContent='PDF ausgelesen. '+pdf.numPages+' Seiten gefunden; höchstens 30 Seiten wurden übernommen. Bitte Ergebnis kontrollieren.';
+   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let pages=[],ocrPages=0;
+   for(let p=1;p<=Math.min(pdf.numPages,30);p++){
+    status.textContent='PDF-Seite '+p+' von '+Math.min(pdf.numPages,30)+' wird gelesen …';
+    const page=await pdf.getPage(p),content=await page.getTextContent();let txt=content.items.map(x=>x.str).join(' ').trim();
+    if(!txt&&ocrPages<12){
+     if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+     const viewport=page.getViewport({scale:1.6}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=viewport.width;canvas.height=viewport.height;
+     await page.render({canvasContext:ctx,viewport}).promise;status.textContent='Texterkennung auf PDF-Seite '+p+' …';
+     const result=await Tesseract.recognize(canvas,'deu+spa+eng');txt=result.data.text||'';ocrPages++;canvas.width=0;canvas.height=0;
+    }
+    pages.push('--- Seite '+p+' ---\\n'+txt);
+   }
+   out.value=pages.join('\\n\\n');status.textContent='PDF verarbeitet: '+pdf.numPages+' Seiten gefunden; höchstens 30 Seiten gelesen, davon '+ocrPages+' Bildseiten per OCR erkannt. Bitte Ergebnis kontrollieren.';
   }else if(file.type.startsWith('image/')){
    if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
    status.textContent='Texterkennung läuft. Das kann je nach Bild etwas dauern …';
