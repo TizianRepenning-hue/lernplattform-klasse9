@@ -137,7 +137,7 @@ button:disabled{cursor:not-allowed;opacity:.62}
 <button class="btn alt" id="authLogout">Abmelden</button>
 </div>
 </div>
-<p class="muted">Passwörter werden sicher von Supabase Auth verwaltet und nicht von Lernwerk selbst gespeichert. Für diese Anmeldung muss die E-Mail-Bestätigung in den Supabase-Einstellungen ausgeschaltet sein.</p>
+<p class="muted">Alles bleibt lokal in diesem Browser. Das Passwort wird mit PBKDF2 gehasht gespeichert, nicht im Klartext. Keine Cloud-Synchronisierung und keine Online-Rangliste über mehrere Geräte.</p>
 </section>
 <section class="card stats-panel"><div class="stats">
 <div class="card"><strong id="done">0</strong><span class="muted">Themen erledigt</span></div>
@@ -231,7 +231,7 @@ button:disabled{cursor:not-allowed;opacity:.62}
 <section class="card" style="margin-top:22px"><h2>Gemischter Wissenstest</h2><p class="muted">10 Fragen aus verschiedenen Fächern.</p><button class="btn" id="mix">Quiz starten</button><div id="mixArea"></div></section>
 <section class="card rankpanel" style="margin-top:18px"><h2>🏆 Rangliste</h2><p class="muted">Globale Rangliste: Verglichen werden die Quizpunkte aller angemeldeten Konten. Angezeigt wird nur dein gewählter Spitzname.</p><ol id="rankList" class="rankList"></ol></section>
 <section class="card" style="margin-top:18px"><h2>So lernst du effektiv</h2><ul><li>Lies die kurze Erklärung aufmerksam.</li><li>Beantworte die Quizfrage ohne nachzusehen.</li><li>Markiere das Thema als gelernt und wiederhole es später.</li></ul><p class="muted">Hinweis: Diese Plattform bietet eine allgemeine Lernbasis. Die genauen Unterrichtsinhalte und Reihenfolgen können je nach Schule und Lehrkraft abweichen. Ergänze sie mit deinen Schulbüchern und Unterrichtsnotizen.</p></section>
-</main><footer>Lernwerk 7–11 · Lernen in kleinen Schritten</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</main><footer>Lernwerk 7–11 · Lernen in kleinen Schritten</footer>
 <script src="jaron-knowledge.js"></script>
 <script>
 const S=[
@@ -479,18 +479,7 @@ for(const subject of S){
   subject.push(title+'|'+explanation+'|'+question+'|'+answers.join(';')+'|'+correct);
 }
 const $=x=>document.getElementById(x);
-// Cloud account setup: replace both placeholders with the project's Supabase URL and publishable key.
-const SUPABASE_URL = 'https://qrskltlfbohugrexilyc.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_U4DtSg6-B8QzY7Dko_o2A_L_5WZ3Ho';
-const cloudConfigured = SUPABASE_URL.startsWith('https://') &&
-  SUPABASE_PUBLISHABLE_KEY.length > 25 &&
-  !SUPABASE_URL.includes('HIER_EINTRAGEN') &&
-  !SUPABASE_PUBLISHABLE_KEY.includes('HIER_EINTRAGEN');
-const supabaseClient = cloudConfigured && window.supabase?.createClient
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-    })
-  : null;
+// Lokaler Kontomodus: keine Cloud, kein API-Aufruf.
 
 function safeReadJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}}
 const legacyProfiles=safeReadJSON('lw9profiles',[]);
@@ -511,85 +500,91 @@ function persistLocalProgress(){
  localStorage.setItem('lw9awarded',JSON.stringify([...awardedKeys]));
  localStorage.setItem('lw9nickname',currentNickname);
 }
-async function persistProgress(){
- if(!currentUser||!supabaseClient){persistLocalProgress();return}
- const {error}=await supabaseClient.from('user_progress').upsert({
-   user_id:currentUser.id,
-   completed_topics:[...done],
-   updated_at:new Date().toISOString()
- },{onConflict:'user_id'});
- if(error)setAuthStatus('Deine Übung wurde lokal angezeigt, aber die Cloud-Speicherung ist fehlgeschlagen: '+error.message);
+const LOCAL_ACCOUNTS_KEY='lernwerk_local_accounts_v1';
+const LOCAL_SESSION_KEY='lernwerk_local_session_v1';
+function loadLocalAccounts(){
+ const value=safeReadJSON(LOCAL_ACCOUNTS_KEY,[]);
+ return Array.isArray(value)?value:[];
 }
+function saveLocalAccounts(accounts){
+ localStorage.setItem(LOCAL_ACCOUNTS_KEY,JSON.stringify(accounts));
+}
+function bytesToBase64(bytes){
+ let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);
+ return btoa(binary);
+}
+function base64ToBytes(value){
+ const binary=atob(value);return Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+}
+async function hashLocalPassword(password,salt){
+ const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},key,256);
+ return new Uint8Array(bits);
+}
+function normalizeUsername(){return $('authUsername').value.trim().toLowerCase()}
+function validateCredentials(){
+ const username=normalizeUsername(),password=$('authPassword').value;
+ if(!/^[a-z0-9_]{3,20}$/.test(username)){
+  setAuthStatus('Der Benutzername braucht 3–20 Zeichen: nur a–z, 0–9 und Unterstrich.');return null;
+ }
+ if(password.length<8){setAuthStatus('Das Passwort muss mindestens 8 Zeichen lang sein.');return null}
+ if(!window.crypto?.subtle){setAuthStatus('Sichere lokale Anmeldung wird von diesem Browser nicht unterstützt. Öffne Lernwerk über HTTPS.');return null}
+ return {username,password};
+}
+function activeLocalAccount(){
+ if(!currentUser)return null;
+ return loadLocalAccounts().find(account=>account.id===currentUser.id)||null;
+}
+function persistLocalProgress(){
+ const account=activeLocalAccount();
+ if(account){
+  account.nickname=currentNickname;
+  account.done=[...done];
+  account.points=pts;
+  account.awarded=[...awardedKeys];
+  const accounts=loadLocalAccounts();
+  const index=accounts.findIndex(item=>item.id===account.id);
+  if(index>=0){accounts[index]=account;saveLocalAccounts(accounts)}
+ }else{
+  localStorage.setItem('lw9pts',String(pts));
+  localStorage.setItem('lw9done',JSON.stringify([...done]));
+  localStorage.setItem('lw9awarded',JSON.stringify([...awardedKeys]));
+  localStorage.setItem('lw9nickname',currentNickname);
+ }
+}
+async function persistProgress(){persistLocalProgress()}
 function renderLeaderboard(){
  const list=$('rankList');if(!list)return;
  list.innerHTML='';
- if(!supabaseClient){
-  const li=document.createElement('li');li.textContent='Die Online-Rangliste wird aktiv, sobald Supabase eingerichtet ist.';list.append(li);return;
+ const accounts=loadLocalAccounts().sort((a,b)=>(Number(b.points)||0)-(Number(a.points)||0)||String(a.nickname||a.username).localeCompare(String(b.nickname||b.username)));
+ if(!accounts.length){
+  const li=document.createElement('li');li.textContent='Noch keine lokalen Konten vorhanden.';list.append(li);return;
  }
- if(leaderboardError){
-  const li=document.createElement('li');li.textContent=leaderboardError;list.append(li);return;
- }
- if(!leaderboardCache.length){
-  const li=document.createElement('li');li.textContent='Noch keine Konten in der Rangliste. Melde dich an und sammle Quizpunkte!';list.append(li);return;
- }
- leaderboardCache.forEach((p,i)=>{
-  const li=document.createElement('li');li.className=currentUser&&p.id===currentUser.id?'current':'';
+ accounts.slice(0,25).forEach((account,index)=>{
+  const li=document.createElement('li');li.className=currentUser&&account.id===currentUser.id?'current':'';
   const label=document.createElement('span');label.className='rankname';
-  label.textContent=(i+1)+'. '+String(p.nickname||'Lernende:r')+(currentUser&&p.id===currentUser.id?' (du)':'');
-  const points=document.createElement('span');points.className='rankpoints';points.textContent=(Number(p.points)||0)+' P';
+  label.textContent=(index+1)+'. '+String(account.nickname||account.username)+(currentUser&&account.id===currentUser.id?' (du)':'');
+  const points=document.createElement('span');points.className='rankpoints';points.textContent=(Number(account.points)||0)+' P';
   li.append(label,points);list.append(li);
  });
 }
-async function refreshLeaderboard(){
- if(!supabaseClient){renderLeaderboard();return}
- const {data,error}=await supabaseClient.from('profiles')
-   .select('id,nickname,points')
-   .order('points',{ascending:false})
-   .order('nickname',{ascending:true})
-   .limit(25);
- if(error){leaderboardError='Rangliste gerade nicht verfügbar. Bitte später erneut versuchen.';leaderboardCache=[]}
- else{leaderboardError='';leaderboardCache=data||[]}
- renderLeaderboard();
-}
+async function refreshLeaderboard(){renderLeaderboard()}
 async function awardPoint(key,selectedAnswer){
- if(!key)return false;
- if(!currentUser&&awardedKeys.has(key))return false;
- if(currentUser&&supabaseClient){
-  const {data,error}=await supabaseClient.rpc('award_quiz_point',{p_award_key:key,p_selected_answer:selectedAnswer});
-  if(error){setAuthStatus('Quizpunkt konnte nicht synchronisiert werden. '+error.message);return false}
-  pts=Number(data)||0;
- }else{
-  if(awardedKeys.has(key))return false;
-  awardedKeys.add(key);pts++;persistLocalProgress();
- }
- stats();
- if(currentUser)await refreshLeaderboard();
- return true;
+ if(!key||awardedKeys.has(key))return false;
+ awardedKeys.add(key);pts++;persistLocalProgress();stats();return true;
 }
-async function applySession(session){
- currentUser=session?.user||null;
- if(currentUser&&supabaseClient){
+async function applySession(account){
+ currentUser=account||null;
+ if(currentUser){
   $('authLoggedOut').classList.add('hidden');
   $('authLoggedIn').classList.remove('hidden');
-  $('accountLabel').textContent='Angemeldet als '+(currentNickname||'Lernende:r')+'. Du kannst dieses Konto auch auf anderen Geräten verwenden.';
-  const {data:profile,error:profileError}=await supabaseClient.from('profiles')
-    .select('id,nickname,points').eq('id',currentUser.id).maybeSingle();
-  if(profileError||!profile){
-   setAuthStatus('Konto erkannt, aber das Profil fehlt. Prüfe, ob du das SQL-Setup ausgeführt hast.');
-   return;
-  }
-  currentNickname=String(profile.nickname||'Lernende:r');
-  pts=Number(profile.points)||0;
+  currentNickname=String(account.nickname||account.username).slice(0,20);
+  done=new Set(Array.isArray(account.done)?account.done:[]);
+  pts=Math.max(0,Number(account.points)||0);
+  awardedKeys=new Set(Array.isArray(account.awarded)?account.awarded:[]);
   $('profileName').value=currentNickname;
-  $('accountLabel').textContent='Angemeldet als '+currentNickname+'. Dein Lernstand wird zwischen Geräten synchronisiert.';
-  const {data:progress,error:progressError}=await supabaseClient.from('user_progress')
-    .select('completed_topics').eq('user_id',currentUser.id).maybeSingle();
-  if(progressError){
-   setAuthStatus('Angemeldet. Das Laden des Lernfortschritts ist fehlgeschlagen.');
-  }else{
-   done=new Set(Array.isArray(progress?.completed_topics)?progress.completed_topics:[]);
-   setAuthStatus('Du bist angemeldet. Quizpunkte und Lernfortschritt werden online gespeichert.');
-  }
+  $('accountLabel').textContent='Angemeldet als '+account.username+'. Dieses Konto ist auf diesem Gerät gespeichert.';
+  setAuthStatus('Du bist lokal angemeldet. Lernfortschritt und Quizpunkte werden auf diesem Gerät gespeichert.');
  }else{
   $('authLoggedOut').classList.remove('hidden');
   $('authLoggedIn').classList.add('hidden');
@@ -597,89 +592,70 @@ async function applySession(session){
   done=new Set(safeReadJSON('lw9done',[]));
   pts=Math.max(0,Number(localStorage.getItem('lw9pts')||0));
   awardedKeys=new Set(safeReadJSON('lw9awarded',[]));
+  setAuthStatus('Erstelle ein lokales Konto oder melde dich an. Es ist keine Internetverbindung für Konten nötig.');
  }
- stats();
- await refreshLeaderboard();
-}
-function normalizeUsername(){
- return $('authUsername').value.trim().toLowerCase();
-}
-function usernameEmail(username){return username+'@lernwerk.local'}
-function validateCredentials(){
- const username=normalizeUsername(),password=$('authPassword').value;
- if(!/^[a-z0-9_]{3,20}$/.test(username)){
-  setAuthStatus('Der Benutzername braucht 3–20 Zeichen: nur a–z, 0–9 und Unterstrich.');
-  return null;
- }
- if(password.length<8){setAuthStatus('Das Passwort muss mindestens 8 Zeichen lang sein.');return null}
- return {username,password};
+ stats();renderLeaderboard();
 }
 async function initAuth(){
- if(!supabaseClient){
-  $('authRegister').disabled=true;$('authLogin').disabled=true;
-  setAuthStatus('Die Verbindung zum Kontosystem fehlt. Bitte lade die Seite neu oder prüfe die Supabase-Konfiguration.');
-  renderLeaderboard();return;
- }
- supabaseClient.auth.onAuthStateChange((_event,session)=>{
-  Promise.resolve().then(()=>applySession(session));
- });
- const {data,error}=await supabaseClient.auth.getSession();
- if(error)setAuthStatus('Anmeldestatus konnte nicht geladen werden: '+error.message);
- await applySession(data?.session||null);
+ const username=localStorage.getItem(LOCAL_SESSION_KEY);
+ const account=username?loadLocalAccounts().find(item=>item.id===username):null;
+ await applySession(account||null);
 }
 $('authRegister').onclick=async()=>{
- if(!supabaseClient){setAuthStatus('Das Kontosystem ist gerade nicht erreichbar.');return}
  const credentials=validateCredentials();if(!credentials)return;
  const button=$('authRegister');button.disabled=true;
- setAuthStatus('Dein Konto wird erstellt …');
  try{
-  const {data,error}=await supabaseClient.auth.signUp({
-   email:usernameEmail(credentials.username),
-   password:credentials.password,
-   options:{data:{username:credentials.username,nickname:credentials.username}}
-  });
-  if(error)throw error;
-  if(data.session){
-   $('authPassword').value='';
-   setAuthStatus('Konto erstellt. Du bist jetzt angemeldet.');
-   await applySession(data.session);
-  }else{
-   setAuthStatus('Supabase verlangt noch eine E-Mail-Bestätigung. Bitte schalte in Supabase Authentication → Providers → Email die Bestätigung aus und versuche es erneut.');
+  const accounts=loadLocalAccounts();
+  if(accounts.some(account=>account.username===credentials.username)){
+   setAuthStatus('Dieser Benutzername ist bereits vergeben.');return;
   }
+  setAuthStatus('Dein lokales Konto wird erstellt …');
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const hash=await hashLocalPassword(credentials.password,salt);
+  const account={
+   id:'local_'+crypto.randomUUID(),
+   username:credentials.username,
+   salt:bytesToBase64(salt),
+   passwordHash:bytesToBase64(hash),
+   nickname:credentials.username,
+   points:0,done:[],awarded:[]
+  };
+  accounts.push(account);saveLocalAccounts(accounts);
+  localStorage.setItem(LOCAL_SESSION_KEY,account.id);
+  $('authPassword').value='';
+  await applySession(account);
  }catch(error){
   setAuthStatus('Konto konnte nicht erstellt werden: '+(error?.message||'Unbekannter Fehler'));
  }finally{button.disabled=false}
 };
 $('authLogin').onclick=async()=>{
- if(!supabaseClient){setAuthStatus('Das Kontosystem ist gerade nicht erreichbar.');return}
  const credentials=validateCredentials();if(!credentials)return;
  const button=$('authLogin');button.disabled=true;
- setAuthStatus('Anmeldung läuft …');
  try{
-  const {data,error}=await supabaseClient.auth.signInWithPassword({
-   email:usernameEmail(credentials.username),password:credentials.password
-  });
-  if(error)throw error;
+  const account=loadLocalAccounts().find(item=>item.username===credentials.username);
+  if(!account){setAuthStatus('Benutzername oder Passwort ist falsch.');return}
+  const hash=await hashLocalPassword(credentials.password,base64ToBytes(account.salt));
+  const expected=base64ToBytes(account.passwordHash);
+  const matches=hash.length===expected.length&&hash.every((byte,index)=>byte===expected[index]);
+  if(!matches){setAuthStatus('Benutzername oder Passwort ist falsch.');return}
+  localStorage.setItem(LOCAL_SESSION_KEY,account.id);
   $('authPassword').value='';
-  await applySession(data.session);
+  await applySession(account);
  }catch(error){
-  setAuthStatus('Anmeldung fehlgeschlagen. Prüfe Benutzername und Passwort. Falls das Konto neu ist, kontrolliere die Supabase-Einstellung zur E-Mail-Bestätigung.');
+  setAuthStatus('Anmeldung fehlgeschlagen: '+(error?.message||'Unbekannter Fehler'));
  }finally{button.disabled=false}
 };
 $('saveProfile').onclick=async()=>{
- if(!currentUser||!supabaseClient)return;
- const nickname=$('profileName').value.trim().replace(/\\s+/g,' ').slice(0,20);
+ if(!currentUser)return;
+ const nickname=$('profileName').value.trim().replace(/\s+/g,' ').slice(0,20);
  if(nickname.length<2){setAuthStatus('Der Spitzname muss mindestens zwei Zeichen lang sein.');return}
- const {error}=await supabaseClient.from('profiles').update({nickname}).eq('id',currentUser.id);
- if(error){setAuthStatus('Spitzname konnte nicht gespeichert werden: '+error.message);return}
- currentNickname=nickname;$('accountLabel').textContent='Angemeldet als '+nickname+'. Dein Lernstand wird zwischen Geräten synchronisiert.';
- setAuthStatus('Spitzname gespeichert.');await refreshLeaderboard();
+ currentNickname=nickname;persistLocalProgress();
+ $('accountLabel').textContent='Angemeldet als '+currentUser.username+'.';
+ setAuthStatus('Spitzname gespeichert.');renderLeaderboard();
 };
 $('authLogout').onclick=async()=>{
- if(!supabaseClient)return;
- const {error}=await supabaseClient.auth.signOut({scope:'local'});
- if(error){setAuthStatus('Abmelden fehlgeschlagen: '+error.message);return}
- await applySession(null);setAuthStatus('Du bist abgemeldet. Lokales Lernen bleibt verfügbar.');
+ persistLocalProgress();localStorage.removeItem(LOCAL_SESSION_KEY);
+ await applySession(null);setAuthStatus('Du bist abgemeldet. Dein lokaler Lernstand bleibt gespeichert.');
 };
 
 function parse(raw){let p=raw.split('|');return {title:p[0],text:p[1],q:p[2],a:p[3].split(';'),correct:+p[4]}}
