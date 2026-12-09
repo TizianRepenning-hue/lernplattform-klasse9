@@ -162,7 +162,14 @@ main{width:min(100%,1900px);max-width:1900px;margin:0 auto;padding:clamp(20px,3v
 <video id="webcamVideo" autoplay playsinline muted style="display:block;width:100%;max-width:680px;max-height:480px;object-fit:contain;background:#172b32;border-radius:10px;margin:0 auto"></video>
 <div class="tools" style="margin-top:10px"><button class="btn" id="captureBookPhoto" type="button">Foto aufnehmen und erkennen</button><button class="btn alt" id="closeWebcam" type="button">Webcam schließen</button></div>
 </div>
-<div class="scanner-status" id="scanStatus" aria-live="polite">Fotografiere eine Buchseite oder wähle ein Foto/PDF aus. Danach wird der Text erkannt.</div>
+<div class="scanner-status" id="scanStatus" aria-live="polite">Du kannst direkt ein Thema recherchieren lassen oder eine Buchseite einlesen.</div>
+<section class="editor-panel" style="margin-top:16px">
+<h3>🌐 Thema frei eingeben &amp; im Internet recherchieren</h3>
+<p class="muted">Gib ein Thema, Stichworte oder eine Frage ein. Die KI recherchiert passende aktuelle und fachlich geeignete Quellen und erstellt daraus eine eigene Erklärung mit Beispielen und Quizfrage.</p>
+<textarea id="topicPrompt" maxlength="500" style="width:100%;min-height:105px;padding:12px;border:1px solid #cddbd8;border-radius:10px;font:inherit" placeholder="z. B. Französische Revolution: Ursachen, Verlauf und Folgen – einfach erklärt"></textarea>
+<div class="tools"><button class="btn" id="makeResearchTopic" type="button">🌐 Thema recherchieren &amp; erstellen</button></div>
+<div id="topicSources" class="muted" aria-live="polite"></div>
+</section>
 <h4>Erkannter Text – vor dem Speichern prüfen</h4>
 <textarea id="scannedText" style="width:100%;min-height:180px;padding:12px;border:1px solid #cddbd8;border-radius:10px;font:inherit" placeholder="Hier erscheint der erkannte Text. Prüfe und korrigiere ihn."></textarea>
 <h4>Deine Zusammenfassung</h4>
@@ -905,26 +912,61 @@ async function scanBook(fileOverride){
   status.textContent='Einlesen fehlgeschlagen: '+(err.message||'Unbekannter Fehler')+'. Prüfe deine Internetverbindung und versuche es erneut.';
  }finally{button.disabled=false}
 }
+function fillAiTopicDraft(topic){
+ if(!topic||typeof topic.title!=='string'||typeof topic.explanation!=='string'||!Array.isArray(topic.answers)||topic.answers.length!==3||!Number.isInteger(topic.correct)||topic.correct<0||topic.correct>2)throw new Error('Die KI-Antwort hatte nicht das erwartete Format.');
+ $('customTitle').value=topic.title.slice(0,100);
+ $('customText').value=topic.explanation;
+ $('customQuestion').value=String(topic.question||'Was ist die wichtigste Aussage?').slice(0,250);
+ $('customA').value=String(topic.answers[0]).slice(0,180);
+ $('customB').value=String(topic.answers[1]).slice(0,180);
+ $('customC').value=String(topic.answers[2]).slice(0,180);
+ $('customCorrect').value=String(topic.correct);
+}
+function showAiSources(sources){
+ const root=$('topicSources');root.replaceChildren();
+ const clean=(Array.isArray(sources)?sources:[]).slice(0,6);
+ if(!clean.length){root.textContent='Für diese Recherche wurden keine Quellenlinks zurückgegeben. Prüfe wichtige Angaben vor dem Lernen.';return}
+ const heading=document.createElement('p');heading.textContent='Quellen aus der Internetrecherche:';root.append(heading);
+ const list=document.createElement('ul');
+ clean.forEach(source=>{
+  try{
+   const url=new URL(source.url);
+   if(url.protocol!=='https:')return;
+   const li=document.createElement('li'),a=document.createElement('a');
+   a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';
+   a.textContent=String(source.title||url.hostname).slice(0,160);
+   li.append(a);list.append(li);
+  }catch{}
+ });
+ root.append(list);
+}
 $('makeAiTopic').onclick=async()=>{
  const source=$('scannedText').value.trim(),button=$('makeAiTopic');
  if(source.length<100){$('scanStatus').textContent='Bitte zuerst eine Buchseite einlesen oder mindestens 100 Zeichen Text einfügen.';return}
- if(!supabaseClient){$('scanStatus').textContent='Die KI-Funktion ist noch nicht verbunden. Zuerst müssen Supabase und die sichere KI-Serverfunktion eingerichtet werden. Siehe SUPABASE-SETUP.md.';return}
- button.disabled=true;$('scanStatus').textContent='Jaron erstellt aus deinen Notizen eine verständliche Erklärung und eine Quizfrage …';
+ if(!supabaseClient){$('scanStatus').textContent='Die KI-Funktion ist noch nicht verbunden. Die Einrichtung in SUPABASE-SETUP.md muss abgeschlossen werden.';return}
+ button.disabled=true;$('scanStatus').textContent='Die KI erstellt aus deinen Notizen eine verständliche Erklärung und eine Quizfrage …';
  try{
-  const {data,error}=await supabaseClient.functions.invoke('book-to-topic',{body:{text:source,subject:currentSubject?.[0]||'Allgemein',grade}});
+  const {data,error}=await supabaseClient.functions.invoke('book-to-topic',{body:{mode:'book',text:source,subject:currentSubject?.[0]||'Allgemein',grade}});
   if(error)throw error;
-  const topic=data?.topic||data;
-  if(!topic||typeof topic.title!=='string'||typeof topic.explanation!=='string'||!Array.isArray(topic.answers)||topic.answers.length!==3||!Number.isInteger(topic.correct)||topic.correct<0||topic.correct>2)throw new Error('Die KI-Antwort hatte nicht das erwartete Format.');
-  $('customTitle').value=topic.title.slice(0,100);
-  $('customText').value=topic.explanation;
-  $('customQuestion').value=String(topic.question||'Was ist die wichtigste Aussage?').slice(0,250);
-  $('customA').value=String(topic.answers[0]).slice(0,180);
-  $('customB').value=String(topic.answers[1]).slice(0,180);
-  $('customC').value=String(topic.answers[2]).slice(0,180);
-  $('customCorrect').value=String(topic.correct);
-  $('scanStatus').textContent='Dein Lernthema ist vorbereitet. Lies es durch, verbessere falls nötig und klicke oben auf „Lerninhalt speichern“.';
+  fillAiTopicDraft(data?.topic||data);showAiSources(data?.sources||[]);
+  $('scanStatus').textContent='Dein Lernthema ist vorbereitet. Lies es durch, verbessere es bei Bedarf und klicke auf „Lerninhalt speichern“.';
   $('customTitle').scrollIntoView({behavior:'smooth',block:'center'});
  }catch(err){$('scanStatus').textContent='KI-Erstellung nicht möglich: '+(err.message||'Verbindung fehlgeschlagen')+'. Prüfe die Einrichtung in SUPABASE-SETUP.md.'}
+ finally{button.disabled=false}
+};
+$('makeResearchTopic').onclick=async()=>{
+ const request=$('topicPrompt').value.trim(),button=$('makeResearchTopic');
+ if(request.length<5){$('scanStatus').textContent='Bitte gib ein Thema oder eine konkrete Frage ein.';return}
+ if(!supabaseClient){$('scanStatus').textContent='Die KI ist noch nicht verbunden. Die Einrichtung in SUPABASE-SETUP.md muss abgeschlossen werden.';return}
+ button.disabled=true;$('scanStatus').textContent='Die KI recherchiert im Internet und erstellt dein Lernthema. Das kann kurz dauern …';
+ $('topicSources').textContent='';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('book-to-topic',{body:{mode:'topic',topic:request,subject:currentSubject?.[0]||'Allgemein',grade}});
+  if(error)throw error;
+  fillAiTopicDraft(data?.topic||data);showAiSources(data?.sources||[]);
+  $('scanStatus').textContent='Dein recherchiertes Lernthema ist vorbereitet. Prüfe Erklärung und Quellen und speichere es anschließend als Lerninhalt.';
+  $('customTitle').scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(err){$('scanStatus').textContent='Recherche/KI-Erstellung nicht möglich: '+(err.message||'Verbindung fehlgeschlagen')+'. Prüfe die Einrichtung in SUPABASE-SETUP.md.'}
  finally{button.disabled=false}
 };
 let activeWebcamStream=null;
