@@ -474,7 +474,7 @@ for(const subject of S){
 const $=x=>document.getElementById(x);
 // Cloud account setup: replace both placeholders with the project's Supabase URL and publishable key.
 const SUPABASE_URL = 'https://qrskltlfbohugrexilyc.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_U4DtSg6-B8-QzY7Dko_o2A_L_5WZ3Ho';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_U4DtSg6-B8QzY7Dko_o2A_L_5WZ3Ho';
 const cloudConfigured = SUPABASE_URL.startsWith('https://') &&
   SUPABASE_PUBLISHABLE_KEY.length > 25 &&
   !SUPABASE_URL.includes('HIER_EINTRAGEN') &&
@@ -608,13 +608,22 @@ async function initAuth(){
  await applySession(data?.session||null);
 }
 $('authGitHubLogin').onclick=async()=>{
- if(!supabaseClient)return;
- setAuthStatus('Weiterleitung zu GitHub …');
- const {error}=await supabaseClient.auth.signInWithOAuth({
-  provider:'github',
-  options:{redirectTo:window.location.href.split('#')[0]}
- });
- if(error)setAuthStatus('GitHub-Anmeldung konnte nicht gestartet werden: '+error.message);
+ if(!supabaseClient){setAuthStatus('Anmeldung gerade nicht verfügbar. Bitte lade die Seite neu.');return}
+ const button=$('authGitHubLogin');
+ button.disabled=true;
+ setAuthStatus('Verbindung zu GitHub wird hergestellt …');
+ try{
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await supabaseClient.auth.signInWithOAuth({
+   provider:'github',
+   options:{redirectTo}
+  });
+  if(error)throw error;
+  setAuthStatus('GitHub wird geöffnet. Bitte schließe dort die Anmeldung ab.');
+ }catch(error){
+  setAuthStatus('Anmeldung fehlgeschlagen: '+(error?.message||'Unbekannter Fehler')+'. Bitte prüfe die GitHub-OAuth-Einstellungen in Supabase.');
+  button.disabled=false;
+ }
 };
 $('saveProfile').onclick=async()=>{
  if(!currentUser||!supabaseClient)return;
