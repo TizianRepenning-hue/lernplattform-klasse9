@@ -1425,7 +1425,6 @@ function askJaron(question){
  if(!q){out.textContent='Schreib zuerst eine Frage in das Eingabefeld.';input.focus();return}
  if(q.length>1000){out.textContent='Bitte kürze deine Frage auf höchstens 1.000 Zeichen.';return}
  lastJaronQuestion=q;
- $('chatgptPrompt').value=buildChatGPTPrompt(q);
  if(jaronPendingCheck){
   const clean=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9/]+/g,' ').trim().replace(/\s+/g,' ');
   const given=clean(q),expected=clean(jaronPendingCheck.answer.split(/[.,;]/)[0]);
