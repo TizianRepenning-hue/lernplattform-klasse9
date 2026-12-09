@@ -722,7 +722,139 @@ function grade7Subjects(){
  });
  return subjects;
 }
-function currentSubjects(){return grade===7?grade7Subjects():S;}
+const GRADE_LEVEL_EXTRA={
+8:{
+'Deutsch':[
+'Satzreihe und Satzgefüge|Eine Satzreihe verbindet gleichrangige Hauptsätze. Ein Satzgefüge verbindet einen Hauptsatz mit mindestens einem Nebensatz. Nebensätze werden meist durch Kommas abgetrennt.|Welches Wort leitet häufig einen Nebensatz ein?|weil;und;oder|0',
+'Sachtexte untersuchen|Lies Überschrift und Absätze, markiere Schlüsselbegriffe und unterscheide Fakten von Meinungen. Belege Antworten mit passenden Textstellen.|Was macht eine Aussage in einer Sachtextanalyse nachvollziehbar?|Ein passender Textbeleg;Eine Vermutung ohne Beleg;Eine Wiederholung der Überschrift|0'
+],
+'Englisch':[
+'Past progressive|Das past progressive beschreibt eine Handlung, die zu einem Zeitpunkt in der Vergangenheit gerade ablief. Bildung: was/were + Verb-ing.|Choose: At eight yesterday, I ___ dinner.|was cooking;cooked;am cooking|0',
+'Relative clauses|Relative clauses geben zusätzliche Informationen zu einem Nomen. who bezieht sich auf Personen, which auf Dinge; that kann häufig beide ersetzen.|Choose: The boy ___ lives next door is friendly.|who;where;when|0'
+],
+'Mathematik':[
+'Lineare Gleichungssysteme|Bei zwei Gleichungen mit zwei Unbekannten suchst du ein Zahlenpaar, das beide Gleichungen erfüllt. Einsetzungs- und Additionsverfahren helfen dabei.|Gegeben: x + y = 10 und x - y = 2. Wie groß ist x?|4;6;8|1',
+'Proportionale Zuordnungen|Bei einer proportionalen Zuordnung wächst oder sinkt y im gleichen Verhältnis wie x. Der Quotient y/x bleibt konstant.|Vier Hefte kosten 8 Euro. Was kosten sechs Hefte bei gleichem Stückpreis?|10 Euro;12 Euro;14 Euro|1'
+],
+'Biologie':[
+'Nahrungsbeziehungen im Ökosystem|Produzenten stellen energiereiche Stoffe her, Konsumenten ernähren sich von anderen Lebewesen und Destruenten bauen totes Material ab.|Welche Gruppe baut tote organische Stoffe ab?|Destruenten;Produzenten;Pflanzenfresser|0',
+'Angepasstheit von Lebewesen|Merkmale können das Überleben und die Fortpflanzung in einer bestimmten Umwelt begünstigen. Angepasstheit entsteht über viele Generationen.|Was beschreibt eine Angepasstheit am besten?|Ein Merkmal, das in einer Umwelt vorteilhaft sein kann;Eine bewusste Veränderung während eines Tages;Ein Merkmal, das immer überall nützlich ist|0'
+],
+'Chemie':[
+'Teilchenmodell|Stoffe bestehen aus kleinsten Teilchen. Temperatur und Aggregatzustand hängen mit ihrer Bewegung und Anordnung zusammen.|Was passiert beim Erwärmen eines Stoffes im Teilchenmodell meist?|Die Teilchen bewegen sich schneller;Die Teilchen verschwinden;Die Teilchen werden zu neuen Elementen|0',
+'Chemische Reaktion erkennen|Bei einer chemischen Reaktion entstehen neue Stoffe mit neuen Eigenschaften. Die Atome werden dabei neu angeordnet.|Woran erkennt man eine chemische Reaktion sicher?|Es entstehen Stoffe mit neuen Eigenschaften;Ein Stoff wird nur zerkleinert;Ein Stoff wechselt nur den Aggregatzustand|0'
+],
+'Physik':[
+'Reihen- und Parallelschaltung|In einer Reihenschaltung gibt es einen gemeinsamen Stromweg. In einer Parallelschaltung liegen mehrere Zweige vor.|Was gilt in einer idealen Parallelschaltung für die Spannung an den Zweigen?|Sie ist gleich groß;Sie ist in jedem Zweig null;Sie ist immer verschieden|0',
+'Elektrische Größen|Die Stromstärke wird in Ampere, die Spannung in Volt und der Widerstand in Ohm gemessen.|In welcher Einheit misst man die Stromstärke?|Volt;Ampere;Ohm|1'
+],
+'Geschichte':[
+'Industrialisierung|Neue Maschinen, Fabriken, Verkehrswege und Energiequellen veränderten Produktion und Alltag. Viele Menschen zogen für Arbeit in Städte.|Welche Entwicklung hing eng mit der Industrialisierung zusammen?|Starkes Wachstum vieler Industriestädte;Das Ende aller Städte;Die Rückkehr zur reinen Selbstversorgung|0',
+'Historische Veränderungen erklären|Historische Entwicklungen haben meist mehrere Ursachen. Unterscheide langfristige Bedingungen, konkrete Auslöser und Folgen.|Was ist eine Ursache und keine Folge der Industrialisierung?|Neue technische Erfindungen;Wachstum vieler Fabrikstädte;Zunahme industrieller Warenproduktion|0'
+],
+'Erdkunde':[
+'Klimadiagramme lesen|Ein Klimadiagramm zeigt meist die monatlichen Durchschnittstemperaturen und Niederschläge eines Ortes.|Welche Information liest du an einer Niederschlagskurve oder -säule ab?|Monatliche Niederschlagsmenge;Bevölkerungsdichte;Höhe über dem Meeresspiegel|0',
+'Klima und Wetter unterscheiden|Wetter beschreibt den aktuellen oder kurzfristigen Zustand der Atmosphäre. Klima beschreibt typische Bedingungen über einen langen Zeitraum.|Was beschreibt das Klima eines Ortes?|Langjährige typische Wetterverhältnisse;Das Wetter an einem einzelnen Nachmittag;Nur die Windrichtung heute|0'
+],
+'Politik-Wirtschaft':[
+'D emokratische Wahlen'.replace('D ','D')+'|Demokratische Wahlen müssen unter anderem allgemein, unmittelbar, frei, gleich und geheim sein.|Welches Wahlgrundprinzip schützt davor, dass andere deine Stimmabgabe erfahren?|Geheim;Öffentlich;Ungleich|0',
+'Interessen in einer Demokratie|In einer Demokratie können Menschen unterschiedliche Interessen vertreten. Parteien, Verbände, Medien und Bürgerinnen und Bürger wirken auf politische Entscheidungen ein.|Warum sind unterschiedliche Meinungen in einer Demokratie wichtig?|Sie ermöglichen Diskussion und Interessenvertretung;Sie verhindern jede Entscheidung;Sie machen Grundrechte überflüssig|0'
+],
+'Informatik':[
+'Algorithmen und Ablaufpläne|Ein Algorithmus ist eine eindeutige Schrittfolge zur Lösung einer Aufgabe. Ablaufpläne stellen Schritte und Entscheidungen grafisch dar.|Was beschreibt eine Verzweigung in einem Algorithmus?|Eine Entscheidung abhängig von einer Bedingung;Eine Wiederholung ohne Ende;Eine zufällige Ausgabe|0',
+'Schleifen in Programmen|Eine Schleife wiederholt Anweisungen. Sie kann eine feste Anzahl von Wiederholungen haben oder an eine Bedingung geknüpft sein.|Wozu dient eine Schleife?|Anweisungen wiederholen;Daten automatisch löschen;Einen Bildschirm einschalten|0'
+]
+},
+10:{
+'Deutsch':[
+'Rhetorische Mittel untersuchen|Metapher, Anapher, Vergleich und rhetorische Frage können Aussagen verstärken oder strukturieren. Entscheidend ist ihre konkrete Wirkung im Text.|Was gehört zu einer gelungenen Analyse eines Stilmittels?|Benennung, Textbeleg und Erklärung der Wirkung;Nur die Liste aller Stilmittel;Eine Inhaltsangabe ohne Textbeleg|0',
+'Gedichte analysieren|Untersuche Sprecher, Situation, Aufbau, Klang, Bildsprache und sprachliche Mittel. Deute Form und Inhalt im Zusammenhang.|Was sollte eine Deutungsaussage stützen?|Ein konkreter Textbeleg;Nur die persönliche Vorliebe;Eine Vermutung ohne Bezug zum Gedicht|0'
+],
+'Englisch':[
+'Passive voice|Das passive rückt die Handlung oder das betroffene Objekt in den Mittelpunkt. Bildung: Form von be + past participle.|Choose the passive: People speak English here.|English is spoken here;English speaks here;English was speak here|0',
+'Comment writing|Ein comment formuliert eine klare Position und stützt sie mit Gründen und Beispielen. Ein Gegenargument sollte fair berücksichtigt werden.|Was macht einen überzeugenden comment aus?|Klare These, Begründungen und passende Beispiele;Viele Wiederholungen;Nur eine Überschrift|0'
+],
+'Mathematik':[
+'Quadratische Funktionen|Eine quadratische Funktion hat die Form f(x)=ax²+bx+c mit a ungleich null. Ihr Graph ist eine Parabel.|Welche Form hat der Graph einer quadratischen Funktion?|Parabel;Gerade;Kreis|0',
+'Wahrscheinlichkeit und Gegenereignis|Die Wahrscheinlichkeit eines Gegenereignisses ist 1 minus die Wahrscheinlichkeit des Ereignisses.|Ein Ereignis tritt mit Wahrscheinlichkeit 0,3 ein. Wie groß ist die Gegenwahrscheinlichkeit?|0,3;0,7;1,3|1'
+],
+'Biologie':[
+'DNA und Erbinformation|Die DNA speichert Erbinformation. Gene sind Abschnitte der DNA, die an der Ausprägung von Merkmalen beteiligt sein können.|Wo befindet sich die Erbinformation bei menschlichen Körperzellen hauptsächlich?|Im Zellkern;In der Zellwand;Im Blutplasma|0',
+'Genotyp und Phänotyp|Der Genotyp beschreibt die genetische Ausstattung. Der Phänotyp umfasst beobachtbare Merkmale, die auch von Umweltbedingungen beeinflusst werden können.|Was bezeichnet der Phänotyp?|Die beobachtbaren Merkmale;Nur die DNA-Sequenz;Ausschließlich die Zahl der Chromosomen|0'
+],
+'Chemie':[
+'Säuren und Basen|Säuren geben in wässriger Lösung Protonen ab, Basen können Protonen aufnehmen. Der pH-Wert beschreibt, wie sauer oder basisch eine Lösung ist.|Welcher pH-Wert kennzeichnet eine saure wässrige Lösung typischerweise?|Kleiner als 7;Genau 7;Größer als 7|0',
+'Chemische Bindungen|Atome können Elektronen teilen oder übertragen. Dadurch entstehen unter anderem Atombindungen und Ionenbindungen.|Was geschieht bei einer Ionenbindung typischerweise?|Es entstehen entgegengesetzt geladene Ionen;Alle Atome verlieren ihren Kern;Es werden keine Ladungen übertragen|0'
+],
+'Physik':[
+'Arbeit und Energie|Mechanische Arbeit wird verrichtet, wenn eine Kraft einen Körper entlang eines Weges bewegt. Energie kann übertragen und umgewandelt werden.|Welche Einheit hat Energie im SI-System?|Joule;Newton;Watt pro Sekunde|0',
+'Beschleunigung|Beschleunigung beschreibt die Änderung der Geschwindigkeit pro Zeit. Sie kann eine Änderung des Tempos oder der Bewegungsrichtung sein.|Was bedeutet eine konstante Beschleunigung?|Die Geschwindigkeit ändert sich pro Zeit gleichmäßig;Die Geschwindigkeit bleibt immer null;Die Strecke bleibt immer gleich|0'
+],
+'Geschichte':[
+'Demokratie in der Weimarer Republik|Die Weimarer Republik war eine parlamentarische Demokratie mit einer Verfassung. Politische, wirtschaftliche und gesellschaftliche Krisen belasteten sie.|Was kennzeichnet eine parlamentarische Demokratie?|Die Regierung benötigt parlamentarische Unterstützung;Eine einzelne Person entscheidet allein;Wahlen sind grundsätzlich ausgeschlossen|0',
+'Historische Quellen einordnen|Untersuche Urheber, Zeit, Anlass, Adressaten und Absicht einer Quelle. Vergleiche ihre Aussagen mit dem historischen Kontext.|Warum ist der Entstehungszeitpunkt einer Quelle wichtig?|Er hilft, Anlass und Perspektive einzuordnen;Er beweist automatisch jede Aussage;Er ersetzt die Quellenanalyse|0'
+],
+'Erdkunde':[
+'Globalisierung|Globalisierung beschreibt zunehmende weltweite Verflechtungen von Wirtschaft, Politik, Kultur und Kommunikation.|Was ist ein Beispiel für wirtschaftliche Globalisierung?|Internationale Lieferketten;Ein ausschließlich lokaler Tausch ohne Außenbezug;Das Ende des Welthandels|0',
+'Stadtentwicklung|Städte verändern sich durch Wohnungsbau, Verkehr, Wirtschaft, Migration und politische Planung.|Was ist ein möglicher Zielkonflikt in der Stadtplanung?|Mehr Wohnraum schaffen und gleichzeitig Grünflächen schützen;Alle Verkehrswege abschaffen;Jede Nutzung auf dieselbe Fläche legen|0'
+],
+'Politik-Wirtschaft':[
+'Grundrechte|Grundrechte schützen zentrale Freiheiten und begrenzen staatliche Eingriffe. Die Menschenwürde steht unter besonderem Schutz.|Wen binden die Grundrechte der deutschen Verfassung unmittelbar?|Die staatliche Gewalt;Nur private Vereine;Ausschließlich Unternehmen|0',
+'Soziale Marktwirtschaft|Die soziale Marktwirtschaft verbindet Wettbewerb und Privateigentum mit sozialem Ausgleich und staatlichen Regeln.|Was ist ein Ziel sozialer Sicherung?|Menschen gegen zentrale Lebensrisiken absichern;Jeden Wettbewerb abschaffen;Alle Preise dauerhaft festschreiben|0'
+],
+'Informatik':[
+'Datenschutz und Datensparsamkeit|Personenbezogene Daten sollten nur für einen klaren Zweck und im nötigen Umfang verarbeitet werden.|Was bedeutet Datensparsamkeit?|Nur notwendige personenbezogene Daten erheben;Möglichst viele Daten sammeln;Passwörter öffentlich teilen|0',
+'Bedingungen und Datenstrukturen|Programme nutzen Bedingungen für Entscheidungen und Datenstrukturen zum Speichern zusammengehöriger Werte.|Wofür eignet sich eine Liste oder ein Array?|Mehrere Werte geordnet speichern;Nur einen Kommentar schreiben;Eine Internetverbindung ersetzen|0'
+]
+},
+11:{
+'Deutsch':[
+'Reden und Sachtexte analysieren|Untersuche Anlass, Adressaten, These, Argumentationsgang und sprachliche Mittel. Beurteile, wie diese Mittel die Überzeugungsabsicht unterstützen.|Was gehört zu einer fundierten Redeanalyse?|Argumentationsgang mit Textbelegen und Wirkungsanalyse;Nur die Länge der Rede;Eine persönliche Meinung ohne Belege|0',
+'Literarische Deutungen begründen|Eine Interpretation entwickelt eine Deutungshypothese und prüft sie anhand von Sprache, Aufbau, Figuren und Textbelegen.|Was ist eine Deutungshypothese?|Eine begründbare Leitidee zur Bedeutung des Textes;Eine Inhaltsangabe ohne Fragestellung;Eine Behauptung ohne Textbezug|0'
+],
+'Englisch':[
+'Argumentative essays|Ein argumentative essay entwickelt eine klare Position, ordnet Gründe logisch und bezieht Gegenargumente ein.|Was stärkt ein Argument am meisten?|Ein nachvollziehbarer Grund mit passendem Beispiel oder Beleg;Eine Wiederholung der These;Ein unverbundener Themenwechsel|0',
+'Mediation|Bei einer mediation gibst du relevante Informationen sinngemäß für eine bestimmte Zielperson und Situation wieder. Du übersetzt nicht Wort für Wort.|Was ist bei einer mediation besonders wichtig?|Auswahl und sinngemäße Wiedergabe relevanter Informationen;Jeden Satz wörtlich übersetzen;Unwichtige Details ergänzen|0'
+],
+'Mathematik':[
+'Ableitung als Änderungsrate|Die Ableitung beschreibt die momentane Änderungsrate einer Funktion. Anschaulich entspricht sie der Steigung der Tangente an den Graphen.|Was beschreibt f′(x) an einer Stelle?|Die momentane Änderungsrate;Den Flächeninhalt unter dem Graphen;Immer den Funktionswert selbst|0',
+'Exponentielle Modelle|Bei exponentiellem Wachstum wird eine Größe in gleichen Zeitabständen mit demselben Faktor multipliziert.|Was passiert bei einem Wachstumsfaktor von 1,05 pro Jahr?|Die Größe steigt jährlich um 5 Prozent;Die Größe steigt jährlich um 50 Prozent;Die Größe sinkt jährlich um 5 Prozent|0'
+],
+'Biologie':[
+'Proteinbiosynthese|Bei der Proteinbiosynthese wird genetische Information zunächst in RNA übertragen und anschließend bei der Translation in eine Aminosäurekette übersetzt.|Wo findet die Translation statt?|An Ribosomen;Im Zellkern an der DNA;An der Zellmembran|0',
+'Evolution durch Selektion|Individuen unterscheiden sich in vererbbaren Merkmalen. Unter bestimmten Umweltbedingungen haben manche Varianten einen Fortpflanzungsvorteil.|Worauf wirkt natürliche Selektion unmittelbar?|Auf Unterschiede im Überlebens- und Fortpflanzungserfolg;Auf zielgerichtete Veränderungen einzelner Gene nach Bedarf;Auf die bewusste Entscheidung einer Art|0'
+],
+'Chemie':[
+'Chemisches Gleichgewicht|In einem dynamischen Gleichgewicht laufen Hin- und Rückreaktion gleichzeitig und gleich schnell ab. Die Konzentrationen bleiben unter konstanten Bedingungen makroskopisch gleich.|Was gilt im dynamischen Gleichgewicht?|Hin- und Rückreaktion laufen gleich schnell;Beide Reaktionen kommen zum Stillstand;Alle Ausgangsstoffe sind verbraucht|0',
+'Redoxreaktionen|Bei Redoxreaktionen werden Elektronen übertragen. Oxidation ist Elektronenabgabe, Reduktion ist Elektronenaufnahme.|Was bedeutet Oxidation im modernen Redoxbegriff?|Abgabe von Elektronen;Aufnahme von Elektronen;Abgabe von Neutronen|0'
+],
+'Physik':[
+'Bewegung und Beschleunigung|Die Beschleunigung ist die zeitliche Änderung der Geschwindigkeit. Bei gleichmäßiger Beschleunigung ändert sich die Geschwindigkeit in gleichen Zeitabständen um gleiche Beträge.|Welche Einheit hat die Beschleunigung?|Meter pro Sekunde zum Quadrat;Meter;Sekunde pro Meter|0',
+'Elektrische Felder|Ein elektrisches Feld beschreibt, welche elektrische Kraft auf eine Ladung an einem Ort wirken würde.|Woran erkennt man die Richtung des elektrischen Feldes?|An der Kraft auf eine positive Probeladung;An der Bewegungsrichtung eines Neutrons;An der Masse der Ladung|0'
+],
+'Geschichte':[
+'Historische Deutungen vergleichen|Historische Darstellungen wählen Schwerpunkte und deuten Ereignisse aus bestimmten Perspektiven. Vergleiche Argumente, Quellenbasis und Entstehungskontext.|Was sollte man beim Vergleich historischer Darstellungen prüfen?|Perspektive, Belege und Deutungsabsicht;Nur die Seitenzahl;Nur das Erscheinungsbild|0',
+'Kontinuität und Wandel|Historische Analyse fragt, was sich verändert und was über längere Zeit bestehen bleibt.|Was ist eine Kontinuität?|Ein Merkmal, das über einen Zeitraum bestehen bleibt;Ein Ereignis ohne Folgen;Eine Veränderung innerhalb eines Tages|0'
+],
+'Erdkunde':[
+'Klimawandel als Systemfrage|Das Klimasystem umfasst Atmosphäre, Ozeane, Landflächen, Eis und Biosphäre. Veränderungen in einem Bereich können weitere Bereiche beeinflussen.|Warum ist das Klimasystem ein gekoppeltes System?|Weil seine Teilbereiche miteinander wechselwirken;Weil nur die Atmosphäre eine Rolle spielt;Weil jede Veränderung ohne Folgen bleibt|0',
+'Entwicklungsindikatoren|Indikatoren wie Einkommen, Bildung, Gesundheit und Lebenserwartung beschreiben unterschiedliche Aspekte gesellschaftlicher Entwicklung.|Warum sollte Entwicklung mit mehreren Indikatoren betrachtet werden?|Weil ein einzelner Wert Lebensbedingungen nur unvollständig abbildet;Weil alle Länder identisch sind;Weil Daten grundsätzlich keine Aussage erlauben|0'
+],
+'Politik-Wirtschaft':[
+'Politische Entscheidungen abwägen|Politische Urteile berücksichtigen Ziele, Interessen, Nebenfolgen und rechtliche Rahmenbedingungen.|Was macht ein politisches Urteil nachvollziehbar?|Offengelegte Kriterien und abgewogene Argumente;Nur die lauteste Meinung;Eine Behauptung ohne Begründung|0',
+'Europäische Union|Die EU ist ein Zusammenschluss europäischer Staaten mit gemeinsamen Institutionen und Politikbereichen. Mitgliedstaaten behalten zugleich eigene Zuständigkeiten.|Was ist ein Grundgedanke der EU?|Zusammenarbeit bei gemeinsamen Aufgaben;Die vollständige Abschaffung aller Nationalstaaten;Ein Verbot nationaler Parlamente|0'
+],
+'Informatik':[
+'Algorithmen bewerten|Ein Algorithmus sollte korrekt, nachvollziehbar und für die Problemgröße ausreichend effizient sein.|Was bedeutet Korrektheit bei einem Algorithmus?|Er liefert für zulässige Eingaben das vorgesehene Ergebnis;Er hat möglichst viele Programmzeilen;Er läuft nur auf einem Gerät|0',
+'Daten modellieren|Ein Datenmodell beschreibt, welche Informationen gespeichert werden und wie sie zusammenhängen.|Warum sind klare Datenstrukturen wichtig?|Sie machen Beziehungen und Zugriffe nachvollziehbar;Sie verhindern jede Datensicherung;Sie ersetzen die Aufgabenstellung|0'
+]
+}
+};
+function currentSubjects(){
+ if(grade===7)return grade7Subjects();
+ const additions=GRADE_LEVEL_EXTRA[grade]||{};
+ return S.map(subject=>[...subject,...(additions[subject[0]]||[])]);
+}
 function openClass(n){
  grade=n;
  $('jaronGrade').value=String(n);
@@ -731,7 +863,7 @@ function openClass(n){
  $('detail').classList.add('hidden');
  const names={7:'Siebte',8:'Achte',9:'Neunte',10:'Zehnte',11:'Elfte'};
  $('classTitle').textContent='📁 '+names[n]+' Klasse – Fächer';
- $('gradeNotice').textContent=n===7?'Für Klasse 7 gibt es einen eigenen Grundlagenbereich. Gleiche Themen mit deinem Unterricht ab.':n===9?'Die Fachsammlung enthält den bisherigen Lernwerk-Themenbestand für Klasse 9.':'Startbestand für Klasse '+n+': Die Fachübersicht ist verfügbar, aber einzelne Themen sind noch nicht vollständig jahrgangsspezifisch kuratiert. Nutze sie als Übungsbasis und gleiche sie mit deinem Unterricht ab.';
+ $('gradeNotice').textContent=n===7?'Für Klasse 7 gibt es einen eigenen Grundlagenbereich. Gleiche Themen mit deinem Unterricht ab.':n===9?'Die Fachsammlung enthält den bisherigen Lernwerk-Themenbestand für Klasse 9.':'Für Klasse '+n+' sind zusätzliche jahrgangsbezogene Starter-Themen ergänzt. Die Inhalte sind eine Übungsbasis und ersetzen nicht den Abgleich mit Unterricht, Kursniveau oder Lehrkraft.';
  $('search').value='';$('filter').value='all';
  renderSubjects();stats();
  $('subjectBrowser').scrollIntoView({behavior:'smooth'});
