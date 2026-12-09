@@ -151,10 +151,19 @@ main{width:min(100%,1900px);max-width:1900px;margin:0 auto;padding:clamp(20px,3v
 <h3>📷 Buchseite einlesen</h3>
 <p class="muted">Lade ein Foto oder eine PDF-Seite hoch. Der Browser versucht, den Text zu erkennen. Prüfe das Ergebnis und nutze nur Inhalte, die du verwenden darfst.</p>
 <input id="bookFile" type="file" accept="image/*,.pdf,application/pdf">
-<div class="tools"><button class="btn" id="scanBook">Text erkennen</button><button class="btn" id="makeAiTopic">✨ Mit KI ein Lernthema erstellen</button></div>
-<div class="scanner-status" id="scanStatus" aria-live="polite">Wähle ein Foto oder PDF aus. Erst wird der Text erkannt, danach kann Jaron daraus ein eigenes Lernthema mit Quiz erstellen.</div>
+<input id="cameraFile" type="file" accept="image/*" capture="environment" hidden>
+<div class="tools">
+<button class="btn" id="openCamera" type="button">📸 Kamera öffnen</button>
+<button class="btn alt" id="scanBook" type="button">Text erkennen</button>
+<button class="btn" id="makeAiTopic" type="button">✨ Mit KI ein Lernthema erstellen</button>
+</div>
+<div class="scanner-status" id="scanStatus" aria-live="polite">Fotografiere eine Buchseite oder wähle ein Foto/PDF aus. Danach wird der Text erkannt.</div>
 <h4>Erkannter Text – vor dem Speichern prüfen</h4>
-<textarea id="scannedText" style="width:100%;min-height:180px;padding:12px;border:1px solid #cddbd8;border-radius:10px;font:inherit" placeholder="Hier erscheint der erkannte Text. Du kannst ihn bearbeiten und oben als Lerninhalt speichern."></textarea>
+<textarea id="scannedText" style="width:100%;min-height:180px;padding:12px;border:1px solid #cddbd8;border-radius:10px;font:inherit" placeholder="Hier erscheint der erkannte Text. Prüfe und korrigiere ihn."></textarea>
+<h4>Deine Zusammenfassung</h4>
+<p class="muted">Schreibe die wichtigsten Inhalte in eigenen Worten. Diese Zusammenfassung wird als Erklärung deines neuen Lernthemas gespeichert.</p>
+<textarea id="bookSummary" style="width:100%;min-height:150px;padding:12px;border:1px solid #cddbd8;border-radius:10px;font:inherit" placeholder="Fasse hier die Buchseite in deinen eigenen Worten zusammen …"></textarea>
+<div class="tools"><button class="btn" id="useSummary" type="button">Zusammenfassung als neues Thema übernehmen</button></div>
 <div id="customList" class="learning-menu"></div>
 <p class="muted" style="font-size:.82rem">Hinweis: OCR kann Fehler machen, besonders bei Handschrift, Tabellen und schlechter Bildqualität. PDF-Text wird direkt ausgelesen; Bildseiten werden per Texterkennung verarbeitet. Die Erkennung läuft über externe Bibliotheken im Browser.</p>
 </section>
@@ -845,6 +854,28 @@ $('makeAiTopic').onclick=async()=>{
  finally{button.disabled=false}
 };
 $('scanBook').onclick=scanBook;
+$('openCamera').onclick=()=>{$('cameraFile').click()};
+$('cameraFile').onchange=()=>{
+ const file=$('cameraFile').files?.[0];if(!file)return;
+ try{
+  const transfer=new DataTransfer();transfer.items.add(file);$('bookFile').files=transfer.files;
+  $('scanStatus').textContent='Foto ausgewählt. Die Texterkennung startet …';
+  scanBook();
+ }catch(error){$('scanStatus').textContent='Das Foto konnte nicht übernommen werden. Bitte nutze alternativ „Foto/PDF auswählen“. '+error.message}
+};
+$('useSummary').onclick=()=>{
+ const summary=$('bookSummary').value.trim();
+ if(summary.length<40){$('scanStatus').textContent='Bitte schreibe eine etwas ausführlichere Zusammenfassung (mindestens 40 Zeichen).';return}
+ if(!$('customTitle').value.trim())$('customTitle').value=(currentSubject?.[0]||'Neues Thema')+' – Zusammenfassung';
+ $('customText').value=summary;
+ if(!$('customQuestion').value.trim())$('customQuestion').value='Was ist eine wichtige Aussage aus diesem Thema?';
+ if(!$('customA').value.trim())$('customA').value='Die Zusammenfassung erklärt die wichtigsten Inhalte.';
+ if(!$('customB').value.trim())$('customB').value='Die Zusammenfassung enthält keine wichtigen Informationen.';
+ if(!$('customC').value.trim())$('customC').value='Das Thema hat nichts mit dem Lernstoff zu tun.';
+ $('customCorrect').value='0';
+ $('scanStatus').textContent='Zusammenfassung übernommen. Ergänze bei Bedarf Titel und Quizantworten und klicke oben auf „+ Lerninhalt speichern“.';
+ $('customTitle').scrollIntoView({behavior:'smooth',block:'center'});
+};
 
 $('backToSubjects').onclick=()=>{$('detail').classList.add('hidden');$('subjectBrowser').classList.remove('hidden');$('subjectBrowser').scrollIntoView({behavior:'smooth'});};
 
