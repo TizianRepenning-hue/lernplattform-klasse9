@@ -54,3 +54,21 @@ Darin liegen die Fächer. Jedes Fach enthält wiederum zwei Ordner:
 ## Hinweis zum aktuellen Stand
 
 Die Kontofunktionen und Synchronisierung sind in `index.html` vorbereitet. Ohne ein eigenes Supabase-Projekt, das SQL-Setup und das Eintragen der Project URL sowie des Publishable Keys bleibt der lokale Lernmodus aktiv. Ich kann die Einrichtung nicht mit einem Projekt ausführen, zu dem kein Dashboard-Zugriff besteht.
+
+## 6. KI-Buchscanner aktivieren
+
+Der Buchscanner kann Fotos und PDFs bereits im Browser in Text umwandeln. Neu ist die Schaltfläche **„Mit KI ein Lernthema erstellen“**: Sie sendet den überprüften Text an eine geschützte Supabase Edge Function. Die KI erstellt daraus eine eigene Erklärung und eine Quizfrage. Du kannst den Entwurf kontrollieren und anschließend als eigenes Thema speichern.
+
+**Die KI-Funktion benötigt zusätzlich einen OpenAI API-Zugang und ist nicht automatisch aktiv.** Eine erziehungsberechtigte Person sollte die Einrichtung und mögliche Kostenkontrolle übernehmen.
+
+1. Supabase CLI im Projektordner einrichten und mit dem Supabase-Projekt verknüpfen.
+2. Den OpenAI API-Schlüssel ausschließlich als Supabase Secret hinterlegen:
+   `supabase secrets set OPENAI_API_KEY=...`
+3. Die Funktion bereitstellen:
+   `supabase functions deploy book-to-topic`
+4. Prüfen, dass die Edge Function JWT-Prüfung aktiviert lässt. Sie darf nicht öffentlich ohne Anmeldung aufrufbar sein.
+5. Die Website neu laden, anmelden, ein Fach öffnen, **Eigene Inhalte & Buchscanner** auswählen, Foto/PDF einlesen und danach **Mit KI ein Lernthema erstellen** anklicken.
+
+Der geheime OpenAI-Schlüssel gehört niemals in `index.html`, GitHub oder in einen Chat. Nur die Edge Function auf dem Server darf ihn lesen. Die Funktion nimmt maximal 12.000 Zeichen pro Anfrage an. Bei PDFs werden höchstens 30 Seiten verarbeitet; Bildseiten-OCR ist auf 12 Seiten begrenzt.
+
+Die KI soll den Stoff zusammenfassen und eigenständige Erklärungen erstellen, keine längeren Buchpassagen kopieren. Prüfe jedes Ergebnis fachlich, bevor du es speicherst. Lade nur Seiten hoch, die du verwenden darfst, und beachte Urheberrecht sowie Datenschutz.
