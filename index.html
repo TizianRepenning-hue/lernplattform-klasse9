@@ -12,7 +12,40 @@ textarea.freeanswer,.jaron input{width:100%;padding:11px;border:1px solid #dfe3e
 @media(max-width:520px){.jaroninput{flex-direction:column}.jaroninput .btn{width:100%}.profilecontrols{align-items:stretch}.profilecontrols label{min-width:100%}}
 .authpanel{margin:0 0 18px}.recoveryPanel{margin-top:14px;padding:14px;border:1px solid #dcd9ff;border-radius:10px;background:#f8f7ff}.authgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}.authgrid label,.nicknameLabel{display:grid;gap:6px;color:#59627a;font-size:.9rem}.authgrid input,.nicknameLabel input{width:100%;min-width:0;padding:11px;border:1px solid #dfe3ed;border-radius:9px;font:inherit;background:white}.authactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.authactions .btn{min-height:42px}.accountlabel{font-weight:700}.nicknameLabel{max-width:360px;margin:12px 0}.foldercard{min-height:138px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.foldercard h3{margin:7px 0 3px}.subjectfolders{margin:15px 0}.gradefolders{margin:4px 0 18px}.gradefolders .grid{margin-top:12px}.gradefolders .foldercard{min-height:150px}.rankList li{list-style-position:outside}
 @media(max-width:600px){.authactions{flex-direction:column;align-items:stretch}.authactions .btn{width:100%}}
-</style></head><body><header><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 7 &amp; 9</h1><p>Deine Lernplattform für die 9. Klasse: Themen wiederholen, Wissen testen und deinen Fortschritt festhalten.</p> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
+
+/* Lernwerk 2026: ruhige, lernorientierte Oberfläche */
+:root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#17233b;background:#f2f6fb;--ink:#17233b;--muted:#64748b;--brand:#176b61;--brand2:#0e514a;--line:#dce6e8;--paper:#fff;--soft:#e9f4f1}
+body{background:radial-gradient(ellipse at 10% 0%,#e4f2ee 0,transparent 35%),#f2f6fb}
+header{background:linear-gradient(115deg,#103c3b,#176b61 58%,#398879);padding-top:46px;padding-bottom:38px}
+header h1{letter-spacing:-.04em}header p{color:#e0f1ec}
+main{max-width:1120px;padding-top:28px}
+.card{border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 18px rgba(27,54,67,.045);padding:20px}
+.stats .card{border-top:3px solid #6aab9e}
+.btn{background:var(--brand);border-radius:11px}.btn:hover{background:var(--brand2)}
+.btn.alt{background:#e8f3f0;color:#155b52}
+.subject:hover{border-color:#65a99a;box-shadow:0 9px 24px rgba(27,90,77,.09)}
+.foldercard{min-height:160px;background:linear-gradient(145deg,#fff,#f8fbfa)}
+.gradefolders .foldercard{min-height:174px}
+.foldercard .emoji{font-size:2rem}
+.jaron{background:linear-gradient(145deg,#f1f8f6,#fff);border:1px solid #cfe4de;border-radius:20px;padding:22px}
+.jaronlog{border:1px solid #e0ebe8;min-height:90px}
+.extra{border-left-color:#278475;background:#eff7f4}
+.quiz{background:#f2f8f6;border-color:#d6e9e3}
+.answers button{border-radius:11px;padding:12px}
+.answers button:hover:not(:disabled){border-color:#4a9a89;background:#f4faf8}
+.lesson{border-radius:16px}
+.tools input:focus,.tools select:focus,.jaroninput input:focus{outline:3px solid #b9ddd3;border-color:#398879}
+.learning-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.topic-tile{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;text-align:left;cursor:pointer;font:inherit;color:inherit;min-height:112px}
+.topic-tile:hover{border-color:#5aa18f;background:#f8fcfa}
+.topic-tile strong{display:block;margin-bottom:7px}
+.editor-panel{background:#f6faf9;border:1px solid #cfe3dd;border-radius:16px;padding:18px;margin:16px 0}
+.editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.editor-panel input,.editor-panel textarea,.editor-panel select{width:100%;padding:11px;border:1px solid #cddbd8;border-radius:10px;font:inherit;background:#fff;margin-top:5px}
+.editor-panel textarea{min-height:110px}
+.scanner-status{white-space:pre-wrap;background:#fff;border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:10px}
+@media(max-width:600px){main{padding:16px 12px}.card{padding:16px}.gradefolders .foldercard{min-height:140px}}
+</style></head><body><header><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 7 &amp; 9</h1><p>Dein digitaler Lernraum für Klasse 7 und 9: verstehen, üben, wiederholen und eigene Lernmaterialien aufbauen.</p> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
 <button class="btn active" id="easyMode">Leicht</button><button class="btn alt" id="hardMode">Anspruchsvoll</button>
 </div></header><main>
 <section class="card authpanel">
@@ -62,16 +95,42 @@ textarea.freeanswer,.jaron input{width:100%;padding:11px;border:1px solid #dfe3e
 <h2 id="heading"></h2><p class="muted" id="intro"></p>
 <div class="grid subjectfolders" id="subjectFolders">
 <button class="card subject foldercard" id="openLessonsFolder"><span class="emoji">📁</span><h3>Lerninhalte</h3><span class="muted" id="lessonFolderCount">Erklärungen und Merkhilfen</span></button>
-<button class="card subject foldercard" id="openQuizFolder"><span class="emoji">📁</span><h3>Quizzes</h3><span class="muted" id="quizFolderCount">Aufgaben mit Sofortfeedback</span></button>
+<button class="card subject foldercard" id="openQuizFolder"><span class="emoji">🧠</span><h3>Quizzes</h3><span class="muted" id="quizFolderCount">Aufgaben mit Sofortfeedback</span></button>
+<button class="card subject foldercard" id="openMyContent"><span class="emoji">📚</span><h3>Eigene Inhalte &amp; Buchscanner</h3><span class="muted">Eigene Lernkarten erstellen und Buchseiten einlesen</span></button>
 </div>
 <div id="subjectFolderContent" class="hidden">
 <button class="btn alt" id="folderBack">← Fachordner</button>
 <h3 id="folderTitle"></h3>
 <div id="lessons"></div>
+
+<section class="editor-panel" id="myContentPanel" class="hidden">
+ <h3>📚 Eigene Lerninhalte für <span id="myContentSubject"></span></h3>
+ <p class="muted">Erstelle eigene Lernkarten oder übernimm Text aus einem Buch. Deine persönlichen Inhalte werden zunächst nur in diesem Browser gespeichert.</p>
+ <div class="editor-grid">
+  <label>Titel<input id="customTitle" maxlength="100" placeholder="z. B. Unregelmäßige Verben"></label>
+  <label>Frage<input id="customQuestion" maxlength="250" placeholder="Was möchtest du üben?"></label>
+  <label>Antwort A<input id="customA" maxlength="180" placeholder="Antwort A"></label>
+  <label>Antwort B<input id="customB" maxlength="180" placeholder="Antwort B"></label>
+  <label>Antwort C<input id="customC" maxlength="180" placeholder="Antwort C"></label>
+  <label>Richtige Antwort<select id="customCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option></select></label>
+ </div>
+ <label style="display:block;margin-top:10px">Erklärung / Lerntext<textarea id="customText" placeholder="Schreibe eine Erklärung oder füge den erkannten Buchtext hier ein …"></textarea></label>
+ <div class="tools"><button class="btn" id="saveCustom">+ Lerninhalt speichern</button><button class="btn alt" id="exportCustom">Eigene Inhalte exportieren</button><label class="btn alt" style="display:inline-flex;align-items:center;gap:8px">Importieren<input id="importCustom" type="file" accept=".json,application/json" style="display:none"></label></div>
+ <hr style="border:0;border-top:1px solid #dce6e8;margin:18px 0">
+ <h3>📷 Buchseite einlesen</h3>
+ <p class="muted">Lade ein Foto oder eine PDF-Seite hoch. Der Browser versucht, den Text zu erkennen. Prüfe das Ergebnis und nutze nur Inhalte, die du verwenden darfst.</p>
+ <input id="bookFile" type="file" accept="image/*,.pdf,application/pdf">
+ <div class="tools"><button class="btn" id="scanBook">Text erkennen</button></div>
+ <div class="scanner-status" id="scanStatus" aria-live="polite">Noch keine Datei ausgewählt.</div>
+ <h4>Erkannter Text – vor dem Speichern prüfen</h4>
+ <textarea id="scannedText" style="width:100%;min-height:180px;padding:12px;border:1px solid #cddbd8;border-radius:10px;font:inherit" placeholder="Hier erscheint der erkannte Text. Du kannst ihn bearbeiten und oben als Lerninhalt speichern."></textarea>
+ <div id="customList" class="learning-menu"></div>
+ <p class="muted" style="font-size:.82rem">Hinweis: OCR kann Fehler machen, besonders bei Handschrift, Tabellen und schlechter Bildqualität. PDF-Text wird direkt ausgelesen; Bildseiten werden per Texterkennung verarbeitet. Die Erkennung läuft über externe Bibliotheken im Browser.</p>
+</section>
 </div>
 </section>
 <div class="card"><strong id="points">0</strong><span class="muted">Quizpunkte</span></div><div class="card"><strong id="subjectCount">19</strong><span class="muted">Fächer & Lernbereiche</span></div></div>
-<section class="jaron" id="jaronBox"><h2>🤖 Jaron – dein Lernchat</h2><p class="muted">Frag Jaron zu Unterrichtsthemen. Er erklärt in kleinen Schritten, gibt Beispiele und hilft besonders in Deutsch und Spanisch.</p><div class="jaronquick"><button class="btn alt" data-jaron="Erkläre ser und estar im Spanischen.">🇪🇸 Ser und estar</button><button class="btn alt" data-jaron="Wann schreibt man das oder dass?">📚 Das oder dass?</button><button class="btn alt" data-jaron="Erkläre lineare Funktionen mit einem Beispiel.">➗ Lineare Funktionen</button></div><div class="jaronlog" id="jaronAnswer" aria-live="polite">Hi! Ich bin Jaron. Stell mir eine Frage oder nutze eine Beispiel-Frage oben.</div><p class="muted" id="jaronStatus">KI-Verbindung: wird über die sichere Serverfunktion bereitgestellt. Ohne Einrichtung nutze ich den Offline-Modus.</p><div class="jaroninput"><input id="jaronQuestion" placeholder="Deine Frage, z. B. Wann benutze ich ser?"><button class="btn" id="askJaron">Fragen</button></div><p class="muted" style="font-size:.78rem">Jaron nutzt auf einer eingerichteten Server-Version eine KI. Auf GitHub Pages bleibt der vorbereitete Offline-Lernmodus verfügbar.</p></section>
+<section class="jaron" id="jaronBox"><h2>🤖 Jaron – dein Lernchat</h2><p class="muted">Frag Jaron zu Deutsch und Spanisch – von Grundlagen bis zu anspruchsvolleren Grammatik- und Textaufgaben. Im Offline-Modus nutzt er viele vorbereitete Erklärungen.</p><div class="jaronquick"><button class="btn alt" data-jaron="Erkläre ser und estar mit Beispielen und Übung.">🇪🇸 Ser / estar</button><button class="btn alt" data-jaron="Erkläre por und para.">🇪🇸 Por / para</button><button class="btn alt" data-jaron="Erkläre die spanischen Vergangenheitszeiten.">🇪🇸 Vergangenheitszeiten</button><button class="btn alt" data-jaron="Erkläre Kommasetzung mit Beispielen.">📚 Kommasetzung</button><button class="btn alt" data-jaron="Erkläre Satzglieder und die vier Fälle.">📚 Satzglieder &amp; Fälle</button><button class="btn alt" data-jaron="Wie schreibe ich eine gute Erörterung?">✍️ Erörterung</button></div><div class="jaronlog" id="jaronAnswer" aria-live="polite">Hi! Ich bin Jaron. Stell mir eine Frage oder nutze eine Beispiel-Frage oben.</div><p class="muted" id="jaronStatus">KI-Verbindung: wird über die sichere Serverfunktion bereitgestellt. Ohne Einrichtung nutze ich den Offline-Modus.</p><div class="jaroninput"><input id="jaronQuestion" placeholder="Deine Frage zu Deutsch, Spanisch oder einem anderen Fach …"><button class="btn" id="askJaron">Fragen</button></div><p class="muted" style="font-size:.78rem">Jaron nutzt auf einer eingerichteten Server-Version eine KI. Auf GitHub Pages bleibt der vorbereitete Offline-Lernmodus verfügbar.</p></section>
 <section class="grade7 card hidden" id="grade7area"><h2>Klasse 7 – Grundlagen stärken</h2><p class="muted">Ein eigener Lernbereich mit kurzen Erklärungen, Übungsaufgaben und direktem Feedback.</p>
 <div class="language-labs">
 <h3>🇪🇸 Spanisch – Klasse 7</h3><p class="muted">Vokabeln, ser/estar, gustar, Verben und Alltagssprache mit Sofortfeedback.</p><button class="btn" id="spanish7next">Neue Spanisch-Aufgabe</button><div class="labquestion" id="spanish7question"></div>
@@ -481,57 +540,93 @@ function openSubject(s){
  $('quizFolderCount').textContent=(s.length-4)+' Aufgaben mit Sofortfeedback';
  $('detail').scrollIntoView({behavior:'smooth'});
 }
+
+let activeFolderType='learn';
+function subjectRawItems(){return currentSubject?currentSubject.slice(4):[]}
+function renderTopicCard(raw,i,type,root){
+ const l=parse(raw),tile=document.createElement('button');tile.className='topic-tile';
+ tile.innerHTML='<strong></strong><span class="muted"></span><small class="muted"></small>';
+ tile.querySelector('strong').textContent=(type==='quiz'?'🧠 ':'📖 ')+l.title;
+ tile.querySelector('span').textContent=l.text;
+ tile.querySelector('small').textContent=type==='quiz'?'Quiz starten →':'Lerninhalt öffnen →';
+ tile.onclick=()=>renderSingleTopic(i,type);
+ root.append(tile);
+}
+function renderSingleTopic(i,type){
+ const raw=subjectRawItems()[i];if(!raw)return;
+ const l=parse(raw),key='g'+grade+'-'+currentSubject[0]+i,root=$('lessons');root.innerHTML='';
+ const back=document.createElement('button');back.className='btn alt';back.textContent='← Zur Themenübersicht';back.onclick=()=>showSubjectFolder(type);root.append(back);
+ const el=document.createElement('article');el.className='card lesson';el.style.marginTop='12px';
+ if(type==='learn'){
+  el.innerHTML='<h3></h3><p></p><div class="extra"><b>Merke</b><p class="muted"></p></div><div class="extra hardtask hidden"><b>Anspruchsvolle Zusatzaufgabe</b><p>Erkläre das Prinzip mit eigenen Worten, nenne eine mögliche Fehlerquelle und übertrage es auf ein neues Beispiel.</p><textarea class="freeanswer" placeholder="Deine ausführliche Begründung …"></textarea></div><button class="btn alt mark">Thema als gelernt markieren</button>';
+  el.querySelector('h3').textContent=l.title;el.querySelector('p').textContent=l.text;el.querySelector('.extra p').textContent=l.text;
+  el.querySelector('.mark').onclick=async()=>{done.add(key);await persistProgress();stats();renderSubjects();el.querySelector('.mark').textContent='✓ Als gelernt markiert';};
+ }else{
+  el.innerHTML='<h3></h3><p class="muted"></p><div class="quiz"><b></b><div class="answers"></div><div class="feedback"></div></div>';
+  el.querySelector('h3').textContent=l.title;el.querySelector('.quiz b').textContent=l.q;
+  const answers=el.querySelector('.answers');
+  l.a.forEach((answer,j)=>{const button=document.createElement('button');button.textContent=answer;button.onclick=async()=>{const ok=j===l.correct,feedback=el.querySelector('.feedback');if(ok){feedback.textContent='Richtig! Gut gemacht.';feedback.style.color='#16865b';el.querySelectorAll('.answers button').forEach(x=>x.disabled=true);done.add(key);await persistProgress();await awardPoint('quiz-'+key,j);renderSubjects();}else{feedback.textContent='Noch nicht ganz. Lies die Erklärung im Lerninhalte-Ordner und versuche es erneut.';feedback.style.color='#bd4545';}};answers.append(button);});
+ }
+ root.append(el);
+}
 function showSubjectFolder(type){
- if(!currentSubject)return;
- $('subjectFolders').classList.add('hidden');
- $('subjectFolderContent').classList.remove('hidden');
- $('folderTitle').textContent=type==='quiz'?'📁 Quizzes':'📁 Lerninhalte';
- const root=$('lessons');root.innerHTML='';
- currentSubject.slice(4).forEach((raw,i)=>{
-  const l=parse(raw),key='g'+grade+'-'+currentSubject[0]+i;
-  const el=document.createElement('article');el.className='card lesson';
-  if(type==='learn'){
-   el.innerHTML='<h3></h3><p></p><div class="extra"><b>Merke</b><p class="muted"></p></div><div class="extra hardtask hidden"><b>Anspruchsvolle Zusatzaufgabe</b><p>Erkläre das Prinzip mit eigenen Worten, nenne eine mögliche Fehlerquelle und übertrage es auf ein neues Beispiel.</p><textarea class="freeanswer" placeholder="Deine ausführliche Begründung …"></textarea></div><button class="btn alt mark">Thema als gelernt markieren</button>';
-   el.querySelector('h3').textContent=l.title;
-   el.querySelector('p').textContent=l.text;
-   el.querySelector('.extra p').textContent=l.text;
-   el.querySelector('.mark').onclick=async()=>{
-    done.add(key);await persistProgress();stats();renderSubjects();
-    el.querySelector('.mark').textContent='✓ Als gelernt markiert';
-   };
-  }else{
-   el.innerHTML='<h3></h3><p class="muted"></p><div class="quiz"><b></b><div class="answers"></div><div class="feedback"></div></div>';
-   el.querySelector('h3').textContent=l.title;
-   el.querySelector('.quiz b').textContent=l.q;
-   const answers=el.querySelector('.answers');
-   l.a.forEach((answer,j)=>{
-    const button=document.createElement('button');button.textContent=answer;button.dataset.answer=String(j);
-    button.onclick=async()=>{
-     const ok=j===l.correct,feedback=el.querySelector('.feedback');
-     if(ok){
-      feedback.textContent='Richtig! Gut gemacht.';feedback.style.color='#16865b';
-      el.querySelectorAll('.answers button').forEach(x=>x.disabled=true);
-      done.add(key);await persistProgress();await awardPoint('quiz-'+key,j);renderSubjects();
-     }else{
-      feedback.textContent='Noch nicht ganz. Lies die Erklärung im Lerninhalte-Ordner und versuche es erneut.';
-      feedback.style.color='#bd4545';
-     }
-    };
-    answers.append(button);
-   });
-  }
-  root.append(el);
- });
+ if(!currentSubject)return;activeFolderType=type;
+ $('subjectFolders').classList.add('hidden');$('subjectFolderContent').classList.remove('hidden');$('myContentPanel').classList.add('hidden');
+ $('folderTitle').textContent=type==='quiz'?'🧠 Quizzes – Themen auswählen':'📖 Lerninhalte – Themen auswählen';
+ $('folderBack').textContent='← Fachordner';const root=$('lessons');root.innerHTML='';
+ subjectRawItems().forEach((raw,i)=>renderTopicCard(raw,i,type,root));
 }
 $('openLessonsFolder').onclick=()=>showSubjectFolder('learn');
 $('openQuizFolder').onclick=()=>showSubjectFolder('quiz');
-$('folderBack').onclick=()=>{
- $('subjectFolderContent').classList.add('hidden');$('subjectFolders').classList.remove('hidden');
+$('folderBack').onclick=()=>{$('subjectFolderContent').classList.add('hidden');$('subjectFolders').classList.remove('hidden');$('myContentPanel').classList.add('hidden');};
+
+const CUSTOM_KEY='lernwerk_custom_topics_v1';
+function readCustom(){try{return JSON.parse(localStorage.getItem(CUSTOM_KEY)||'{}')}catch{return {}}}
+function writeCustom(data){localStorage.setItem(CUSTOM_KEY,JSON.stringify(data))}
+function customBucket(){const all=readCustom(),key=grade+'|'+(currentSubject?.[0]||'');all[key]=Array.isArray(all[key])?all[key]:[];return {all,key,list:all[key]}}
+function openMyContent(){
+ $('subjectFolders').classList.add('hidden');$('subjectFolderContent').classList.add('hidden');$('myContentPanel').classList.remove('hidden');
+ $('myContentSubject').textContent=currentSubject?.[0]||'Fach';renderCustomList();
+ $('myContentPanel').scrollIntoView({behavior:'smooth'});
+}
+$('openMyContent').onclick=openMyContent;
+function renderCustomList(){
+ const root=$('customList');root.innerHTML='';const {list}=customBucket();
+ if(!list.length){root.innerHTML='<p class="muted">Noch keine eigenen Lerninhalte gespeichert.</p>';return}
+ list.forEach((item,i)=>{const card=document.createElement('article');card.className='topic-tile';const title=document.createElement('strong');title.textContent='📘 '+item.title;const body=document.createElement('p');body.className='muted';body.textContent=item.text;const del=document.createElement('button');del.className='btn alt';del.textContent='Löschen';del.onclick=()=>{if(!confirm('Diesen eigenen Lerninhalt löschen?'))return;const b=customBucket();b.list.splice(i,1);writeCustom(b.all);renderCustomList()};card.append(title,body,del);root.append(card)});
+}
+$('saveCustom').onclick=()=>{
+ const title=$('customTitle').value.trim(),text=$('customText').value.trim(),q=$('customQuestion').value.trim(),answers=[$('customA').value.trim(),$('customB').value.trim(),$('customC').value.trim()],correct=+$('customCorrect').value;
+ if(!title||!text){$('scanStatus').textContent='Bitte mindestens Titel und Lerntext ausfüllen.';return}
+ const {all,key,list}=customBucket();list.push({title,text,q:q||'Was ist die wichtigste Aussage?',answers:answers.every(Boolean)?answers:['Richtig','Falsch','Weiß ich noch nicht'],correct:answers.every(Boolean)?correct:0});all[key]=list;writeCustom(all);
+ ['customTitle','customText','customQuestion','customA','customB','customC'].forEach(id=>$(id).value='');renderCustomList();$('scanStatus').textContent='Gespeichert! Der Inhalt liegt in diesem Browser.';
 };
-$('backToSubjects').onclick=()=>{
- $('detail').classList.add('hidden');$('subjectBrowser').classList.remove('hidden');
- $('subjectBrowser').scrollIntoView({behavior:'smooth'});
-};
+$('exportCustom').onclick=()=>{const data=JSON.stringify(readCustom(),null,2),url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='lernwerk-eigene-inhalte.json';a.click();URL.revokeObjectURL(url)};
+$('importCustom').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const incoming=JSON.parse(await f.text());if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error();const merged={...readCustom(),...incoming};writeCustom(merged);renderCustomList();$('scanStatus').textContent='Import erfolgreich.'}catch{$('scanStatus').textContent='Import fehlgeschlagen: Die JSON-Datei ist ungültig.'}e.target.value=''};
+async function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Bibliothek konnte nicht geladen werden: '+src));document.head.append(s)})}
+async function scanBook(){
+ const file=$('bookFile').files?.[0];if(!file){$('scanStatus').textContent='Bitte zuerst ein Foto oder PDF auswählen.';return}
+ const out=$('scannedText'),status=$('scanStatus'),button=$('scanBook');button.disabled=true;out.value='';status.textContent='Datei wird vorbereitet …';
+ try{
+  if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
+   if(!window.pdfjsLib)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let pages=[];
+   for(let p=1;p<=Math.min(pdf.numPages,30);p++){status.textContent='PDF-Text wird gelesen: Seite '+p+' von '+Math.min(pdf.numPages,30);const page=await pdf.getPage(p),content=await page.getTextContent(),txt=content.items.map(x=>x.str).join(' ');pages.push('--- Seite '+p+' ---\\n'+txt)}
+   out.value=pages.join('\\n\\n');if(!out.value.trim())status.textContent='Die PDF enthält keinen auswählbaren Text. Bitte exportiere die Seiten als Bilder oder nutze ein Foto.';else status.textContent='PDF ausgelesen. '+pdf.numPages+' Seiten gefunden; höchstens 30 Seiten wurden übernommen. Bitte Ergebnis kontrollieren.';
+  }else if(file.type.startsWith('image/')){
+   if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+   status.textContent='Texterkennung läuft. Das kann je nach Bild etwas dauern …';
+   const result=await Tesseract.recognize(file,'deu+spa+eng',{logger:m=>{if(m.status)status.textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'')}});
+   out.value=result.data.text||'';status.textContent='Texterkennung abgeschlossen. Bitte Schreibweise, Akzente und Zeilenumbrüche prüfen.';
+  }else throw new Error('Bitte eine Bilddatei oder PDF auswählen.');
+ }catch(err){status.textContent='Einlesen fehlgeschlagen: '+err.message}
+ finally{button.disabled=false}
+}
+$('scanBook').onclick=scanBook;
+
+$('backToSubjects').onclick=()=>{$('detail').classList.add('hidden');$('subjectBrowser').classList.remove('hidden');$('subjectBrowser').scrollIntoView({behavior:'smooth'});};
+
 $('search').oninput=renderSubjects;
 $('filter').onchange=renderSubjects;
 function quiz(target,num){
@@ -575,9 +670,45 @@ function render7(){const root=$('grade7cards');root.innerHTML='';G7.forEach((x,i
 function setMode(m){mode=m;$('easyMode').classList.toggle('active',m==='easy');$('hardMode').classList.toggle('active',m==='hard');$('easyMode').classList.toggle('alt',m!=='easy');$('hardMode').classList.toggle('alt',m!=='hard');document.querySelectorAll('#lessons .hardtask').forEach(x=>x.classList.toggle('hidden',m!=='hard'))}
 $('easyMode').onclick=()=>setMode('easy');$('hardMode').onclick=()=>setMode('hard');
 
+
+function jaronLanguageCoach(q){
+ const has=(r)=>r.test(q);
+ // SPANISCH: Grammatik, Satzbau, Wortschatz und Textproduktion
+ if(has(/por oder para|por vs para/))return '🇪🇸 POR oder PARA?\\n\\nPARA: Ziel, Zweck, Empfänger oder Frist. „Estudio para el examen“ (Ich lerne für die Prüfung). „Este regalo es para ti“ (Dieses Geschenk ist für dich).\\nPOR: Ursache, Grund, Austausch, Dauer oder Bewegung durch einen Ort. „Lo hago por ti“ (Ich mache es deinetwegen). „Viajamos por España“ (Wir reisen durch Spanien).\\n\\nMerke: PARA zeigt oft auf ein Ziel; POR erklärt eher den Grund oder den Weg. Übe: „Este libro es ___ mi hermana.“ → para.';
+ if(has(/pretérito perfecto|preterito perfecto|perfecto compuesto/))return '🇪🇸 PRETÉRITO PERFECTO\\n\\nBildung: haber im Präsens + Partizip. he, has, ha, hemos, habéis, han + hablado/comido/vivido.\\nBeispiele: „Hoy he estudiado.“ (Heute habe ich gelernt.) „¿Has visto la película?“ (Hast du den Film gesehen?)\\nRegelmäßige Partizipien: -ar → -ado, -er/-ir → -ido. Häufig unregelmäßig: hacer → hecho, ver → visto, escribir → escrito, poner → puesto.\\n';
+ if(has(/indefinido|pretérito indefinido|preterito indefinido/))return '🇪🇸 PRETÉRITO INDEFINIDO\\n\\nFür abgeschlossene Ereignisse in einem abgeschlossenen Zeitraum: ayer, la semana pasada, en 2024.\\n-AR: hablé, hablaste, habló, hablamos, hablasteis, hablaron.\\n-ER/-IR: comí, comiste, comió, comimos, comisteis, comieron.\\nBeispiel: „Ayer compré un libro.“ Gegensatz: „Hoy he comprado un libro“ (heute, Zeitraum noch offen – je nach Region und Kontext).';
+ if(has(/imperfecto|pretérito imperfecto|preterito imperfecto/))return '🇪🇸 IMPERFECTO\\n\\nBeschreibt Gewohnheiten, Hintergründe oder andauernde Zustände in der Vergangenheit.\\n-AR: hablaba, hablabas, hablaba, hablábamos, hablabais, hablaban.\\n-ER/-IR: comía, comías, comía, comíamos, comíais, comían.\\nBeispiel: „Cuando era pequeño, jugaba mucho.“ (Als ich klein war, spielte ich viel.)\\nIndefinido erzählt eher das abgeschlossene Ereignis; imperfecto malt den Hintergrund.';
+ if(has(/subjuntivo|subjuntiv/))return '🇪🇸 PRESENTE DE SUBJUNTIVO\\n\\nDer Subjuntivo steht häufig nach Ausdrücken von Wunsch, Gefühl, Zweifel oder Notwendigkeit: „Quiero que vengas“, „Es importante que estudies“.\\nBildung: yo-Form des Präsens ohne -o, dann Endungen tauschen: hablar → hable, hables, hable, hablemos, habléis, hablen; comer → coma, comas …\\nWichtig: „Espero que tengas tiempo.“ (Ich hoffe, dass du Zeit hast.) Nicht jeder deutsche dass-Satz verlangt Subjuntivo.';
+ if(has(/pronomen|direkte objekt|indirekte objekt|lo la los las|le les/))return '🇪🇸 OBJEKTPRONOMEN\\n\\nDirektes Objekt: lo, la, los, las (wen oder was?). Indirektes Objekt: me, te, le, nos, os, les (wem?).\\nBeispiele: „Veo a Ana“ → „La veo.“ / „Doy el libro a Luis“ → „Le doy el libro.“\\nBei Infinitiv können Pronomen oft angehängt werden: „Quiero verlo.“ Bei bejahtem Imperativ ebenfalls: „¡Dímelo!“';
+ if(has(/reflexiv|levantarse|ducharse|vestirse/))return '🇪🇸 REFLEXIVE VERBEN\\n\\nDas Reflexivpronomen passt zur Person: me, te, se, nos, os, se. Beispiel levantarse: me levanto, te levantas, se levanta, nos levantamos, os levantáis, se levantan.\\n„Me ducho“ = Ich dusche mich. Bei Infinitiv kann es angehängt werden: „Voy a ducharme.“';
+ if(has(/adjektiv|adjektive|ser.*estar|estar.*ser/))return '🇪🇸 ADJEKTIVE: ANGLEICHUNG\\n\\nAdjektive passen sich meist in Geschlecht und Zahl an das Nomen an: un chico alto, una chica alta, chicos altos, chicas altas. Viele Adjektive auf -e haben keine eigene männliche/weibliche Form: un chico inteligente, una chica inteligente.\\nNach SER beschreiben sie oft Eigenschaften, nach ESTAR häufig Zustände: „Es aburrido“ (es ist langweilig) / „Está aburrido“ (ihm ist langweilig).';
+ if(has(/artikel|el la los las|un una|maskulin|feminin/))return '🇪🇸 ARTIKEL UND GENUS\\n\\nBestimmt: el (m.), la (f.), los (m. Pl.), las (f. Pl.). Unbestimmt: un, una, unos, unas.\\nBeispiele: el libro, la casa, los libros, las casas. Häufig sind Wörter auf -o männlich und auf -a weiblich, aber es gibt Ausnahmen: el día, la mano. Lerne neue Nomen am besten immer mit Artikel.';
+ if(has(/gustar|encantar|interesar|doler/))return '🇪🇸 GUSTAR & ÄHNLICHE VERBEN\\n\\nDie Sache, die gefällt, ist grammatisches Subjekt: „Me gusta el libro“ (Das Buch gefällt mir), „Me gustan los libros“ (Die Bücher gefallen mir).\\nPronomen: me, te, le, nos, os, les. Bei einem Infinitiv bleibt es Singular: „Me gusta bailar.“ Ähnlich: encantar (lieben/begeistern), interesar (interessieren), doler (wehtun).';
+ if(has(/ser und estar|estar und ser|unterschied.*ser|unterschied.*estar/))return '🇪🇸 SER oder ESTAR?\\n\\nSER: Identität, Herkunft, Beruf, Uhrzeit, Material und Eigenschaften zur Einordnung: „Soy de Alemania“, „Es profesora“, „Son las ocho“.\\nESTAR: Ort, momentaner Zustand und Ergebnis: „Estamos en casa“, „Estoy cansado“, „La puerta está abierta“.\\nAchtung Bedeutungswechsel: „es aburrido“ = langweilig; „está aburrido“ = ihm ist langweilig. „Es listo“ = schlau; „está listo“ = bereit.';
+ if(has(/konjug|presente|präsens|praesens|hablar|comer|vivir|tener|irregular|unregelmäßig/))return '🇪🇸 VERBEN IM PRESENTE\\n\\nRegelmäßig: hablar → hablo, hablas, habla, hablamos, habláis, hablan. Comer → como, comes, come, comemos, coméis, comen. Vivir → vivo, vives, vive, vivimos, vivís, viven.\\nWichtige unregelmäßige Verben: ser → soy, eres, es, somos, sois, son; estar → estoy, estás, está, estamos, estáis, están; ir → voy, vas, va, vamos, vais, van; tener → tengo, tienes, tiene, tenemos, tenéis, tienen; hacer → hago, haces, hace, hacemos, hacéis, hacen.';
+ if(has(/vokabel|übersetz|uebersetz|spanisch|español|espanol/))return '🇪🇸 SPANISCH-WORTSCHATZ\\n\\nAlltag: la casa = Haus, el colegio = Schule, la asignatura = Schulfach, los deberes = Hausaufgaben, aprender = lernen, enseñar = unterrichten, entender = verstehen, preguntar = fragen, responder = antworten.\\nVerknüpfer: primero = zuerst, después = danach, luego = dann, porque = weil, por eso = deshalb, aunque = obwohl, sin embargo = jedoch.\\nTipp: Lerne jedes Nomen mit Artikel und bilde mit jedem neuen Wort einen eigenen Satz.';
+ if(has(/spanisch.*satz|satz.*spanisch|text.*spanisch|redacción|redaccion|schreib.*spanisch/))return '🇪🇸 SPANISCHEN TEXT SCHREIBEN\\n\\n1. Einleitung: „En mi opinión…“, „El tema es…“\\n2. Reihenfolge: „Primero…“, „Después…“, „Además…“\\n3. Begründen: „porque…“, „ya que…“\\n4. Gegensatz: „pero…“, „sin embargo…“\\n5. Schluss: „En conclusión…“\\nAchte auf Verbkonjugation, Artikel, Adjektivangleichung und Akzente. Schreibe lieber klare korrekte Sätze als sehr lange Sätze.';
+ // DEUTSCH: Grammatik, Zeichensetzung, Rechtschreibung, Aufsatz
+ if(has(/komma|kommasetzung|nebensatz|hauptsatz|infinitivgruppe|relativsatz/))return '📚 KOMMASETZUNG\\n\\n1. Nebensätze: „Ich bleibe zu Hause, weil ich lerne.“ Das finite Verb steht im Nebensatz oft am Ende.\\n2. Relativsätze: „Das Buch, das du liest, ist spannend.“\\n3. Aufzählungen: „Wir kaufen Äpfel, Birnen und Brot.“\\n4. Infinitivgruppen mit zu: Komma ist insbesondere bei Einleitung durch um, ohne, statt/anstatt, außer oder als sowie bei Bezug auf ein Nomen nötig: „Sie ging, ohne sich umzudrehen.“\\n5. Hauptsätze können mit Komma verbunden werden, wenn es die Satzstruktur verlangt oder zur Gliederung dient. Prüfe immer die Satzgrenzen.';
+ if(has(/das oder dass|dass|das/))return '📚 DAS oder DASS?\\n\\nDAS ist Artikel („das Haus“) oder Pronomen („Das gefällt mir“ / „Das Buch, das ich lese“). Ersatzprobe: Kannst du dieses, jenes oder welches einsetzen? Dann meist DAS.\\nDASS ist eine Konjunktion und leitet einen Nebensatz ein: „Ich weiß, dass du lernst.“ DASS lässt sich nicht durch dieses/welches ersetzen. Vor dem dass-Nebensatz steht ein Komma.';
+ if(has(/seit oder seid|seid|seit/))return '📚 SEIT oder SEID?\\n\\nSEIT beschreibt Zeit: „Seit gestern regnet es“, „seit zwei Jahren“.\\nSEID ist eine Form von SEIN: „Ihr seid pünktlich.“\\nMerke: Wenn du „ihr seid“ sagen kannst, schreibst du SEID. Bei einer Zeitangabe SEIT.';
+ if(has(/wieder oder wider|wider|wieder/))return '📚 WIEDER oder WIDER?\\n\\nWIEDER bedeutet erneut: wiederkommen, wiederholen, wiedersehen.\\nWIDER bedeutet gegen: Widerspruch, widerlegen, widerstehen.\\nMerke: „wieder“ = noch einmal; „wider“ = dagegen.';
+ if(has(/groß|gross|klein|großschreibung|großschreib|nominalis|nomen/))return '📚 GROẞ- UND KLEINSCHREIBUNG\\n\\nNomen schreibt man groß: der Mut, das Lernen, die Entscheidung. Verben und Adjektive werden groß, wenn sie als Nomen gebraucht werden: „beim Lesen“, „etwas Schönes“, „im Allgemeinen“.\\nTageszeiten nach gestern/heute/morgen: heute Abend, morgen früh. Höflichkeitsform Sie/Ihr wird großgeschrieben. Prüfe bei Zweifeln Artikel oder Präposition + Artikel: „das Gute“, „im Dunkeln“.';
+ if(has(/wortart|wortarten|verb|adjektiv|pronomen|konjunktion|präposition|praeposition/))return '📚 WORTARTEN IM ÜBERBLICK\\n\\nNomen: Dinge/Begriffe, großgeschrieben (Haus). Verben: Tätigkeiten/Zustände (laufen, sein). Adjektive: Eigenschaften (schnell). Artikel begleiten Nomen (der, eine). Pronomen ersetzen/begleiten Nomen (ich, dieser). Präpositionen zeigen Beziehungen (auf, wegen). Konjunktionen verbinden (und, weil). Adverbien bestimmen Umstände (heute, dort, deshalb).\\nTipp: Frage nach der Funktion im Satz; ein Wort kann je nach Verwendung unterschiedlich eingeordnet werden.';
+ if(has(/satzglied|subjekt|prädikat|objekt|akkusativ|dativ|genitiv/))return '📚 SATZGLIEDER UND FÄLLE\\n\\nSubjekt: Wer oder was? Prädikat: Was tut/geschieht? Akkusativobjekt: Wen oder was? Dativobjekt: Wem? Genitivobjekt: Wessen?\\nBeispiel: „Der Trainer erklärt den Kindern die Regel.“ Subjekt: der Trainer; Prädikat: erklärt; Dativobjekt: den Kindern; Akkusativobjekt: die Regel.\\nUmstellprobe: Satzglieder lassen sich als Einheit verschieben. Fälle erkennt man auch an Artikeln und der Frageprobe.';
+ if(has(/aktiv.*passiv|passiv.*aktiv|passiv/))return '📚 AKTIV UND PASSIV\\n\\nAktiv: Das Subjekt handelt – „Die Klasse löst die Aufgabe.“\\nVorgangspassiv: werden + Partizip II – „Die Aufgabe wird gelöst.“\\nZustandspassiv: sein + Partizip II – „Die Aufgabe ist gelöst.“\\nUmwandlung: Das Akkusativobjekt des Aktivsatzes wird häufig zum Subjekt des Passivsatzes. Der Handelnde kann mit „von“ ergänzt werden.';
+ if(has(/zeitform|tempus|präsens|praesens|präteritum|praeteritum|perfekt|plusquamperfekt|futur/))return '📚 ZEITFORMEN (TEMPORA)\\n\\nPräsens: ich lerne. Präteritum: ich lernte. Perfekt: ich habe gelernt. Plusquamperfekt: ich hatte gelernt. Futur I: ich werde lernen. Futur II: ich werde gelernt haben.\\nPerfekt wird oft im Gespräch verwendet, Präteritum häufig in Erzählungen und schriftlichen Texten. Plusquamperfekt bezeichnet etwas, das vor einem anderen vergangenen Ereignis passiert war.';
+ if(has(/erörter|argument|textanalyse|analyse|interpret|einleitung|aufsatz|charakteris/))return '📚 DEUTSCHTEXTE AUFBAUEN\\n\\nERÖRTERUNG: Einleitung mit Problemfrage; Hauptteil mit These, Begründung und Beispiel; Gegenargumente fair prüfen; Schluss mit begründetem Urteil.\\nANALYSE: Aussage formulieren, Textbeleg (Zitat/Zeilenangabe) nennen und Wirkung erklären. Nicht nur nacherzählen.\\nCHARAKTERISIERUNG: Verhalten, Sprache, Beziehungen und Entwicklung der Figur mit Belegen untersuchen.\\nEinleitung knapp halten und jeden Absatz auf einen klaren Gedanken ausrichten.';
+ if(has(/indirekte rede|konjunktiv|konjunktiv i|konjunktiv ii/))return '📚 KONJUNKTIV UND INDIREKTE REDE\\n\\nKonjunktiv I gibt Äußerungen neutral wieder: „Sie sagt, sie habe keine Zeit.“ Wenn Konjunktiv I mit dem Indikativ identisch ist, wird oft Konjunktiv II verwendet: „Sie sagen, sie hätten keine Zeit.“\\nKonjunktiv II drückt außerdem Wünsche oder Irreales aus: „Wenn ich mehr Zeit hätte, würde ich lesen.“';
+ if(has(/stilmittel|metapher|vergleich|personifikation|alliteration|hyperbel/))return '📚 SPRACHLICHE MITTEL\\n\\nMetapher: bildhafte Übertragung („Gedankenkarussell“). Vergleich: Verbindung mit wie/als. Personifikation: Vermenschlichung („Der Wind flüstert“). Alliteration: gleiche Anfangslaute („Milch macht müde“). Hyperbel: Übertreibung.\\nIn einer Analyse immer die Wirkung im konkreten Zusammenhang erklären – nicht nur das Stilmittel benennen.';
+ if(has(/rechtschreib|s oder ss|ß|ie und ei|dehnung|doppelkonsonant|silb/))return '📚 RECHTSCHREIBSTRATEGIEN\\n\\nLanger betonter Vokal: häufig h oder Dehnungszeichen (fahren, ziehen); kurzer betonter Vokal: oft Doppelkonsonant (kommen, retten). ß steht nach langem Vokal oder Diphthong (Straße, heißen); ss nach kurzem Vokal (Fluss, müssen).\\nVerlängern hilft bei d/t und g/k (Hund → Hunde, Berg → Berge). Ableiten hilft bei ä/e (Häuser → Haus). Bei Unsicherheit Wortstamm und Wörterbuch prüfen.';
+ return null;
+}
+
 function jaronReply(raw){
  const q=raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿¡]/g,'');
  const has=(re)=>re.test(q);
+ const languageAnswer=jaronLanguageCoach(q); if(languageAnswer)return languageAnswer;
  if(has(/^(hi|hallo|hey|guten tag|moin)\b/))return 'Hey! 😊 Ich helfe dir beim Lernen. Du kannst mich zu Deutsch, Spanisch, Mathe, Englisch, Bio, Chemie oder Physik fragen. Zum Beispiel: „Erkläre ser und estar“ oder „Wann schreibt man das/dass?“';
  if(has(/ser und estar|estar und ser|unterschied.*ser|unterschied.*estar/))return '🇪🇸 SER oder ESTAR?\\n\\nSER nutzt du häufig für Identität, Herkunft und eher grundlegende Eigenschaften: „Soy estudiante“ (Ich bin Schüler/in), „Ella es simpática“ (Sie ist sympathisch).\\n\\nESTAR nutzt du häufig für Orte und Zustände: „Estoy en casa“ (Ich bin zu Hause), „Estamos cansados“ (Wir sind müde).\\n\\nMerke: SER = was/wie jemand grundsätzlich ist; ESTAR = wo jemand ist oder wie es jemandem gerade geht. Es gibt Ausnahmen, aber damit kannst du starten.\\n\\nMini-Test: „Madrid ___ en España.“ → está.';
  if(has(/gustar|me gusta|me gustan/))return '🇪🇸 GUSTAR funktioniert etwas anders als „mögen“ im Deutschen. „Me gusta el libro“ = Das Buch gefällt mir. „Me gustan los libros“ = Die Bücher gefallen mir.\\n\\nBei einer Sache im Singular: gusta. Bei mehreren Sachen: gustan.\\n\\nBeispiele: „Me gusta bailar.“ / „Me gustan las películas.“';
