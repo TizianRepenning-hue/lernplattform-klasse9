@@ -179,18 +179,23 @@
     const level=Number(grade)||9;
     const ranked=items.map(item=>{
       const title=normalize(item.title);
+      const topicTokens=(value)=>normalize(value).split(" ").filter(part=>part.length>2);
+      const matchesToken=(a,b)=>a===b||(Math.min(a.length,b.length)>=4&&(a.startsWith(b)||b.startsWith(a))&&Math.abs(a.length-b.length)<=2);
       let score=0,matched=false;
       if(q.includes(title)&&title.length>3){score+=20;matched=true;}
       if(title.includes(q)&&q.length>4){score+=12;matched=true;}
+      const titleParts=topicTokens(title);
+      const titleOverlap=titleParts.filter(part=>tokens.some(token=>matchesToken(part,token))).length;
+      if(titleParts.length&&titleOverlap>=Math.min(2,titleParts.length)){score+=Math.min(10,titleOverlap*5);matched=true;}
       for(const keyword of item.keywords||[]){
         const k=normalize(keyword);
         if(k.length<3)continue;
         if(q.includes(k)){score+=k.includes(" ")?12:7;matched=true;}
         else {
-          const parts=k.split(" ").filter(part=>part.length>4);
-          const overlap=parts.filter(part=>tokens.includes(part)).length;
-          if(parts.length&&overlap===parts.length){score+=5;matched=true;}
-          else if(parts.length>1&&overlap>=2){score+=3;matched=true;}
+          const parts=topicTokens(k);
+          const overlap=parts.filter(part=>tokens.some(token=>matchesToken(part,token))).length;
+          if(parts.length&&overlap===parts.length){score+=7;matched=true;}
+          else if(parts.length>1&&overlap>=2){score+=4;matched=true;}
         }
       }
       if(item.grades.includes(level))score+=3;
