@@ -119,7 +119,7 @@ button:disabled{cursor:not-allowed;opacity:.62}
 #jaronBox.jaron-drawer.drawer-open{transform:translateX(0);visibility:visible}
 #jaronBackdrop{position:fixed;inset:0;z-index:1001;background:rgba(15,27,40,.42);opacity:0;visibility:hidden;transition:opacity .2s ease}
 #jaronBackdrop.drawer-open{opacity:1;visibility:visible}
-#openJaronDrawer{position:fixed;right:22px;bottom:22px;z-index:1000;border:0;border-radius:999px;padding:14px 19px;background:#176b5c;color:#fff;font:700 1rem inherit;box-shadow:0 8px 26px rgba(20,50,45,.28);cursor:pointer}
+#openJaronDrawer{position:fixed;right:22px;bottom:22px;z-index:1000;border:0;border-radius:999px;padding:14px 19px;background:#176b5c;color:#fff;font:700 1rem system-ui,sans-serif;box-shadow:0 8px 26px rgba(20,50,45,.28);cursor:pointer}
 #jaronBox .jaron-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-18px;z-index:2;margin:-18px -18px 14px;padding:14px 18px;background:#f8fbfa;border-bottom:1px solid #e0e9e6}
 #jaronBox .jaron-drawer-head h2{margin:0;font-size:1.2rem}
 #closeJaronDrawer{border:1px solid #d6e2de;background:#fff;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
@@ -1322,7 +1322,7 @@ function jaronReply(raw){
  if(has(/versteh|erklaer|was ist|wie funktioniert|unterschied|warum/))return teach('🔎 SO KLÄREN WIR EIN THEMA\n\nIch brauche noch das genaue Fach oder Stichwort, damit ich dir keine falschen Inhalte zuordne. Schreib zum Beispiel: „Biologie – Mitose“, „Mathe – quadratische Funktionen“ oder „Geschichte – Ursachen einer Revolution“.\n\nDann gehen wir so vor: 1. Grundidee, 2. wichtige Fachbegriffe, 3. Beispiel, 4. häufige Fehler, 5. kurze Kontrollfrage.');
  return teach('Gute Frage. Schreib bitte Fach und Thema dazu, zum Beispiel: „Klasse '+level+' – Fach – Thema – das verstehe ich noch nicht“. Ich helfe dir beim Lösungsweg und erkläre, warum ein Schritt funktioniert. Bei einer Aufgabe kannst du auch deinen bisherigen Versuch mitschicken.');
 }
-let jaronHistory=[];
+let jaronHistory=[{role:'assistant',content:'Hi! Ich bin Jaron. Stell mir eine Frage oder wähle einen Lernimpuls.'}];
 let lastJaronQuestion='';
 let jaronPendingCheck=null;
 function buildChatGPTPrompt(question){
@@ -1417,6 +1417,7 @@ $('copyChatGPTPrompt').onclick=prepareChatGPTPrompt;
 document.querySelectorAll('[data-jaron]').forEach(b=>b.onclick=()=>{askJaron(b.dataset.jaron);$('chatgptPrompt').value=buildChatGPTPrompt(b.dataset.jaron)});
 $('jaronGrade').value=String(grade);
 if(window.JARON_KNOWLEDGE){$('jaronStatus').textContent='Offline-Lernmodus aktiv · '+window.JARON_KNOWLEDGE.items.length+' kuratierte Lernbausteine verfügbar.';}
+renderJaronChat();
 $('jaronGrade').addEventListener('change',()=>{$('jaronStatus').textContent='Lernniveau auf Klasse '+$('jaronGrade').value+' eingestellt.'});
 
 
