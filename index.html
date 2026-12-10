@@ -338,7 +338,7 @@ footer{padding-top:10px}
 <section class="card" style="margin-top:18px"><h2>📈 Dein Lernfortschritt</h2><p class="muted">Deine erledigten Themen und Quizpunkte werden automatisch nur in diesem Browser gespeichert. Eine Anmeldung ist nicht erforderlich.</p></section>
 <section class="card" style="margin-top:18px"><h2>So lernst du effektiv</h2><ul><li>Lies die kurze Erklärung aufmerksam.</li><li>Beantworte die Quizfrage ohne nachzusehen.</li><li>Markiere das Thema als gelernt und wiederhole es später.</li></ul><p class="muted">Hinweis: Diese Plattform bietet eine allgemeine Lernbasis. Die genauen Unterrichtsinhalte und Reihenfolgen können je nach Schule und Lehrkraft abweichen. Ergänze sie mit deinen Schulbüchern und Unterrichtsnotizen.</p></section>
 </main><footer>Lernwerk 7–11 · Lernen in kleinen Schritten</footer>
-<script src="jaron-knowledge.js?v=20261210-5"></script>
+<script src="jaron-knowledge.js?v=20261210-6"></script>
 <script>
 const S=[
 ['Deutsch','📚','lang','Sprache, Literatur und Texte','Argumentation|Eine Erörterung braucht eine klare These, passende Argumente und Beispiele sowie ein begründetes Fazit.|Was gehört zu einem guten Argument?|Behauptung, Begründung und Beispiel;Nur eine Meinung;Viele Fremdwörter|0','Kurzgeschichten|Achte bei Kurzgeschichten auf Figuren, Konflikt, Wendepunkt und einen möglichen offenen Schluss.|Was ist typisch für viele Kurzgeschichten?|Eine lange Vorgeschichte;Ein offener Schluss;Viele Kapitel|1','Grammatik|Nebensätze werden oft durch Konjunktionen oder Relativpronomen eingeleitet.|Welches Wort leitet häufig einen Kausalsatz ein?|weil;obwohl;damit|0'],
@@ -1372,7 +1372,8 @@ function jaronReply(raw){
  const teach=(body)=>body+'\n\n'+levelHint+'\n'+modeHint;
  const lang=jaronLanguageCoach(q);
  if(lang)return teach(lang);
- const knowledge=window.JARON_KNOWLEDGE&&window.JARON_KNOWLEDGE.search(q,level);
+ const detectedSubject=window.JARON_KNOWLEDGE&&window.JARON_KNOWLEDGE.detectSubject(q);
+ const knowledge=window.JARON_KNOWLEDGE&&window.JARON_KNOWLEDGE.search(q,level,detectedSubject);
  // Normale Unterhaltung: Jaron darf auch außerhalb einer konkreten Schulfrage antworten.
  if(has(/^(wie gehts|wie geht es dir|alles gut bei dir|was machst du gerade)[?.! ]*$/))
   return teach('Mir geht es gut – danke! Ich bin bereit, mit dir zu lernen oder einfach zu reden. Was beschäftigt dich gerade?');
