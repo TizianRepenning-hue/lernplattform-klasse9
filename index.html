@@ -572,8 +572,8 @@ function grade7Subjects(){
    ...spelling7.map((x,i)=>'Übung '+(i+1)+'|'+x[3]+'|'+x[0]+'|'+x[1].join(';')+'|'+x[2])]);
  subjects.forEach(subject=>{
   const additions=GRADE7_EXTRA[subject[0]]||[];
-  additions.forEach(([title,explanation,question,a,b,c,correct])=>{
-   subject.push([title,explanation,question,[a,b,c].join(';'),correct].join('|'));
+  additions.forEach(([title,explanation,question,choices,correct])=>{
+   subject.push([title,explanation,question,choices.join(';'),correct].join('|'));
   });
  });
  return subjects;
