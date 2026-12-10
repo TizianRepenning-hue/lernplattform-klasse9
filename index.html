@@ -140,6 +140,108 @@ button:disabled{cursor:not-allowed;opacity:.62}
 body.jaron-drawer-active{overflow:hidden}
 @media(max-width:520px){#jaronBox .jaron-settings{grid-template-columns:1fr}#openJaronDrawer{right:14px;bottom:14px}}
 @media(prefers-reduced-motion:reduce){#jaronBox.jaron-drawer,#jaronBackdrop{transition:none}}
+
+/* Lernwerk – farbenfrohes, modernes Design */
+:root{
+ --ink:#19243d;--muted:#63718a;--line:#e1e7f2;--paper:#fff;
+ --brand:#5b55df;--brand2:#4038b7;--mint:#19a98b;--coral:#f07c68;
+ --sky:#4b9be8;--sun:#f3b84b;--lilac:#eeeaff;
+}
+html{scroll-behavior:smooth}
+body{
+ color:var(--ink);
+ background:
+  radial-gradient(ellipse at 8% 18%,rgba(103,192,226,.20),transparent 30%),
+  radial-gradient(ellipse at 92% 35%,rgba(187,151,255,.19),transparent 28%),
+  linear-gradient(145deg,#f7f8ff 0%,#f2f8fb 52%,#fff7f3 100%);
+}
+.site-hero{
+ background:linear-gradient(120deg,#302c88 0%,#6159dc 48%,#268eaa 100%);
+}
+.site-hero:before,.site-hero:after{
+ content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(1px);
+}
+.site-hero:before{width:330px;height:330px;right:9%;top:-210px;background:rgba(255,255,255,.10)}
+.site-hero:after{width:210px;height:210px;right:37%;bottom:-165px;background:rgba(255,190,126,.13)}
+.site-hero .hero-inner{position:relative;z-index:1}
+.site-hero .hero-copy small{display:inline-block;padding:7px 11px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(255,255,255,.12);letter-spacing:.1em}
+.site-hero h1{font-weight:850;letter-spacing:-.055em;text-shadow:0 3px 20px rgba(20,20,80,.18)}
+.site-hero .hero-art{border:2px solid rgba(255,255,255,.35);box-shadow:0 20px 55px rgba(18,18,80,.28)}
+main{padding-top:clamp(22px,3vw,48px)}
+h2,h3,h4{letter-spacing:-.025em}
+.card,.editor-panel,.language-labs,.jaron,.chatgpt-bridge{
+ border-color:rgba(205,216,238,.85);
+ box-shadow:0 9px 28px rgba(49,58,112,.065);
+}
+.card{background:rgba(255,255,255,.93);backdrop-filter:blur(8px);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.stats-panel{background:rgba(255,255,255,.68);border:1px solid rgba(218,225,244,.9);border-radius:22px}
+.stats>.card{position:relative;overflow:hidden;border:1px solid #e6e8f7;border-radius:17px}
+.stats>.card:nth-child(1){background:linear-gradient(135deg,#fff,#edf9f5);border-top:4px solid var(--mint)}
+.stats>.card:nth-child(2){background:linear-gradient(135deg,#fff,#f1efff);border-top:4px solid var(--brand)}
+.stats>.card:nth-child(3){background:linear-gradient(135deg,#fff,#fff3ed);border-top:4px solid var(--coral)}
+.stats strong{font-size:clamp(1.7rem,3vw,2.2rem);letter-spacing:-.04em}
+.btn{
+ background:linear-gradient(135deg,#625ce8,#4942c5);
+ border-radius:12px;padding:11px 16px;
+ box-shadow:0 4px 12px rgba(79,70,190,.16);
+ transition:transform .15s ease,filter .15s ease,box-shadow .15s ease;
+}
+.btn:hover{background:linear-gradient(135deg,#514bd2,#3933a9);transform:translateY(-1px);box-shadow:0 7px 17px rgba(79,70,190,.22)}
+.btn.alt{background:#eeedff;color:#4942b8;border:1px solid #dfdcff;box-shadow:none}
+.btn.alt:hover{background:#e2dfff}
+.gradebar .btn.active{background:linear-gradient(135deg,#29256f,#655be0)}
+.foldercard{position:relative;isolation:isolate;overflow:hidden;border:1px solid #e5e8f4;background:linear-gradient(145deg,#fff,#f7f8ff)}
+.foldercard:before{content:"";position:absolute;z-index:-1;width:145px;height:145px;right:-46px;top:-52px;border-radius:50%;background:#eeedff;transition:transform .2s ease}
+.foldercard:hover:before{transform:scale(1.28)}
+.gradefolders .foldercard:nth-child(5n+1):before{background:#dff7ef}
+.gradefolders .foldercard:nth-child(5n+2):before{background:#e8e7ff}
+.gradefolders .foldercard:nth-child(5n+3):before{background:#ffe9e2}
+.gradefolders .foldercard:nth-child(5n+4):before{background:#fff1cf}
+.gradefolders .foldercard:nth-child(5n):before{background:#e0f0ff}
+.gradefolders .foldercard:nth-child(5n+1):after{background:linear-gradient(90deg,#16a887,#76d5b9)}
+.gradefolders .foldercard:nth-child(5n+2):after{background:linear-gradient(90deg,#625ce8,#aaa5ff)}
+.gradefolders .foldercard:nth-child(5n+3):after{background:linear-gradient(90deg,#ed806e,#ffb59f)}
+.gradefolders .foldercard:nth-child(5n+4):after{background:linear-gradient(90deg,#e6a62e,#f8d47d)}
+.gradefolders .foldercard:nth-child(5n):after{background:linear-gradient(90deg,#4297db,#8dc9f4)}
+.foldercard .emoji{filter:drop-shadow(0 4px 5px rgba(35,40,90,.10))}
+.subject:hover{transform:translateY(-3px);box-shadow:0 13px 28px rgba(56,63,130,.11)}
+.topic-tile{border-radius:17px;box-shadow:0 5px 16px rgba(45,55,100,.045);transition:transform .16s ease,box-shadow .16s ease}
+.topic-tile:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(45,55,100,.10);border-color:#9c98f1;background:linear-gradient(145deg,#fff,#f7f6ff)}
+.topic-tile:nth-child(4n+1){border-top:3px solid var(--mint)}
+.topic-tile:nth-child(4n+2){border-top:3px solid var(--brand)}
+.topic-tile:nth-child(4n+3){border-top:3px solid var(--coral)}
+.topic-tile:nth-child(4n){border-top:3px solid var(--sun)}
+.lesson{background:rgba(255,255,255,.97);border:1px solid #e5e8f3;box-shadow:0 8px 26px rgba(48,57,105,.055)}
+.lesson h3{color:#39358f}
+.lesson .extra{border-left:4px solid var(--mint);background:linear-gradient(100deg,#eaf8f3,#f7fcfa)}
+.lesson .lesson-expansion section{background:linear-gradient(145deg,#f7f6ff,#fff);border-color:#e5e2ff}
+.quiz{background:linear-gradient(145deg,#f4f3ff,#f1fbf8);border-color:#dfdefb}
+.answers button{transition:border-color .15s ease,background .15s ease,transform .15s ease}
+.answers button:hover:not(:disabled){transform:translateX(2px);background:#f5f4ff;border-color:#938cf0}
+.tools input,.tools select,.editor-panel input,.editor-panel textarea,.editor-panel select,.profilecontrols input,.profilecontrols select{
+ border-color:#d8deee;border-radius:12px;background:#fff;
+}
+.tools input:focus,.tools select:focus,.jaroninput input:focus,.editor-panel textarea:focus,.editor-panel input:focus{
+ outline:3px solid rgba(105,99,230,.18)!important;border-color:#7770e8;
+}
+.grade-notice{background:linear-gradient(90deg,#edf9f5,#f3f2ff);border-color:#dfe6f5}
+.editor-panel{background:linear-gradient(145deg,#f5fbfa,#f8f7ff)}
+.language-labs{background:linear-gradient(135deg,#f5f3ff,#f0fbf8)}
+footer{padding-top:10px}
+#openJaronDrawer{background:linear-gradient(135deg,#625ce8,#168e8a);box-shadow:0 9px 28px rgba(75,70,180,.30);transition:transform .16s ease,box-shadow .16s ease}
+#openJaronDrawer:hover{transform:translateY(-3px);box-shadow:0 13px 32px rgba(75,70,180,.36)}
+#jaronBox.jaron-drawer{background:linear-gradient(160deg,#f6f5ff,#f2fbf8 70%,#fff8f4);border-left:1px solid #dddaf5}
+#jaronBox .jaron-drawer-head{background:rgba(248,248,255,.94);backdrop-filter:blur(12px);border-bottom-color:#e5e3f7}
+#jaronBox .jaron-drawer-head h2{color:#39358f}
+#jaronBox .jaronlog{background:linear-gradient(145deg,#eeedff,#eaf8f4);border-color:#e1e2f5;border-radius:17px}
+#jaronBox .jaron-bubble.user{background:linear-gradient(135deg,#625ce8,#4a75d6);box-shadow:0 4px 12px rgba(75,80,190,.16)}
+#jaronBox .jaron-bubble.assistant{border-color:#e1e4f0;box-shadow:0 3px 10px rgba(45,55,100,.045)}
+#jaronBox .jaron-ask-panel{background:rgba(248,249,255,.96);border-color:#e2e2f4;border-radius:16px}
+#jaronBox .jaroninput input{border-radius:14px;min-height:48px}
+#jaronBox .jaronquick .btn.alt{background:#fff;border-color:#e1def9}
+#jaronBox .chatgpt-bridge{background:linear-gradient(145deg,#fff,#f4f3ff);border-color:#e4e1f8}
+:focus-visible{outline-color:#ed9d39!important}
+@media(hover:none){.subject:hover,.topic-tile:hover,.btn:hover{transform:none}}
 </style></head><body><header class="site-hero"><div class="hero-inner"><div class="hero-copy"><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 7–11</h1><p>Dein Lernraum für die Klassen 7 bis 11: Grundlagen verstehen, Wissen vertiefen, selbstständig üben und den Lernfortschritt im Blick behalten.</p></div><img class="hero-art" src="./lernwerk-hero.svg" alt="Ein leuchtendes offenes Buch mit Symbolen aus Wissenschaft, Mathematik und Wissen" loading="eager"></div> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
 <button class="btn active" id="easyMode">Leicht</button><button class="btn alt" id="hardMode">Anspruchsvoll</button>
 </div></header><main>
