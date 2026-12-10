@@ -14,6 +14,7 @@ concurrency:
   group: "pages"
   cancel-in-progress: true
 
+# A fresh workflow run creates exactly one github-pages artifact; avoid rerunning only the failed deploy job.
 jobs:
   deploy:
     environment:
