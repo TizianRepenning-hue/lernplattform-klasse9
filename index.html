@@ -1355,6 +1355,32 @@ function jaronLanguageCoach(q){
  return null;
 }
 
+function jaronCalculate(raw){
+ const source=String(raw||'').toLowerCase().replace(/×/g,'*').replace(/÷/g,'/').replace(/,/g,'.')
+  .replace(/^(?:was ist|wie viel ist|wieviel ist|berechne|rechne|rechne aus|das ergebnis von)\s*/,'')
+  .replace(/\?$/,'').trim();
+ if(!source || !/^[0-9+*/().\s-]+$/.test(source) || !/[0-9]/.test(source))return null;
+ const tokens=source.match(/\d+(?:\.\d+)?|[()+*/-]/g)||[];
+ if(tokens.join('')!==source.replace(/\s/g,''))return null;
+ let pos=0;
+ const peek=()=>tokens[pos],take=()=>tokens[pos++];
+ function primary(){
+  if(peek()==='+'||peek()==='-'){const sign=take()==='-'?-1:1;return sign*primary();}
+  if(peek()==='('){take();const value=expression();if(take()!==')')throw new Error('Klammer fehlt');return value;}
+  const token=take();if(!token||!/^\d+(?:\.\d+)?$/.test(token))throw new Error('Zahl erwartet');return Number(token);
+ }
+ function term(){
+  let value=primary();
+  while(peek()==='*'||peek()==='/'){const op=take(),right=primary();if(op==='/'&&right===0)throw new Error('Division durch null');value=op==='*'?value*right:value/right;}
+  return value;
+ }
+ function expression(){
+  let value=term();
+  while(peek()==='+'||peek()==='-'){const op=take(),right=term();value=op==='+'?value+right:value-right;}
+  return value;
+ }
+ try{const result=expression();if(pos!==tokens.length||!Number.isFinite(result))return null;return {source,result};}catch(error){return null;}
+}
 function jaronReply(raw){
  const q=String(raw||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿¡]/g,'');
  const has=(re)=>re.test(q);
@@ -1370,6 +1396,12 @@ function jaronReply(raw){
   mode==='feedback'?'Feedbackmodus: Schicke deinen eigenen Lösungsweg. Ich prüfe den ersten unklaren Schritt und erkläre, wie du selbst weiterkommst.':
   'Lernmodus: Verknüpfe die Erklärung mit einem eigenen Beispiel.';
  const teach=(body)=>body+'\n\n'+levelHint+'\n'+modeHint;
+ const calculation=jaronCalculate(raw);
+ if(calculation){
+  const shown=calculation.source.replace(/\./g,',');
+  const result=new Intl.NumberFormat('de-DE',{maximumFractionDigits:10}).format(calculation.result);
+  return teach('➗ RECHNUNG\\n\\n'+shown+' = '+result+'\\n\\nIch beachte Punkt-vor-Strich und Klammern. Wenn du möchtest, erkläre ich dir auch jeden Rechenschritt.');
+ }
  const lang=jaronLanguageCoach(q);
  if(lang)return teach(lang);
  const detectedSubject=window.JARON_KNOWLEDGE&&window.JARON_KNOWLEDGE.detectSubject(q);
