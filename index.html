@@ -1244,6 +1244,19 @@ function jaronReply(raw){
  const lang=jaronLanguageCoach(q);
  if(lang)return teach(lang);
  const knowledge=window.JARON_KNOWLEDGE&&window.JARON_KNOWLEDGE.search(q,level);
+ // Normale Unterhaltung: Jaron darf auch außerhalb einer konkreten Schulfrage antworten.
+ if(has(/^(wie gehts|wie geht es dir|alles gut bei dir|was machst du gerade)[?.! ]*$/))
+  return teach('Mir geht es gut – danke! Ich bin bereit, mit dir zu lernen oder einfach zu reden. Was beschäftigt dich gerade?');
+ if(has(/^(danke|vielen dank|danke dir|thx|merci)[!. ]*$/))
+  return teach('Gern! Wenn du möchtest, können wir direkt weitermachen. Du kannst mir eine weitere Frage stellen oder einfach erzählen, worüber du sprechen möchtest.');
+ if(has(/^(was kannst du|was kannst du alles|wer bist du|stell dich vor)[?.! ]*$/))
+  return teach('Ich bin Jaron, dein lokaler Lernbegleiter in Lernwerk. Ich kann Schulthemen erklären, Beispiele geben, Aufgaben stellen, Antworten prüfen und auch normale Gespräche führen. Ich antworte aus meiner eingebauten Wissensbibliothek – bei sehr speziellen oder aktuellen Fragen kann mir Wissen fehlen.');
+ if(has(/^(tschuss|tschuess|bis dann|ciao|bye)[!. ]*$/))
+  return teach('Bis dann! Viel Erfolg – und du kannst jederzeit mit einer neuen Frage weitermachen.');
+ if(has(/^(erzahl mehr|erklär mehr|erklaer mehr|mach weiter|und warum|warum genau)[?.! ]*$/) && jaronHistory.length){
+  const previous=jaronHistory.filter(x=>x.role==='assistant').slice(-1)[0];
+  if(previous)return teach('Klar, wir gehen einen Schritt tiefer.\n\nZu unserer letzten Antwort:\n'+previous.content+'\n\nSag mir, welcher Teil davon noch unklar ist, dann erkläre ich genau diesen Punkt mit einem neuen Beispiel.');
+ }
  if(knowledge){
   const overview='📘 '+knowledge.subject+' · '+knowledge.title+'\n\n'+knowledge.explanation;
   const example='\n\n💡 Beispiel\n'+knowledge.example;
