@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">Lernwerk – Wissen entdecken</title><desc id="desc">Ein leuchtendes offenes Buch mit Symbolen aus Mathematik, Naturwissenschaften und Geografie.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#092f31"/><stop offset=".55" stop-color="#12665b"/><stop offset="1" stop-color="#258675"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffe7a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffd66b" stop-opacity="0"/></radialGradient>
+ <linearGradient id="paper" x2=".2" y2="1"><stop stop-color="#fff9df"/><stop offset="1" stop-color="#e6c77e"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff1b7"/><stop offset="1" stop-color="#d89b37"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="22"/></filter>
+ <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1200" height="675" rx="28" fill="url(#bg)"/>
+<circle cx="600" cy="480" r="290" fill="url(#glow)" filter="url(#soft)" opacity=".8"/>
+<g fill="none" stroke="#f8d77f" stroke-width="2" opacity=".42"><path d="M110 340Q300 90 500 310T1090 260"/><path d="M90 440Q310 170 560 390T1110 365"/><path d="M175 230Q430 30 670 220T1030 170"/></g>
+<g fill="#ffe5a0"><circle cx="170" cy="160" r="4"/><circle cx="305" cy="90" r="3"/><circle cx="900" cy="95" r="4"/><circle cx="1060" cy="210" r="3"/><circle cx="1020" cy="465" r="4"/><circle cx="225" cy="475" r="3"/><circle cx="720" cy="125" r="3"/></g>
+<!-- floating learning symbols -->
+<g stroke="#ffe8a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+ <g transform="translate(165 155)"><path d="M0 115V0M-25 90H120"/><path d="M-5 75Q45 -35 105 75" stroke-width="6"/><path d="M45 0v115M-8 57h16M-8 30h16"/></g>
+ <g transform="translate(520 115)"><path d="M0 100V0M-38 62H75"/><path d="M-22 60Q18 -55 58 60" stroke-width="5"/><path d="M18 0v100"/></g>
+ <g transform="translate(860 115)"><ellipse rx="65" ry="25" transform="rotate(35)"/><ellipse rx="65" ry="25" transform="rotate(-35)"/><circle r="12" fill="#ffe8a5"/></g>
+ <g transform="translate(1040 265)"><circle r="66"/><path d="M-58 -18Q0 -55 58 -18M-58 18Q0 55 58 18M0 -66V66M-66 0H66M-35 -56Q-5 0 -35 56M35 -56Q5 0 35 56"/></g>
+ <g transform="translate(330 300)"><path d="M0 -65L75 0L0 65L-75 0Z"/><path d="M0 -65V65M-75 0H75"/></g>
+ <g transform="translate(760 270)"><path d="M-55 -45L55 -45L55 45L-55 45Z"/><path d="M-55 -45L0 -5L55 -45M0 -5V85M0 85L55 45"/></g>
+</g>
+<g fill="#f7d67f" font-family="system-ui,sans-serif" font-weight="700" opacity=".95"><text x="135" y="310" font-size="23">f(x)</text><text x="485" y="245" font-size="24">π</text><text x="770" y="390" font-size="23">3D</text></g>
+<!-- book shadow and cover -->
+<ellipse cx="600" cy="560" rx="430" ry="45" fill="#001b1c" opacity=".5" filter="url(#shadow)"/>
+<path d="M165 475Q360 420 590 500Q600 505 610 500Q840 420 1035 475L1035 565Q825 520 610 595Q600 600 590 595Q375 520 165 565Z" fill="#102d2b" stroke="#d7a84d" stroke-width="7"/>
+<path d="M180 465Q380 410 594 495L600 570Q380 490 180 545Z" fill="url(#paper)" stroke="#fff0bd" stroke-width="4"/>
+<path d="M1020 465Q820 410 606 495L600 570Q820 490 1020 545Z" fill="url(#paper)" stroke="#fff0bd" stroke-width="4"/>
+<path d="M600 495V570" stroke="#b98437" stroke-width="5"/>
+<g stroke="#c69b52" stroke-width="3" opacity=".65" fill="none"><path d="M225 478Q390 445 560 510M220 497Q390 464 560 528M220 516Q390 483 560 546M975 478Q810 445 640 510M980 497Q810 464 640 528M980 516Q810 483 640 546"/></g>
+<path d="M600 492L600 415" stroke="#fff0ad" stroke-width="4" opacity=".9"/>
+<g fill="#ffe6a0"><path d="M600 392l10 23 25 3-19 16 6 25-22-13-22 13 6-25-19-16 25-3z"/><circle cx="548" cy="420" r="5"/><circle cx="655" cy="420" r="5"/></g>
+</svg>
