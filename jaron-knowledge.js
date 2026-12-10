@@ -702,11 +702,47 @@
   function normalize(value){
     return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
   }
-  function search(question, grade){
+  const subjectAliases = {
+    "Mathematik":["mathe","mathematik","rechnen","gleichung","bruch","prozent","funktion","parabel","geometrie","wahrscheinlichkeit","zinsrechnung"],
+    "Deutsch":["deutsch","grammatik","rechtschreibung","komma","interpretation","erörterung","textanalyse","gedicht","satzglied","wortart"],
+    "Englisch":["englisch","english","simple present","present perfect","past tense","vocabulary","if clause","passive voice"],
+    "Französisch":["französisch","franzoesisch","francais","français","bonjour","avoir","etre","être","adjektivangleichung"],
+    "Spanisch":["spanisch","espanol","español","ser und estar","por und para","gustar","preterito","indefinido"],
+    "Biologie":["biologie","bio","zelle","dna","genetik","fotosynthese","photosynthese","ökosystem","oekosystem","evolution","nervensystem"],
+    "Chemie":["chemie","atom","molekül","molekuel","periodensystem","reaktion","säure","saeure","base","bindung","alkalimetalle","halogene"],
+    "Physik":["physik","kraft","spannung","stromstärke","stromstaerke","widerstand","geschwindigkeit","energie","optik","bewegung"],
+    "Geschichte":["geschichte","historisch","quelle","industrialisierung","nationalsozialismus","revolution","kalter krieg","mittelalter"],
+    "Erdkunde":["erdkunde","geographie","geografie","klima","globalisierung","migration","demographie","platten"],
+    "Politik/Wirtschaft":["politik","wirtschaft","grundgesetz","grundrecht","markt","angebot und nachfrage","inflation","europäische union","europaeische union"],
+    "Informatik":["informatik","programmieren","algorithmus","scratch","python","datenschutz","programm"],
+    "Kunst":["kunst","bildanalyse","kunstwerk","perspektive","farblehre"],
+    "Musik":["musik","komposition","rhythmus","notenlehre","instrumentierung"],
+    "Sport":["sport","ausdauer","koordination","bewegungsanalyse"],
+    "Religion/Ethik":["religion","ethik","philosophie","gerechtigkeit","menschenwürde","menschenwuerde"]
+  };
+  function detectSubject(question){
+    const q=normalize(question);
+    if(!q)return null;
+    // Eine ausdrücklich genannte Fachbezeichnung hat Vorrang.
+    for(const [subject,aliases] of Object.entries(subjectAliases)){
+      if(aliases.some(alias=>q.includes(normalize(alias))))return subject;
+    }
+    // Sonst nur eindeutige fachliche Stichwörter verwenden.
+    const scores=Object.entries(subjectAliases).map(([subject,aliases])=>({
+      subject,
+      score:aliases.reduce((sum,alias)=>{
+        const a=normalize(alias);
+        return sum+(a.length>=4 && q.includes(a) ? (a.includes(" ")?3:2) : 0);
+      },0)
+    })).sort((a,b)=>b.score-a.score);
+    return scores.length && scores[0].score>=2 && (!scores[1] || scores[0].score>scores[1].score) ? scores[0].subject : null;
+  }
+  function search(question, grade, subject){
     const q=normalize(question);
     if(!q)return null;
     const tokens=q.split(" ").filter(x=>x.length>2);
     const level=Number(grade)||9;
+    const selectedSubject=subject || detectSubject(question);
     const ranked=items.map(item=>{
       const title=normalize(item.title);
       const topicTokens=(value)=>normalize(value).split(" ").filter(part=>part.length>2);
@@ -731,8 +767,8 @@
       if(item.grades.includes(level))score+=3;
       else if(item.grades.some(g=>Math.abs(g-level)===1))score+=1;
       return {item,score,matched};
-    }).filter(x=>x.matched&&x.score>=7).sort((a,b)=>b.score-a.score);
+    }).filter(x=>x.matched&&x.score>=7 && (!selectedSubject || x.item.subject===selectedSubject)).sort((a,b)=>b.score-a.score);
     return ranked.length?ranked[0].item:null;
   }
-  window.JARON_KNOWLEDGE={items,search,version:"1.1"};
+  window.JARON_KNOWLEDGE={items,search,detectSubject,version:"1.2"};
 })();
