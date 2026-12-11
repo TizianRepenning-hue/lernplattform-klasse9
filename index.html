@@ -259,6 +259,90 @@ footer{padding-top:10px}
 #jaronBox .chatgpt-bridge{background:linear-gradient(145deg,#fff,#f4f3ff);border-color:#e4e1f8}
 :focus-visible{outline-color:#ed9d39!important}
 @media(hover:none){.subject:hover,.topic-tile:hover,.btn:hover{transform:none}}
+
+/* Lernwerk – macOS Dark Glass */
+:root{
+ color-scheme:dark;
+ --ink:#f4f6ff;--muted:#a4aec4;--line:rgba(255,255,255,.13);
+ --paper:rgba(25,29,43,.68);--brand:#8b9cff;--brand2:#a9b5ff;
+ --soft:rgba(145,160,255,.13);
+}
+html{background:#080a12;scroll-behavior:smooth}
+body{
+ color:#f4f6ff;
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(83,103,190,.25),transparent 34%),
+  radial-gradient(ellipse at 92% 18%,rgba(122,76,180,.19),transparent 30%),
+  radial-gradient(ellipse at 50% 100%,rgba(36,102,112,.16),transparent 38%),
+  linear-gradient(145deg,#080a12,#101321 55%,#090b13);
+ background-attachment:fixed;
+}
+header,.site-hero{
+ background:linear-gradient(120deg,rgba(17,21,39,.88),rgba(40,43,76,.78) 55%,rgba(35,65,85,.78))!important;
+ border-bottom:1px solid rgba(255,255,255,.12);
+ box-shadow:0 18px 60px rgba(0,0,0,.24);
+ backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
+}
+header p,.site-hero p{color:#d8def2}
+main{color:var(--ink)}
+.card,.foldercard,.topic-tile,.lesson,.jaron,.language-labs,.authpanel,.rankpanel,
+.editor-panel,.stats-panel,.quiz,.extra,.chatgpt-bridge,.jaron-calculator,
+.recoveryPanel,.labquestion,.scanner-status{
+ color:var(--ink)!important;
+ background:linear-gradient(145deg,rgba(35,40,59,.78),rgba(19,23,37,.72))!important;
+ border:1px solid var(--line)!important;
+ box-shadow:0 12px 36px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.055);
+ backdrop-filter:blur(22px) saturate(135%);-webkit-backdrop-filter:blur(22px) saturate(135%);
+}
+.card,.foldercard,.topic-tile{border-radius:20px}
+.topic-tile:hover,.subject:hover{background:rgba(70,80,116,.55)!important;border-color:rgba(164,178,255,.48)!important}
+h1,h2,h3,h4,strong,label{color:#f5f6ff}
+p,.muted,small,footer{color:var(--muted)}
+.btn,#openJaronDrawer{
+ color:#101426;background:linear-gradient(135deg,#c1caff,#8798ff);
+ border:1px solid rgba(255,255,255,.22);box-shadow:0 7px 22px rgba(103,120,255,.2);
+}
+.btn:hover,#openJaronDrawer:hover{background:linear-gradient(135deg,#d4daff,#a5b1ff)}
+.btn.alt{color:#e5e9ff;background:rgba(130,145,220,.17);border:1px solid rgba(177,190,255,.2)}
+input,select,textarea,.calc-display,.jaronlog,.answers button,.calc-keys button,
+.profilecontrols input,.profilecontrols select,.authgrid input,.nicknameLabel input,
+.editor-panel input,.editor-panel textarea,.editor-panel select,.jaron-settings select,
+.chatgpt-bridge textarea,.jaroninput input,.tools input,.tools select{
+ color:#f3f5ff!important;background:rgba(9,12,22,.72)!important;
+ border:1px solid rgba(255,255,255,.16)!important;border-radius:12px;
+}
+input::placeholder,textarea::placeholder{color:#8490aa}
+.answers button,.calc-keys button{background:rgba(255,255,255,.055)!important}
+.answers button:hover:not(:disabled),.calc-keys button:hover{background:rgba(139,156,255,.16)!important;border-color:rgba(166,180,255,.5)!important}
+.bar,.subject-progress{background:rgba(255,255,255,.12)}
+.bar span,.subject-progress>span{background:linear-gradient(90deg,#8798ff,#63c9c1)}
+.grade-notice{color:#e8edff;background:rgba(116,139,220,.12);border-color:var(--line)}
+#jaronBox.jaron-drawer{
+ color:#f4f6ff;background:rgba(15,19,32,.94)!important;
+ border-left:1px solid rgba(255,255,255,.16);
+ box-shadow:-20px 0 70px rgba(0,0,0,.48);
+ backdrop-filter:blur(30px) saturate(150%);-webkit-backdrop-filter:blur(30px) saturate(150%);
+}
+#jaronBox .jaron-drawer-head,#jaronBox .jaron-ask-panel{
+ background:rgba(19,24,39,.96)!important;border-color:rgba(255,255,255,.12)!important;
+}
+#jaronBox .jaronlog{background:rgba(7,10,19,.58)!important;border-color:var(--line)!important}
+#jaronBox .jaron-bubble.assistant{color:#f2f4ff;background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.12)}
+#jaronBox .jaron-bubble.user{color:#111629;background:linear-gradient(135deg,#c1caff,#8798ff)}
+#closeJaronDrawer{color:#f4f6ff;background:rgba(255,255,255,.08);border-color:var(--line)}
+.jaron-calculator summary{color:#e9ecff;background:rgba(139,156,255,.14)}
+.calc-display{color:#f5f6ff}
+.calc-keys .calc-clear{color:#ffb5ad;background:rgba(255,105,90,.12)!important}
+.calc-keys .calc-equals{color:#101426;background:linear-gradient(135deg,#c1caff,#8798ff)}
+#jaronBackdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(5px)}
+.rankList li{border-color:rgba(255,255,255,.09)}
+.rankList li.current{background:rgba(139,156,255,.13)}
+:focus-visible{outline:3px solid #aebaff!important;outline-offset:3px}
+footer{color:#8490aa}
+@media(prefers-reduced-transparency:reduce){
+ .card,.foldercard,.topic-tile,.lesson,.jaron,#jaronBox.jaron-drawer{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
 </style></head><body><header class="site-hero"><div class="hero-inner"><div class="hero-copy"><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 7–11</h1><p>Dein Lernraum für die Klassen 7 bis 11: Grundlagen verstehen, Wissen vertiefen, selbstständig üben und den Lernfortschritt im Blick behalten.</p></div><img class="hero-art" src="./lernwerk-hero.svg" alt="Ein leuchtendes offenes Buch mit Symbolen aus Wissenschaft, Mathematik und Wissen" loading="eager"></div> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
 <button class="btn active" id="easyMode">Leicht</button><button class="btn alt" id="hardMode">Anspruchsvoll</button>
 </div></header><main>
