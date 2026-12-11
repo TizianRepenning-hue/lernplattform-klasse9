@@ -1,29 +1,11 @@
-# Lernwerk: Lokale Benutzerkonten ohne API
+# Optionale KI-Anbindung für Lernwerk
 
-Lernwerk verwendet jetzt ein **lokales Benutzerkonto-System**. Für Konto erstellen, anmelden, Lernfortschritt und Quizpunkte wird kein Supabase-Projekt und keine externe Auth-API benötigt.
+Lernwerk speichert Fortschritt und eigene Lerninhalte lokal im Browser. Texterkennung für Buchseiten, Lernen und Quizzes können ohne Supabase genutzt werden.
 
-## Benutzerkonto erstellen
+Damit die beiden KI-Buttons verfügbar werden, benötigt eine eigene Installation einen Supabase-Client, der die Edge Function `book-to-topic` aufrufen darf.
 
-1. Lernwerk über die HTTPS-Adresse öffnen.
-2. Einen Benutzernamen mit 3–20 Kleinbuchstaben, Zahlen oder Unterstrichen wählen.
-3. Ein Passwort mit mindestens 8 Zeichen festlegen.
-4. Auf **Konto erstellen** klicken.
-5. Bei späteren Besuchen Benutzername und Passwort eingeben und **Anmelden** wählen.
+1. Hinterlege den vom Server benötigten `OPENAI_API_KEY` als Supabase Function Secret.
+2. Stelle `supabase/functions/book-to-topic` in deinem Projekt bereit. Verwende für eine öffentlich erreichbare Installation eine serverseitige Zugriffskontrolle.
+3. Initialisiere einen berechtigten Supabase-Client vor dem Hauptskript in `index.html`. Weise ihn in `topic-ai-config.js` über `window.lernwerkTopicAiClient = client` zu. Die Anwendung erwartet die Methode `client.functions.invoke(name, options)`.
 
-Das Passwort wird mit PBKDF2 (SHA-256, zufälligem Salt und 210.000 Iterationen) gehasht. Es wird nicht im Klartext in localStorage abgelegt.
-
-## Wichtige Grenzen des lokalen Modus
-
-- Konten und Lernstände werden nur im Browser auf diesem Gerät gespeichert.
-- Es gibt keine Synchronisierung zwischen Geräten und keine gemeinsame Online-Rangliste.
-- Werden Browserdaten oder Website-Speicher gelöscht, können Konten und Lernstände verloren gehen.
-- Ein lokales Browserkonto ist keine zentrale Identitätsprüfung und sollte nicht für sensible Daten verwendet werden.
-- Für die sichere Passwortableitung muss der Browser Web Crypto unterstützen. GitHub Pages stellt HTTPS bereit.
-
-## KI- und Buchscanner-Funktionen
-
-Die Anmeldung und das normale Lernen funktionieren ohne API. KI-Recherche und KI-Erstellung aus Buchseiten benötigen dagegen weiterhin einen externen KI-Dienst mit API-Zugang. Im reinen Offline-Kontomodus sind diese KI-Funktionen nicht verfügbar. Der normale Lernstoff, Quizzes und lokale Fortschrittsspeicherung bleiben nutzbar.
-
-## Technischer Stand
-
-Die Konten werden im Browser unter dem Schlüssel `lernwerk_local_accounts_v1` gespeichert. Die aktive Sitzung liegt unter `lernwerk_local_session_v1`. Es wird kein Supabase-JavaScript geladen und es werden keine Authentifizierungsanfragen an einen Server gesendet.
+Der OpenAI-Schlüssel und Supabase-Service-Role-Schlüssel bleiben auf dem Server. Der Buchtext oder die Themenanfrage wird beim Klick auf einen KI-Button an die Edge Function übertragen. Ohne konfigurierten Client bleiben die KI-Buttons deaktiviert und der Editor zeigt den Status an.

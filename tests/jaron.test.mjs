@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const css = await readFile(new URL('../lernwerk.css', import.meta.url), 'utf8');
 const knowledgeSource = await readFile(new URL('../jaron-knowledge.js', import.meta.url), 'utf8');
 
 const start = html.indexOf('function jaronCalculate(raw){');
@@ -43,7 +44,7 @@ test('Jaron-Wissensbibliothek lädt und erkennt Fachgebiete', () => {
 });
 
 test('Jaron-Menü bietet einen größeren Chat und entfernt den doppelten Titel', () => {
-  assert.match(html, /max-height:68vh;min-height:380px/);
+  assert.match(css, /max-height:68vh;min-height:380px/);
   assert.doesNotMatch(html, /Jaron – dein Lerncoach/);
   assert.match(html, /id="jaronForm"/);
   assert.match(html, /event\.preventDefault\(\)/);
