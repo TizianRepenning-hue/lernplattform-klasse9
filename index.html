@@ -1,11 +1,11 @@
 <!doctype html><html lang="de"><head><link rel="icon" type="image/svg+xml" href="./favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lernwerk 7–11 – Gymnasium Niedersachsen</title><link rel="stylesheet" href="lernwerk.css"></head><body><header class="site-hero"><div class="hero-inner"><div class="hero-copy"><small>LERNSYSTEM · GYMNASIUM NIEDERSACHSEN</small><h1>Lernwerk 7–11</h1><p>Dein Lernraum für die Klassen 7 bis 11: Grundlagen verstehen, Wissen vertiefen, selbstständig üben und den Lernfortschritt im Blick behalten.</p></div><img class="hero-art" src="./lernwerk-hero.svg" alt="Ein leuchtendes offenes Buch mit Symbolen aus Wissenschaft, Mathematik und Wissen" loading="eager"></div> <div class="gradebar" style="max-width:1050px;margin:14px auto 0;padding:0 18px">
-<button class="btn active" id="easyMode">Leicht</button><button class="btn alt" id="hardMode">Anspruchsvoll</button>
+<button class="btn active" id="easyMode" aria-pressed="true">Leicht</button><button class="btn alt" id="hardMode" aria-pressed="false">Anspruchsvoll</button>
 </div></header><main>
 <section class="card stats-panel"><div class="stats">
 <div class="card"><strong id="done">0</strong><span class="muted">Themen erledigt</span></div>
 <div class="card"><strong id="points">0</strong><span class="muted">Quizpunkte</span></div>
 <div class="card"><strong id="subjectCount">15</strong><span class="muted">Fächer & Lernbereiche</span></div>
-</div></section>
+</div><p id="progressStatus" class="muted" role="status"></p></section>
 <nav id="learningPath" class="breadcrumbs" aria-label="Lernpfad" hidden></nav>
 <a class="btn alt" id="resumeLearning" hidden>Weiterlernen</a>
 <section class="card gradefolders" id="gradeFolders">
@@ -24,6 +24,7 @@
 <h2 id="classTitle">📁 Fächer</h2>
 <p class="muted grade-notice" id="gradeNotice" aria-live="polite"></p>
 <div class="tools"><input id="search" placeholder="Fach oder Thema suchen …"><select id="filter"><option value="all">Alle Fächer</option><option value="lang">Sprachen</option><option value="stem">Mathe & Naturwissenschaften</option><option value="soc">Gesellschaft</option><option value="other">Kreativ & Weitere</option></select></div>
+<p id="noSubjects" class="muted" role="status" hidden>Keine passenden Fächer oder Themen gefunden.</p>
 <div class="grid" id="subjects"></div>
 </section>
 <section class="card hidden" id="detail" style="margin-top:22px">
@@ -50,7 +51,7 @@
 <label>Richtige Antwort<select id="customCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option></select></label>
 </div>
 <label style="display:block;margin-top:10px">Erklärung / Lerntext<textarea id="customText" placeholder="Schreibe eine Erklärung oder füge den erkannten Buchtext hier ein …"></textarea></label>
-<div class="tools"><button class="btn" id="saveCustom">+ Lerninhalt speichern</button><button class="btn alt" id="exportCustom">Eigene Inhalte exportieren</button><label class="btn alt" style="display:inline-flex;align-items:center;gap:8px">Importieren<input id="importCustom" type="file" accept=".json,application/json" style="display:none"></label></div>
+<div class="tools"><button class="btn" id="saveCustom">+ Lerninhalt speichern</button><button class="btn alt" id="cancelCustomEdit" type="button" hidden>Bearbeitung abbrechen</button><button class="btn alt" id="exportCustom">Eigene Inhalte exportieren</button><button class="btn alt" id="chooseCustomImport" type="button">Importieren</button><input id="importCustom" type="file" accept=".json,application/json" hidden></div>
 <hr style="border:0;border-top:1px solid #dce6e8;margin:18px 0">
 <h3>📷 Buchseite einlesen</h3>
 <p class="muted">Am Laptop kannst du die Webcam starten oder ein Foto/PDF auswählen. Auf HTTPS fragt der Browser nach der Kameraberechtigung. Prüfe den erkannten Text vor dem Speichern.</p>
@@ -86,7 +87,7 @@
 </section>
 </div>
 </section>
-<div id="jaronBackdrop" aria-hidden="true"></div><button id="openJaronDrawer" type="button" aria-controls="jaronBox" aria-expanded="false">🤖 Jaron öffnen</button><section class="jaron jaron-drawer" id="jaronBox" aria-label="Jaron Chat-Assistent"><div class="jaron-drawer-head"><h2>🤖 Jaron</h2><button id="closeJaronDrawer" type="button" aria-label="Jaron schließen">Schließen ✕</button></div><div class="jaron-settings"><label>Klassenstufe<select id="jaronGrade"><option value="7">Klasse 7</option><option value="8">Klasse 8</option><option value="9" selected>Klasse 9</option><option value="10">Klasse 10</option><option value="11">Klasse 11</option></select></label><label>Lernmodus<select id="jaronMode"><option value="explain">Thema verstehen</option><option value="practice">Üben und abgefragt werden</option><option value="exam">Arbeit / Klausur vorbereiten</option><option value="feedback">Eigenen Lösungsweg prüfen</option></select></label></div><details class="jaron-calculator"><summary>🧮 Taschenrechner öffnen</summary><div class="calc-shell"><input id="jaronCalcDisplay" class="calc-display" type="text" inputmode="decimal" aria-label="Taschenrechner Anzeige" placeholder="0" autocomplete="off"><div class="calc-keys"><button type="button" data-calc="clear" class="calc-clear">AC</button><button type="button" data-calc="back">⌫</button><button type="button" data-calc="percent">%</button><button type="button" data-calc="/">÷</button><button type="button" data-calc="7">7</button><button type="button" data-calc="8">8</button><button type="button" data-calc="9">9</button><button type="button" data-calc="*">×</button><button type="button" data-calc="4">4</button><button type="button" data-calc="5">5</button><button type="button" data-calc="6">6</button><button type="button" data-calc="-">−</button><button type="button" data-calc="1">1</button><button type="button" data-calc="2">2</button><button type="button" data-calc="3">3</button><button type="button" data-calc="+">+</button><button type="button" data-calc="(">(</button><button type="button" data-calc="0">0</button><button type="button" data-calc=".">,</button><button type="button" data-calc=")">)</button><button type="button" data-calc="=" class="calc-equals">=</button></div><p class="muted calc-hint" id="jaronCalcStatus" aria-live="polite">Mit Tastatur oder Tasten bedienbar · Punkt vor Strich wird beachtet.</p></div></details><div class="jaronquick"><button class="btn alt" data-jaron="Erkläre ser und estar mit Beispielen und einer Übung.">🇪🇸 Ser / estar</button><button class="btn alt" data-jaron="Erkläre por und para mit Beispielen.">🇪🇸 Por / para</button><button class="btn alt" data-jaron="Erkläre die spanischen Vergangenheitszeiten.">🇪🇸 Vergangenheitszeiten</button><button class="btn alt" data-jaron="Erkläre Kommasetzung mit Beispielen.">📚 Kommasetzung</button><button class="btn alt" data-jaron="Erkläre lineare und quadratische Funktionen.">➗ Funktionen</button><button class="btn alt" data-jaron="Wie analysiere ich eine historische Quelle?">🏛️ Quellenanalyse</button><button class="btn alt" data-jaron="Erstelle mir einen Lernplan für eine Klassenarbeit.">🗓️ Lernplan</button><button class="btn alt" data-jaron="Wie lerne ich mit Karteikarten und aktiver Erinnerung?">🧠 Lernmethoden</button></div><div class="jaronlog" id="jaronAnswer" aria-live="polite">Hi! Ich bin Jaron. Stell mir eine Frage oder wähle einen Lernimpuls.</div><p class="muted" id="jaronStatus">Offline-Lernmodus aktiv · Wähle Klasse und Lernmodus.</p><div class="jaron-ask-panel"><h3>✍️ Frage direkt an Jaron</h3><p class="muted">Deine Frage wird lokal mit Jarons Wissensbibliothek beantwortet – nicht an ChatGPT gesendet.</p><form class="jaroninput" id="jaronForm"><input id="jaronQuestion" type="text" maxlength="1000" aria-label="Frage an Jaron" placeholder="Deine Frage an Jaron …" autocomplete="off"><button class="btn" id="askJaron" type="submit">Jaron fragen</button></form></div><div class="chatgpt-bridge"><h3>✨ Mit ChatGPT Free weiterlernen</h3><p class="muted">Deine Frage wird in einen passenden Lernauftrag mit Klassenstufe und Lernmodus umgewandelt. Kopiere den Auftrag und füge ihn im geöffneten ChatGPT ein. Das ist keine direkte Verbindung und benötigt keinen API-Schlüssel.</p><textarea id="chatgptPrompt" readonly rows="5" aria-label="Vorbereiteter Lernauftrag für ChatGPT" placeholder="Hier erscheint dein Lernauftrag."></textarea><div class="tools"><button class="btn alt" id="copyChatGPTPrompt" type="button">Lernauftrag kopieren</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT Free öffnen ↗</a></div><p class="muted" id="chatgptStatus" aria-live="polite">Tipp: Gib erst deine Frage ein, kopiere dann den Lernauftrag und füge ihn bei ChatGPT ein. Teile keine Passwörter oder privaten Daten.</p></div></section>
+<div id="jaronBackdrop" aria-hidden="true"></div><button id="openJaronDrawer" type="button" aria-controls="jaronBox" aria-expanded="false">🤖 Jaron öffnen</button><section class="jaron jaron-drawer" id="jaronBox" aria-label="Jaron Chat-Assistent"><div class="jaron-drawer-head"><h2>🤖 Jaron</h2><button id="closeJaronDrawer" type="button" aria-label="Jaron schließen">Schließen ✕</button></div><div class="jaron-settings"><label>Klassenstufe<select id="jaronGrade"><option value="7">Klasse 7</option><option value="8">Klasse 8</option><option value="9" selected>Klasse 9</option><option value="10">Klasse 10</option><option value="11">Klasse 11</option></select></label><label>Lernmodus<select id="jaronMode"><option value="explain">Thema verstehen</option><option value="practice">Üben und abgefragt werden</option><option value="exam">Arbeit / Klausur vorbereiten</option><option value="feedback">Eigenen Lösungsweg prüfen</option></select></label></div><details class="jaron-calculator"><summary>🧮 Taschenrechner öffnen</summary><div class="calc-shell"><input id="jaronCalcDisplay" class="calc-display" type="text" inputmode="decimal" aria-label="Taschenrechner Anzeige" placeholder="0" autocomplete="off"><div class="calc-keys"><button type="button" data-calc="clear" class="calc-clear">AC</button><button type="button" data-calc="back">⌫</button><button type="button" data-calc="percent">%</button><button type="button" data-calc="/">÷</button><button type="button" data-calc="7">7</button><button type="button" data-calc="8">8</button><button type="button" data-calc="9">9</button><button type="button" data-calc="*">×</button><button type="button" data-calc="4">4</button><button type="button" data-calc="5">5</button><button type="button" data-calc="6">6</button><button type="button" data-calc="-">−</button><button type="button" data-calc="1">1</button><button type="button" data-calc="2">2</button><button type="button" data-calc="3">3</button><button type="button" data-calc="+">+</button><button type="button" data-calc="(">(</button><button type="button" data-calc="0">0</button><button type="button" data-calc=".">,</button><button type="button" data-calc=")">)</button><button type="button" data-calc="=" class="calc-equals">=</button></div><p class="muted calc-hint" id="jaronCalcStatus" aria-live="polite">Mit Tastatur oder Tasten bedienbar · Punkt vor Strich wird beachtet.</p></div></details><div class="jaronquick"><button class="btn alt" data-jaron="Erkläre ser und estar mit Beispielen und einer Übung.">🇪🇸 Ser / estar</button><button class="btn alt" data-jaron="Erkläre por und para mit Beispielen.">🇪🇸 Por / para</button><button class="btn alt" data-jaron="Erkläre die spanischen Vergangenheitszeiten.">🇪🇸 Vergangenheitszeiten</button><button class="btn alt" data-jaron="Erkläre Kommasetzung mit Beispielen.">📚 Kommasetzung</button><button class="btn alt" data-jaron="Erkläre lineare und quadratische Funktionen.">➗ Funktionen</button><button class="btn alt" data-jaron="Wie analysiere ich eine historische Quelle?">🏛️ Quellenanalyse</button><button class="btn alt" data-jaron="Erstelle mir einen Lernplan für eine Klassenarbeit.">🗓️ Lernplan</button><button class="btn alt" data-jaron="Wie lerne ich mit Karteikarten und aktiver Erinnerung?">🧠 Lernmethoden</button></div><div class="jaronlog" id="jaronAnswer" aria-live="polite">Hi! Ich bin Jaron. Stell mir eine Frage oder wähle einen Lernimpuls.</div><button class="btn alt" id="skipJaronCheck" type="button" hidden>Übung beenden und Lösung zeigen</button><p class="muted" id="jaronStatus">Offline-Lernmodus aktiv · Wähle Klasse und Lernmodus.</p><div class="jaron-ask-panel"><h3>✍️ Frage direkt an Jaron</h3><p class="muted">Deine Frage wird lokal mit Jarons Wissensbibliothek beantwortet – nicht an ChatGPT gesendet.</p><form class="jaroninput" id="jaronForm"><input id="jaronQuestion" type="text" maxlength="1000" aria-label="Frage an Jaron" placeholder="Deine Frage an Jaron …" autocomplete="off"><button class="btn" id="askJaron" type="submit">Jaron fragen</button></form></div><div class="chatgpt-bridge"><h3>✨ Mit ChatGPT Free weiterlernen</h3><p class="muted">Deine Frage wird in einen passenden Lernauftrag mit Klassenstufe und Lernmodus umgewandelt. Kopiere den Auftrag und füge ihn im geöffneten ChatGPT ein. Das ist keine direkte Verbindung und benötigt keinen API-Schlüssel.</p><textarea id="chatgptPrompt" readonly rows="5" aria-label="Vorbereiteter Lernauftrag für ChatGPT" placeholder="Hier erscheint dein Lernauftrag."></textarea><div class="tools"><button class="btn alt" id="copyChatGPTPrompt" type="button">Lernauftrag kopieren</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT Free öffnen ↗</a></div><p class="muted" id="chatgptStatus" aria-live="polite">Tipp: Gib erst deine Frage ein, kopiere dann den Lernauftrag und füge ihn bei ChatGPT ein. Teile keine Passwörter oder privaten Daten.</p></div></section>
 <section class="grade7 card hidden" id="grade7area"><h2>Klasse 7 – Grundlagen stärken</h2><p class="muted">Ein eigener Lernbereich mit kurzen Erklärungen, Übungsaufgaben und direktem Feedback.</p>
 <div class="language-labs">
 <h3>🇪🇸 Spanisch – Klasse 7</h3><p class="muted">Vokabeln, ser/estar, gustar, Verben und Alltagssprache mit Sofortfeedback.</p><button class="btn" id="spanish7next">Neue Spanisch-Aufgabe</button><div class="labquestion" id="spanish7question"></div>
@@ -108,34 +109,36 @@
 <script src="learning-content.js"></script>
 <script src="learning-navigation.js"></script>
 <script src="mixed-quiz.js"></script>
+<script src="custom-content.js"></script>
+<script src="book-scanner.js"></script>
 <script src="topic-ai-config.js"></script>
 <script src="jaron-knowledge.js?v=20261210-6"></script>
 <script>
 const $=x=>document.getElementById(x);
 // Lernwerk läuft ohne Benutzerkonto, Anmeldung oder externe Kontodienste.
 function safeReadJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}}
-let done=new Set(safeReadJSON('lw9done',[]));
-let pts=Math.max(0,Number(localStorage.getItem('lw9pts')||0));
-let awardedKeys=new Set(safeReadJSON('lw9awarded',[]));
+function storedList(key){const value=safeReadJSON(key,[]);return Array.isArray(value)?value:[]}
+let done=new Set(storedList('lw9done'));
+let pts=Math.max(0,Number(safeReadJSON('lw9pts',0))||0);
+let awardedKeys=new Set(storedList('lw9awarded'));
 function persistLocalProgress(){
- localStorage.setItem('lw9pts',String(pts));
- localStorage.setItem('lw9done',JSON.stringify([...done]));
- localStorage.setItem('lw9awarded',JSON.stringify([...awardedKeys]));
+ try{
+  localStorage.setItem('lw9pts',String(pts));
+  localStorage.setItem('lw9done',JSON.stringify([...done]));
+  localStorage.setItem('lw9awarded',JSON.stringify([...awardedKeys]));
+ }catch{ $('progressStatus').textContent='Der Browser kann den Lernfortschritt gerade nur für diese Sitzung behalten.'; }
 }
 async function persistProgress(){persistLocalProgress()}
 async function awardPoint(key){
  if(!key||awardedKeys.has(key))return false;
  awardedKeys.add(key);pts++;persistLocalProgress();stats();return true;
 }
-function renderLeaderboard(){}
-async function refreshLeaderboard(){}
 
 function parse(raw){let p=raw.split('|');return {title:p[0],text:p[1],q:p[2],a:p[3].split(';'),correct:+p[4]}}
 function stats(){
  $('done').textContent=done.size;
  $('points').textContent=pts;
  $('subjectCount').textContent=currentSubjects().length;
- renderLeaderboard();
 }
 let grade=9;
 let mode='easy';
@@ -155,6 +158,8 @@ function openClass(n, {preserveFilters=false} = {}){
  $('gradeFolders').classList.add('hidden');
  $('subjectBrowser').classList.remove('hidden');
  $('detail').classList.add('hidden');
+ $('grade7area').classList.toggle('hidden',n!==7);
+ if(n===7&&!$('grade7cards').childElementCount){render7();drawLangLabs();}
  const names={7:'Siebte',8:'Achte',9:'Neunte',10:'Zehnte',11:'Elfte'};
  $('classTitle').textContent='📁 '+names[n]+' Klasse – Fächer';
  $('gradeNotice').textContent=n===7?'Für Klasse 7 gibt es einen eigenen Grundlagenbereich. Gleiche Themen mit deinem Unterricht ab.':n===9?'Die Fachsammlung enthält den bisherigen Lernwerk-Themenbestand für Klasse 9.':'Für Klasse '+n+' sind zusätzliche jahrgangsbezogene Starter-Themen ergänzt. Die Inhalte sind eine Übungsbasis und ersetzen nicht den Abgleich mit Unterricht, Kursniveau oder Lehrkraft.';
@@ -171,7 +176,7 @@ $('backToFolders').onclick=()=>{
  showClasses();
 };
 function renderSubjects(){
- const q=$('search').value.toLowerCase(),f=$('filter').value,root=$('subjects');
+ const q=$('search').value.trim().toLowerCase(),f=$('filter').value,root=$('subjects');
  root.innerHTML='';
  currentSubjects().filter(s=>(f==='all'||s[2]===f)&&
   (s[0].toLowerCase().includes(q)||s[3].toLowerCase().includes(q)||s.slice(4).some(x=>parse(x).title.toLowerCase().includes(q))))
@@ -187,12 +192,14 @@ function renderSubjects(){
   const fill=document.createElement('span');fill.style.width=((s.length>4?100*n/(s.length-4):0))+'%';progress.append(fill);
   b.append(icon,title,desc,count,progress);b.onclick=()=>openSubject(s);root.append(b);
  });
+ $('noSubjects').hidden=!!root.childElementCount;
 }
 function openSubject(s){
  stopBookWebcam();
  currentSubject=s;
  updateLearningPath({grade, subject:s[0]});
  $('subjectBrowser').classList.add('hidden');
+ $('grade7area').classList.add('hidden');
  $('detail').classList.remove('hidden');
  $('heading').textContent=s[1]+' '+s[0];
  $('intro').textContent=s[3];
@@ -225,12 +232,14 @@ function renderTopicCard(raw,i,type,root){
 function renderSingleTopic(i,type){
  const raw=subjectRawItems()[i];if(!raw)return;
  const l=parse(raw);
- updateLearningPath({grade, subject:currentSubject[0], type, topic:l.title});
+ const sameTitle=subjectRawItems().filter(item=>parse(item).title===l.title);
+ updateLearningPath({grade, subject:currentSubject[0], type, topic:l.title, variant:sameTitle.length>1?i:undefined});
  const key='g'+grade+'-'+currentSubject[0]+i,root=$('lessons');root.innerHTML='';
  const back=document.createElement('button');back.className='btn alt';back.textContent='← Zur Themenübersicht';back.onclick=()=>showSubjectFolder(type);root.append(back);
  const el=document.createElement('article');el.className='card lesson';el.style.marginTop='12px';
  if(type==='learn'){
   el.innerHTML='<h3></h3><p></p><div class="extra"><b>Merke</b><p class="muted"></p></div><div class="extra hardtask hidden"><b>Anspruchsvolle Zusatzaufgabe</b><p>Erkläre das Prinzip mit eigenen Worten, nenne eine mögliche Fehlerquelle und übertrage es auf ein neues Beispiel.</p><textarea class="freeanswer" placeholder="Deine ausführliche Begründung …"></textarea></div><button class="btn alt mark">Thema als gelernt markieren</button>';
+  el.querySelector('.hardtask').classList.toggle('hidden',mode!=='hard');
   el.querySelector('h3').textContent=l.title;el.querySelector('p').textContent=l.text;el.querySelector('.extra p').textContent=l.text;
   const expansion=document.createElement('div');expansion.className='lesson-expansion';
   const details=[
@@ -263,131 +272,6 @@ $('openLessonsFolder').onclick=()=>showSubjectFolder('learn');
 $('openQuizFolder').onclick=()=>showSubjectFolder('quiz');
 $('folderBack').onclick=()=>openSubject(currentSubject);
 
-const CUSTOM_KEY='lernwerk_custom_topics_v1';
-function readCustom(){try{return JSON.parse(localStorage.getItem(CUSTOM_KEY)||'{}')}catch{return {}}}
-function writeCustom(data){localStorage.setItem(CUSTOM_KEY,JSON.stringify(data))}
-function customBucket(){const all=readCustom(),key=grade+'|'+(currentSubject?.[0]||'');all[key]=Array.isArray(all[key])?all[key]:[];return {all,key,list:all[key]}}
-function openMyContent(){
- updateLearningPath({grade, subject:currentSubject[0], type:'own'});
- $('folderTitle').textContent='';
- $('lessons').replaceChildren();
- $('subjectFolders').classList.add('hidden');$('subjectFolderContent').classList.remove('hidden');$('myContentPanel').classList.remove('hidden');
- $('myContentSubject').textContent=currentSubject?.[0]||'Fach';renderCustomList();
- $('myContentPanel').scrollIntoView({behavior:'smooth'});
-}
-$('openMyContent').onclick=openMyContent;
-function renderCustomList(){
- const root=$('customList');root.innerHTML='';const {list}=customBucket();
- if(!list.length){root.innerHTML='<p class="muted">Noch keine eigenen Lerninhalte gespeichert.</p>';return}
- list.forEach((item,i)=>{const card=document.createElement('article');card.className='topic-tile';const title=document.createElement('strong');title.textContent='📘 '+item.title;const body=document.createElement('p');body.className='muted';body.textContent=item.text;const edit=document.createElement('button');edit.className='btn alt';edit.textContent='Bearbeiten';edit.onclick=()=>{ $('customTitle').value=item.title;$('customText').value=item.text;$('customQuestion').value=item.q;$('customA').value=item.answers[0]||'';$('customB').value=item.answers[1]||'';$('customC').value=item.answers[2]||'';$('customCorrect').value=String(item.correct||0);const b=customBucket();b.list.splice(i,1);writeCustom(b.all);renderCustomList();$('customTitle').focus();$('scanStatus').textContent='Bearbeite deinen Lerninhalt. Klicke danach auf „Lerninhalt speichern“.'};const del=document.createElement('button');del.className='btn alt';del.textContent='Löschen';del.onclick=()=>{if(!confirm('Diesen eigenen Lerninhalt löschen?'))return;const b=customBucket();b.list.splice(i,1);writeCustom(b.all);renderCustomList()};card.append(title,body,edit,del);root.append(card)});
-}
-$('saveCustom').onclick=()=>{
- const title=$('customTitle').value.trim(),text=$('customText').value.trim(),q=$('customQuestion').value.trim(),answers=[$('customA').value.trim(),$('customB').value.trim(),$('customC').value.trim()],correct=+$('customCorrect').value;
- if(!title||!text){$('scanStatus').textContent='Bitte mindestens Titel und Lerntext ausfüllen.';return}
- const {all,key,list}=customBucket();list.push({title,text,q:q||'Was ist die wichtigste Aussage?',answers:answers.every(Boolean)?answers:['Richtig','Falsch','Weiß ich noch nicht'],correct:answers.every(Boolean)?correct:0});all[key]=list;writeCustom(all);
- ['customTitle','customText','customQuestion','customA','customB','customC'].forEach(id=>$(id).value='');renderCustomList();$('scanStatus').textContent='Gespeichert! Der Inhalt liegt in diesem Browser.';
-};
-$('exportCustom').onclick=()=>{const data=JSON.stringify(readCustom(),null,2),url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='lernwerk-eigene-inhalte.json';a.click();URL.revokeObjectURL(url)};
-$('importCustom').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const incoming=JSON.parse(await f.text());if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error();const merged={...readCustom(),...incoming};writeCustom(merged);renderCustomList();$('scanStatus').textContent='Import erfolgreich.'}catch{$('scanStatus').textContent='Import fehlgeschlagen: Die JSON-Datei ist ungültig.'}e.target.value=''};
-async function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Bibliothek konnte nicht geladen werden: '+src));document.head.append(s)})}
-let bookOcrWorkerPromise=null;
-async function getBookOcrWorker(status){
- if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
- if(!bookOcrWorkerPromise){
-  bookOcrWorkerPromise=(async()=>{
-   const worker=await Tesseract.createWorker('deu+spa+eng',1,{logger:m=>{
-    if(m.status)status.textContent='Texterkennung: '+m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'');
-   }});
-   await worker.setParameters({
-    tessedit_pageseg_mode:'6',
-    preserve_interword_spaces:'1'
-   });
-   return worker;
-  })().catch(error=>{bookOcrWorkerPromise=null;throw error});
- }
- return bookOcrWorkerPromise;
-}
-async function prepareBookImage(source){
- let bitmap;
- if(source instanceof Blob)bitmap=await createImageBitmap(source);
- else bitmap=source;
- const maxWidth=2600,scale=Math.min(2.2,maxWidth/bitmap.width,2.2);
- const canvas=document.createElement('canvas');
- canvas.width=Math.max(1,Math.round(bitmap.width*scale));
- canvas.height=Math.max(1,Math.round(bitmap.height*scale));
- const ctx=canvas.getContext('2d',{willReadFrequently:true});
- ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
- ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
- if(source instanceof Blob)bitmap.close?.();
- const image=ctx.getImageData(0,0,canvas.width,canvas.height),d=image.data;
- for(let i=0;i<d.length;i+=4){
-  const gray=.299*d[i]+.587*d[i+1]+.114*d[i+2];
-  const enhanced=Math.max(0,Math.min(255,(gray-128)*1.28+128));
-  d[i]=d[i+1]=d[i+2]=enhanced;
- }
- ctx.putImageData(image,0,0);
- return canvas;
-}
-async function recognizeBookCanvas(canvas,status){
- const worker=await getBookOcrWorker(status);
- const result=await worker.recognize(canvas);
- return (result.data.text||'').trim();
-}
-function extractPdfText(items){
- const lines=[];
- for(const item of items){
-  if(!item.str?.trim())continue;
-  const y=Math.round(item.transform?.[5]||0);
-  let line=lines.find(x=>Math.abs(x.y-y)<=3);
-  if(!line){line={y,parts:[]};lines.push(line)}
-  line.parts.push({x:item.transform?.[4]||0,text:item.str});
- }
- return lines.sort((a,b)=>b.y-a.y).map(line=>line.parts.sort((a,b)=>a.x-b.x).map(x=>x.text).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean).join('\n');
-}
-async function scanBook(fileOverride){
- const file=fileOverride||$('bookFile').files?.[0];
- if(!file){$('scanStatus').textContent='Bitte zuerst ein Foto oder PDF auswählen.';return}
- const out=$('scannedText'),status=$('scanStatus'),button=$('scanBook');
- button.disabled=true;out.value='';
- try{
-  if(file.type==='application/pdf'||file.name?.toLowerCase().endsWith('.pdf')){
-   if(!window.pdfjsLib)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
-   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-   const pages=[];let ocrPages=0;
-   const pageLimit=Math.min(pdf.numPages,30);
-   for(let p=1;p<=pageLimit;p++){
-    status.textContent='PDF-Seite '+p+' von '+pageLimit+' wird gelesen …';
-    const page=await pdf.getPage(p),pageContent=await page.getTextContent();
-    let txt=extractPdfText(pageContent.items);
-    const needsOcr=txt.length<80;
-    if(needsOcr&&ocrPages<20){
-     const viewport=page.getViewport({scale:2.2});
-     const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-     await page.render({canvasContext:ctx,viewport}).promise;
-     status.textContent='Buchseite '+p+': Bild wird verbessert und erkannt …';
-     const prepared=await prepareBookImage(canvas);
-     const recognized=await recognizeBookCanvas(prepared,status);
-     if(recognized.length>txt.length)txt=recognized;
-     ocrPages++;canvas.width=0;canvas.height=0;prepared.width=0;prepared.height=0;
-    }
-    pages.push('--- Seite '+p+' ---\n'+(txt||'[Auf dieser Seite wurde kein Text erkannt.]'));
-   }
-   out.value=pages.join('\n\n');
-   status.textContent='PDF verarbeitet: '+pageLimit+' von '+pdf.numPages+' Seiten gelesen; '+ocrPages+' Bildseiten zusätzlich erkannt. Bitte das Ergebnis kontrollieren.';
-  }else if(file.type.startsWith('image/')){
-   status.textContent='Bild wird verbessert (Größe, Graustufen und Kontrast) …';
-   const prepared=await prepareBookImage(file);
-   const txt=await recognizeBookCanvas(prepared,status);
-   out.value=txt;
-   prepared.width=0;prepared.height=0;
-   status.textContent=txt?'Texterkennung abgeschlossen. Das Bild wurde optimiert. Bitte besonders Zahlen, Fachbegriffe und Umlaute prüfen.':'Es wurde kein Text erkannt. Fotografiere die Seite möglichst gerade, scharf und bei gleichmäßigem Licht.';
-  }else throw new Error('Bitte eine Bilddatei oder PDF auswählen.');
- }catch(err){
-  status.textContent='Einlesen fehlgeschlagen: '+(err.message||'Unbekannter Fehler')+'. Prüfe deine Internetverbindung und versuche es erneut.';
- }finally{button.disabled=false}
-}
 function fillAiTopicDraft(topic){
  if(!topic||typeof topic.title!=='string'||typeof topic.explanation!=='string'||!Array.isArray(topic.answers)||topic.answers.length!==3||!Number.isInteger(topic.correct)||topic.correct<0||topic.correct>2)throw new Error('Die KI-Antwort hatte nicht das erwartete Format.');
  $('customTitle').value=topic.title.slice(0,100);
@@ -418,96 +302,52 @@ function showAiSources(sources){
 }
 const topicAiClient=window.lernwerkTopicAiClient;
 const topicAiReady=typeof topicAiClient?.functions?.invoke==='function';
-$('makeAiTopic').disabled=!topicAiReady;
-$('makeResearchTopic').disabled=!topicAiReady;
+function setTopicAiBusy(busy){
+ $('makeAiTopic').disabled=busy||!topicAiReady;
+ $('makeResearchTopic').disabled=busy||!topicAiReady;
+}
+setTopicAiBusy(false);
 $('topicAiStatus').textContent=topicAiReady
- ? 'KI verbunden. Für die Verarbeitung wird der eingegebene Text an den verbundenen Dienst übertragen.'
+ ? 'KI-Zugang konfiguriert. Für die Verarbeitung wird der eingegebene Text an den verbundenen Dienst übertragen.'
  : 'KI-Dienst nicht eingerichtet. Du kannst weiterhin Text erkennen und eigene Lerninhalte speichern.';
 
 $('makeAiTopic').onclick=async()=>{
- const source=$('scannedText').value.trim(),button=$('makeAiTopic');
+ const source=$('scannedText').value.trim();
+ if(source.length>12000){$('scanStatus').textContent='Bitte kürze den Text auf höchstens 12.000 Zeichen.';return}
  if(source.length<100){$('scanStatus').textContent='Bitte zuerst eine Buchseite einlesen oder mindestens 100 Zeichen Text einfügen.';return}
- button.disabled=true;$('scanStatus').textContent='Die KI erstellt aus deinen Notizen eine verständliche Erklärung und eine Quizfrage …';
+ setTopicAiBusy(true);$('scanStatus').textContent='Die KI erstellt aus deinen Notizen eine verständliche Erklärung und eine Quizfrage …';
  try{
+  const scope=editorBucket;
   const {data,error}=await topicAiClient.functions.invoke('book-to-topic',{body:{mode:'book',text:source,subject:currentSubject?.[0]||'Allgemein',grade}});
+  if(scope!==editorBucket||$('myContentPanel').classList.contains('hidden')||$('detail').classList.contains('hidden'))return;
   if(error)throw error;
   fillAiTopicDraft(data?.topic||data);showAiSources(data?.sources||[]);
   $('scanStatus').textContent='Dein Lernthema ist vorbereitet. Lies es durch, verbessere es bei Bedarf und klicke auf „Lerninhalt speichern“.';
   $('customTitle').scrollIntoView({behavior:'smooth',block:'center'});
  }catch(err){$('scanStatus').textContent='KI-Erstellung nicht möglich: '+(err.message||'Verbindung fehlgeschlagen')+'. Prüfe die Einrichtung in SUPABASE-SETUP.md.'}
- finally{button.disabled=false}
+ finally{setTopicAiBusy(false)}
 };
 $('makeResearchTopic').onclick=async()=>{
- const request=$('topicPrompt').value.trim(),button=$('makeResearchTopic');
+ const request=$('topicPrompt').value.trim();
  if(request.length<5){$('scanStatus').textContent='Bitte gib ein Thema oder eine konkrete Frage ein.';return}
- button.disabled=true;$('scanStatus').textContent='Die KI recherchiert im Internet und erstellt dein Lernthema. Das kann kurz dauern …';
+ setTopicAiBusy(true);$('scanStatus').textContent='Die KI recherchiert im Internet und erstellt dein Lernthema. Das kann kurz dauern …';
  $('topicSources').textContent='';
  try{
+  const scope=editorBucket;
   const {data,error}=await topicAiClient.functions.invoke('book-to-topic',{body:{mode:'topic',topic:request,subject:currentSubject?.[0]||'Allgemein',grade}});
+  if(scope!==editorBucket||$('myContentPanel').classList.contains('hidden')||$('detail').classList.contains('hidden'))return;
   if(error)throw error;
   fillAiTopicDraft(data?.topic||data);showAiSources(data?.sources||[]);
   $('scanStatus').textContent='Dein recherchiertes Lernthema ist vorbereitet. Prüfe Erklärung und Quellen und speichere es anschließend als Lerninhalt.';
   $('customTitle').scrollIntoView({behavior:'smooth',block:'center'});
  }catch(err){$('scanStatus').textContent='Recherche/KI-Erstellung nicht möglich: '+(err.message||'Verbindung fehlgeschlagen')+'. Prüfe die Einrichtung in SUPABASE-SETUP.md.'}
- finally{button.disabled=false}
+ finally{setTopicAiBusy(false)}
 };
-let activeWebcamStream=null;
-function stopBookWebcam(){
- if(activeWebcamStream){activeWebcamStream.getTracks().forEach(track=>track.stop());activeWebcamStream=null}
- const video=$('webcamVideo');if(video)video.srcObject=null;
- const panel=$('webcamPanel');if(panel)panel.hidden=true;
-}
-$('scanBook').onclick=()=>scanBook();
-$('openCamera').onclick=()=>{
- const camera=$('cameraFile');
- camera.value='';
- try{
-  $('scanStatus').textContent='Die iPhone-Kamera bzw. Fotoauswahl wird geöffnet …';
-  camera.click();
- }catch(error){
-  $('scanStatus').textContent='Die Kamera konnte nicht geöffnet werden. Nutze „Foto/PDF auswählen“. '+(error.message||'');
- }
-};
-$('openWebcam').onclick=async()=>{
- const panel=$('webcamPanel'),video=$('webcamVideo');
- if(!navigator.mediaDevices?.getUserMedia){
-  $('scanStatus').textContent='Dieser Browser bietet hier keinen Webcam-Zugriff. Nutze „Foto/PDF auswählen“ oder öffne Lernwerk über eine sichere HTTPS-Adresse.';
-  return;
- }
- try{
-  $('openCamera').disabled=true;$('scanStatus').textContent='Webcam wird gestartet. Bitte erlaube den Kamerazugriff im Browser …';
-  activeWebcamStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
-  video.srcObject=activeWebcamStream;panel.hidden=false;await video.play();
-  $('scanStatus').textContent='Webcam ist bereit. Richte die Buchseite gut sichtbar aus und nimm ein Foto auf.';
- }catch(error){
-  stopBookWebcam();
-  const messages={NotAllowedError:'Der Kamerazugriff wurde blockiert. Erlaube die Kamera in den Website-Einstellungen deines Browsers.',NotFoundError:'Es wurde keine Kamera gefunden. Nutze „Foto/PDF auswählen“.',NotReadableError:'Die Kamera wird gerade von einem anderen Programm verwendet. Schließe dieses Programm und versuche es erneut.',SecurityError:'Die Webcam benötigt eine sichere HTTPS-Verbindung.'};
-  $('scanStatus').textContent=(messages[error.name]||'Die Webcam konnte nicht gestartet werden.')+' Du kannst stattdessen ein Foto oder PDF auswählen.';
- }finally{$('openWebcam').disabled=false}
-};
-$('captureBookPhoto').onclick=async()=>{
- const video=$('webcamVideo');
- if(!video.videoWidth||!video.videoHeight){$('scanStatus').textContent='Die Kamera ist noch nicht bereit. Bitte einen Moment warten.';return}
- try{
-  const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;
-  const ctx=canvas.getContext('2d');ctx.drawImage(video,0,0,canvas.width,canvas.height);
-  const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Foto konnte nicht erstellt werden.')),'image/jpeg',0.94));
-  const photo=new File([blob],'buchseite-webcam.jpg',{type:'image/jpeg',lastModified:Date.now()});
-  stopBookWebcam();$('scanStatus').textContent='Foto aufgenommen. Die Texterkennung startet …';await scanBook(photo);
- }catch(error){$('scanStatus').textContent='Foto konnte nicht verarbeitet werden: '+(error.message||'Unbekannter Fehler')}
-};
-$('closeWebcam').onclick=()=>{stopBookWebcam();$('scanStatus').textContent='Webcam geschlossen.'};
-$('cameraFile').onchange=()=>{const file=$('cameraFile').files?.[0];if(file)scanBook(file)};
 $('useSummary').onclick=()=>{
  const summary=$('bookSummary').value.trim();
  if(summary.length<40){$('scanStatus').textContent='Bitte schreibe eine etwas ausführlichere Zusammenfassung (mindestens 40 Zeichen).';return}
  if(!$('customTitle').value.trim())$('customTitle').value=(currentSubject?.[0]||'Neues Thema')+' – Zusammenfassung';
  $('customText').value=summary;
- if(!$('customQuestion').value.trim())$('customQuestion').value='Was ist eine wichtige Aussage aus diesem Thema?';
- if(!$('customA').value.trim())$('customA').value='Die Zusammenfassung erklärt die wichtigsten Inhalte.';
- if(!$('customB').value.trim())$('customB').value='Die Zusammenfassung enthält keine wichtigen Informationen.';
- if(!$('customC').value.trim())$('customC').value='Das Thema hat nichts mit dem Lernstoff zu tun.';
- $('customCorrect').value='0';
  $('scanStatus').textContent='Zusammenfassung übernommen. Ergänze bei Bedarf Titel und Quizantworten und klicke oben auf „+ Lerninhalt speichern“.';
  $('customTitle').scrollIntoView({behavior:'smooth',block:'center'});
 };
@@ -518,7 +358,7 @@ $('search').oninput=renderSubjects;
 $('filter').onchange=renderSubjects;
 // grade and mode are initialized in the folder navigation above.
 function render7(){const root=$('grade7cards');root.innerHTML='';G7.forEach((x,i)=>{const el=document.createElement('article');el.className='card';el.innerHTML='<h3>'+x.icon+' '+x.name+'</h3><p class="muted">'+x.desc+'</p><b>'+x.q+'</b><div class="answers">'+x.a.map((a,j)=>'<button data-a="'+j+'">'+a+'</button>').join('')+'</div><div class="feedback"></div>';el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.a===x.c;if(ok)awardPoint('grade7-card-'+i);el.querySelector('.feedback').textContent=ok?'Richtig! '+x.why:'Noch nicht. Tipp: '+x.why;el.querySelector('.feedback').style.color=ok?'#16865b':'#bd4545'});root.append(el)})}
-function setMode(m){mode=m;$('easyMode').classList.toggle('active',m==='easy');$('hardMode').classList.toggle('active',m==='hard');$('easyMode').classList.toggle('alt',m!=='easy');$('hardMode').classList.toggle('alt',m!=='hard');document.querySelectorAll('#lessons .hardtask').forEach(x=>x.classList.toggle('hidden',m!=='hard'))}
+function setMode(m){mode=m;$('easyMode').setAttribute('aria-pressed',String(m==='easy'));$('hardMode').setAttribute('aria-pressed',String(m==='hard'));$('easyMode').classList.toggle('active',m==='easy');$('hardMode').classList.toggle('active',m==='hard');$('easyMode').classList.toggle('alt',m!=='easy');$('hardMode').classList.toggle('alt',m!=='hard');document.querySelectorAll('#lessons .hardtask').forEach(x=>x.classList.toggle('hidden',m!=='hard'))}
 $('easyMode').onclick=()=>setMode('easy');$('hardMode').onclick=()=>setMode('hard');
 
 
@@ -558,7 +398,7 @@ function jaronLanguageCoach(q){
 
 function jaronCalculate(raw){
  const source=String(raw||'').toLowerCase().replace(/×/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/,/g,'.')
-  .replace(/^(?:was ist|wie viel ist|wieviel ist|berechne|rechne|rechne aus|das ergebnis von)\s*/,'')
+  .replace(/^(?:was ist|wie viel ist|wieviel ist|berechne|rechne aus|rechne|das ergebnis von)\s*/,'')
   .replace(/\?$/,'').trim();
  if(!source || !/^[0-9+*/().\s-]+$/.test(source) || !/[0-9]/.test(source))return null;
  const tokens=source.match(/\d+(?:\.\d+)?|[()+*/-]/g)||[];
@@ -604,9 +444,9 @@ function jaronReply(raw){
   return teach('➗ RECHNUNG\\n\\n'+shown+' = '+result+'\\n\\nIch beachte Punkt-vor-Strich und Klammern. Wenn du möchtest, erkläre ich dir auch jeden Rechenschritt.');
  }
  const lang=jaronLanguageCoach(q);
- if(lang)return teach(lang);
  const detectedSubject=window.JARON_KNOWLEDGE&&window.JARON_KNOWLEDGE.detectSubject(q);
  const knowledge=window.JARON_KNOWLEDGE&&window.JARON_KNOWLEDGE.search(q,level,detectedSubject);
+ if(lang&&(mode==='explain'||!knowledge))return teach(lang);
  // Normale Unterhaltung: Jaron darf auch außerhalb einer konkreten Schulfrage antworten.
  if(has(/^(wie gehts|wie geht es dir|alles gut bei dir|was machst du gerade)[?.! ]*$/))
   return teach('Mir geht es gut – danke! Ich bin bereit, mit dir zu lernen oder einfach zu reden. Was beschäftigt dich gerade?');
@@ -626,7 +466,8 @@ function jaronReply(raw){
   const mistakes='\n\n⚠️ Häufiger Fehler\n'+knowledge.commonMistake;
   if(mode==='practice'){
    jaronPendingCheck={answer:knowledge.answer,explanation:knowledge.explanation,title:knowledge.title,question:knowledge.question};
-   return teach(overview+example+mistakes+'\n\n🧠 Deine Aufgabe\n'+knowledge.question+'\n\nAntworte selbst. Ich prüfe danach deine Antwort und gebe dir bei Bedarf einen Hinweis.');
+   $('skipJaronCheck').hidden=false;
+   return teach(overview+example+mistakes+'\n\n🧠 Deine Aufgabe\n'+knowledge.question+'\n\nAntworte selbst. Bei frei formulierten Antworten kannst du deine Lösung mit der Musterlösung vergleichen.');
   }
   if(mode==='feedback'){
    return teach(overview+example+mistakes+'\n\nSchicke mir deinen eigenen Lösungsweg oder deine Erklärung. Ich helfe dir, den ersten unklaren Schritt zu finden.');
@@ -661,6 +502,19 @@ function jaronReply(raw){
 let jaronHistory=[{role:'assistant',content:'Hi! Ich bin Jaron. Stell mir eine Frage oder wähle einen Lernimpuls.'}];
 let lastJaronQuestion='';
 let jaronPendingCheck=null;
+function clearJaronCheck(){
+ jaronPendingCheck=null;
+ $('skipJaronCheck').hidden=true;
+}
+$('skipJaronCheck').onclick=()=>{
+ if(!jaronPendingCheck)return;
+ const solution=jaronPendingCheck.answer;
+ clearJaronCheck();
+ jaronHistory=[...jaronHistory,{role:'assistant',content:'Musterlösung: '+solution}].slice(-40);
+ renderJaronChat();
+ $('jaronStatus').textContent='Übung abgeschlossen. Du kannst eine neue Frage stellen.';
+};
+$('jaronMode').addEventListener('change',clearJaronCheck);
 function buildChatGPTPrompt(question){
  const level=Number($('jaronGrade').value||grade||9);
  const mode=$('jaronMode').value;
@@ -699,26 +553,25 @@ function renderJaronChat(){
  out.scrollTop=out.scrollHeight;
 }
 function askJaron(question){
- const input=$('jaronQuestion'),out=$('jaronAnswer');
+ const input=$('jaronQuestion');
  try{
   const q=String(question??input.value??'').trim();
-  if(!q){out.textContent='Schreib zuerst eine Frage in das Eingabefeld.';input.focus();return}
-  if(q.length>1000){out.textContent='Bitte kürze deine Frage auf höchstens 1.000 Zeichen.';return}
+  if(!q){$('jaronStatus').textContent='Schreib zuerst eine Frage in das Eingabefeld.';input.focus();return}
+  if(q.length>1000){$('jaronStatus').textContent='Bitte kürze deine Frage auf höchstens 1.000 Zeichen.';return}
   lastJaronQuestion=q;
   if(jaronPendingCheck){
-   const clean=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9/]+/g,' ').trim().replace(/\\s+/g,' ');
-   const given=clean(q),expected=clean(jaronPendingCheck.answer.split(/[.,;]/)[0]);
-   const givenWords=given.split(' ').filter(x=>x.length>1),expectedWords=expected.split(' ').filter(x=>x.length>1);
-   const overlap=expectedWords.filter(x=>givenWords.includes(x)).length;
-   const expectedNumbers=expected.match(/\\d+(?:[.,/]\\d+)?/g)||[],givenNumbers=given.match(/\\d+(?:[.,/]\\d+)?/g)||[];
-   const numericMatch=expectedNumbers.length>0&&expectedNumbers.every(n=>givenNumbers.includes(n));
-   const correct=given===expected||(expected.length>3&&(given.includes(expected)||expected.includes(given)))||(expectedWords.length>1&&overlap/expectedWords.length>=0.7)||numericMatch;
-   const pending=jaronPendingCheck;jaronPendingCheck=null;
-   const response=correct?'✅ Richtig! Deine Antwort passt.\\n\\nThema: '+pending.title+'\\n\\n'+pending.explanation:'Noch nicht ganz. Lies diesen Hinweis noch einmal:\\n\\n'+pending.explanation+'\\n\\nVersuche es erneut: '+pending.question;
-   if(!correct)jaronPendingCheck=pending;
+   const pending=jaronPendingCheck;
+   const normalize=value=>value.trim().toLocaleLowerCase('de').replace(/[.!?]+$/,'').replace(/\s+/g,' ');
+   const given=normalize(q);
+   const fullAnswer=normalize(pending.answer);
+   const firstSentence=normalize(pending.answer.split(/(?<=[.!?])\s+/)[0]);
+   const correct=given===fullAnswer||given===firstSentence;
+   const response=correct?'✅ Richtig! Deine Antwort passt.\n\nThema: '+pending.title+'\n\n'+pending.explanation
+    :'Vergleiche deine Antwort mit der Musterlösung.\n\nMusterlösung: '+pending.answer+'\n\n'+pending.explanation;
+   clearJaronCheck();
    jaronHistory=[...jaronHistory,{role:'user',content:q},{role:'assistant',content:response}].slice(-40);
    renderJaronChat();
-   $('jaronStatus').textContent=correct?'Wissenscheck bestanden · Du kannst zum nächsten Thema wechseln.':'Wissenscheck offen · Lies den Hinweis und probiere es erneut.';
+   $('jaronStatus').textContent=correct?'Wissenscheck bestanden · Du kannst zum nächsten Thema wechseln.':'Wissenscheck abgeschlossen · Gleiche deine Formulierung mit der Musterlösung ab.';
    input.value='';return;
   }
   const answer=jaronReply(q);
@@ -729,8 +582,7 @@ function askJaron(question){
   input.value='';
  }catch(error){
   console.error('Jaron-Fehler:',error);
-  out.textContent='Jaron ist bei dieser Frage auf einen Fehler gestoßen. Deine Eingabe ist nicht verloren: Bitte versuche es noch einmal oder formuliere die Frage etwas kürzer. Die lokale Wissensbibliothek wird sicher abgefangen.';
-  $('jaronStatus').textContent='Jaron hat einen internen Fehler abgefangen. Die Website sollte weiter bedienbar bleiben.';
+  $('jaronStatus').textContent='Die Frage konnte nicht verarbeitet werden. Deine Eingabe bleibt erhalten. Versuche es mit einer kürzeren Formulierung.';
  }
 }
 
@@ -780,7 +632,7 @@ if(jaronForm){
  document.querySelectorAll('[data-calc]').forEach(button=>button.addEventListener('click',()=>press(button.dataset.calc)));
  display.addEventListener('keydown',event=>{
   if(event.key==='Enter'||event.key==='='){event.preventDefault();calculate()}
-  else if(event.key==='Escape'){event.preventDefault();press('clear')}
+  else if(event.key==='Escape'){event.preventDefault();event.stopPropagation();press('clear')}
  });
 })();
 const jaronDrawer=$('jaronBox'),jaronBackdrop=$('jaronBackdrop'),openJaronDrawer=$('openJaronDrawer');
@@ -789,7 +641,8 @@ function setJaronDrawer(open){
  jaronBackdrop.classList.toggle('drawer-open',open);
  openJaronDrawer.setAttribute('aria-expanded',String(open));
  document.body.classList.toggle('jaron-drawer-active',open);
- if(open)setTimeout(()=>$('jaronQuestion').focus(),80);
+ if(open)setTimeout(()=>{if(jaronDrawer.classList.contains('drawer-open'))$('jaronQuestion').focus()},80);
+ else if(jaronDrawer.contains(document.activeElement))openJaronDrawer.focus();
 }
 openJaronDrawer.addEventListener('click',()=>setJaronDrawer(true));
 $('closeJaronDrawer').addEventListener('click',()=>setJaronDrawer(false));
@@ -799,7 +652,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape')setJaronDraw
 $('copyChatGPTPrompt').onclick=prepareChatGPTPrompt;
 
 // Jaron wird direkt über das Formular aufgerufen; onsubmit verhindert auch bei Script-Fehlern eine Seiten-Neuladung.
-document.querySelectorAll('[data-jaron]').forEach(b=>b.onclick=()=>{askJaron(b.dataset.jaron);$('chatgptPrompt').value=buildChatGPTPrompt(b.dataset.jaron)});
+document.querySelectorAll('[data-jaron]').forEach(b=>b.onclick=()=>{clearJaronCheck();askJaron(b.dataset.jaron);$('chatgptPrompt').value=buildChatGPTPrompt(b.dataset.jaron)});
 $('jaronGrade').value=String(grade);
 if(window.JARON_KNOWLEDGE){$('jaronStatus').textContent='Offline-Lernmodus aktiv · '+window.JARON_KNOWLEDGE.items.length+' kuratierte Lernbausteine verfügbar.';}
 renderJaronChat();
@@ -811,9 +664,10 @@ $('jaronGrade').addEventListener('change',()=>{$('jaronStatus').textContent='Ler
 function drawLab(root,bank,index){const x=bank[index%bank.length];root.innerHTML='<h4>'+x[0]+'</h4><div class="answers">'+x[1].map((v,i)=>'<button data-lab="'+i+'">'+v+'</button>').join('')+'</div><div class="labfeedback"></div>';root.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.lab===x[2],f=root.querySelector('.labfeedback');if(ok)awardPoint((root.id==='spanish7question'?'grade7-spanish-':'grade7-spelling-')+(index%bank.length));f.textContent=(ok?'Richtig! ':'Noch nicht. ')+x[3];f.style.color=ok?'#16865b':'#bd4545';root.querySelectorAll('button').forEach(z=>z.disabled=true)})}
 let s7i=0,r7i=0;
 function drawLangLabs(){drawLab($('spanish7question'),spanish7,s7i);drawLab($('spelling7question'),spelling7,r7i)}
-$('spanish7next').onclick=()=>{s7i++;drawLangLabs()};
-$('spelling7next').onclick=()=>{r7i++;drawLangLabs()};
-const originalRender7=render7;render7=function(){originalRender7();drawLangLabs()};
+$('spanish7next').onclick=()=>{s7i++;drawLab($('spanish7question'),spanish7,s7i)};
+$('spelling7next').onclick=()=>{r7i++;drawLab($('spelling7question'),spelling7,r7i)};
+initCustomContent();
+initBookScanner();
 $('mix').onclick=()=>startMixedQuiz('choice');
 $('trueFalse').onclick=()=>startMixedQuiz('statement');
 window.addEventListener('hashchange', restoreLearningPath);

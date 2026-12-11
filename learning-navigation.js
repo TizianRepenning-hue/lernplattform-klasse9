@@ -1,8 +1,8 @@
 const LAST_TOPIC_KEY = 'lernwerk_last_topic_v1';
 let restoringLearningPath = false;
 
-function learningHref({grade, subject, type, topic} = {}) {
- const parts = [grade, subject, type, topic].filter(value => value != null);
+function learningHref({grade, subject, type, topic, variant} = {}) {
+ const parts = [grade, subject, type, topic, variant].filter(value => value != null);
  return parts.length ? '#lernwerk/' + parts.map(encodeURIComponent).join('/') : '#lernwerk';
 }
 
@@ -59,13 +59,14 @@ function showClasses() {
  $('subjectBrowser').classList.add('hidden');
  $('detail').classList.add('hidden');
  $('gradeFolders').classList.remove('hidden');
+ $('grade7area').classList.add('hidden');
  updateLearningPath({});
 }
 
 function restoreLearningPath() {
  let parts = [];
  try { parts = location.hash.slice(1).split('/').map(decodeURIComponent); } catch {}
- const [prefix, level, subject, type, topic] = parts;
+ const [prefix, level, subject, type, topic, variant] = parts;
  if (prefix !== 'lernwerk') {
   if (!location.hash) showClasses();
   return;
@@ -90,7 +91,10 @@ function restoreLearningPath() {
 
   showSubjectFolder(type);
   if (!topic) return;
-  const index = subjectRawItems().findIndex(raw => parse(raw).title === topic);
+  const topics = subjectRawItems();
+  const specifiedIndex = variant !== undefined && /^\d+$/.test(variant) ? Number(variant) : -1;
+  const index = topics[specifiedIndex] && parse(topics[specifiedIndex]).title === topic
+   ? specifiedIndex : topics.findIndex(raw => parse(raw).title === topic);
   if (index >= 0) renderSingleTopic(index, type);
  } finally {
   restoringLearningPath = false;
