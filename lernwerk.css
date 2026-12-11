@@ -399,3 +399,7 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none}
 #mixArea .quiz { max-width:48rem; }
 #mixArea textarea { display:block; margin:.5rem 0; color:inherit; background:#161618; border-color:#777; }
 #mixArea .feedback { margin-bottom:.75rem; }
+
+.custom-explanation { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#progressStatus:empty { display: none; }

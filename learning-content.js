@@ -322,7 +322,7 @@ const GRADE7_EXTRA={
 ]
 };
 function grade7Subjects(){
- const subjects=G7.map((x,i)=>[x.name,x.icon,'stem',x.desc,
+ const subjects=G7.map(x=>[x.name,x.icon,x.category,x.desc,
    'Grundwissen|'+x.why+'|'+x.q+'|'+x.a.join(';')+'|'+x.c]);
  subjects.push(['Spanisch','🇪🇸','lang','Vokabeln, ser/estar, gustar und Alltagssprache',
    ...spanish7.map((x,i)=>'Übung '+(i+1)+'|'+x[3]+'|'+x[0]+'|'+x[1].join(';')+'|'+x[2])]);
@@ -561,18 +561,18 @@ const GRADE_LEVEL_EXTRA={
 };
 
 const G7=[
-{icon:'➗',name:'Mathe',desc:'Brüche, Prozentrechnung und einfache Gleichungen',q:'Wie viel sind 3/4 von 20?',a:['5','15','16'],c:1,why:'20 : 4 = 5 und 5 · 3 = 15.'},
-{icon:'📖',name:'Deutsch',desc:'Wortarten, Satzbau und Texte verstehen',q:'Welches Wort ist ein Verb?',a:['schnell','laufen','Tisch'],c:1,why:'„Laufen“ bezeichnet eine Tätigkeit und ist ein Verb.'},
-{icon:'🇬🇧',name:'Englisch',desc:'Simple present und Grundwortschatz',q:'Choose the correct form: She ___ football.',a:['play','plays','playing'],c:1,why:'Bei he/she/it bekommt das Verb im simple present meist ein -s.'},
-{icon:'🌱',name:'Biologie',desc:'Ökosysteme und Aufbau von Lebewesen',q:'Was brauchen Pflanzen für die Fotosynthese?',a:['Licht, Wasser und Kohlenstoffdioxid','Nur Sauerstoff','Nur Erde'],c:0,why:'Pflanzen nutzen Lichtenergie, Wasser und Kohlenstoffdioxid.'}
+{icon:'➗',name:'Mathe',category:'stem',desc:'Brüche, Prozentrechnung und einfache Gleichungen',q:'Wie viel sind 3/4 von 20?',a:['5','15','16'],c:1,why:'20 : 4 = 5 und 5 · 3 = 15.'},
+{icon:'📖',name:'Deutsch',category:'lang',desc:'Wortarten, Satzbau und Texte verstehen',q:'Welches Wort ist ein Verb?',a:['schnell','laufen','Tisch'],c:1,why:'„Laufen“ bezeichnet eine Tätigkeit und ist ein Verb.'},
+{icon:'🇬🇧',name:'Englisch',category:'lang',desc:'Simple present und Grundwortschatz',q:'Choose the correct form: She ___ football.',a:['play','plays','playing'],c:1,why:'Bei he/she/it bekommt das Verb im simple present meist ein -s.'},
+{icon:'🌱',name:'Biologie',category:'stem',desc:'Ökosysteme und Aufbau von Lebewesen',q:'Was brauchen Pflanzen für die Fotosynthese?',a:['Licht, Wasser und Kohlenstoffdioxid','Nur Sauerstoff','Nur Erde'],c:0,why:'Pflanzen nutzen Lichtenergie, Wasser und Kohlenstoffdioxid.'}
 ];
 G7.push(
-{icon:'🌍',name:'Erdkunde',desc:'Klimazonen, Karten und Nachhaltigkeit',q:'Was zeigt ein Maßstab auf einer Karte?',a:['Verhältnis von Karte zu Wirklichkeit','Die Höhe eines Berges','Die Einwohnerzahl'],c:0,why:'Der Maßstab zeigt, wie Kartenentfernungen in Wirklichkeitsentfernungen umgerechnet werden.'},
-{icon:'🏛️',name:'Geschichte',desc:'Antike, Mittelalter und historische Quellen',q:'Was ist eine historische Quelle?',a:['Ein Zeugnis aus der Vergangenheit','Eine erfundene Zukunftsprognose','Ein Mathebuch'],c:0,why:'Quellen sind überlieferte Zeugnisse, die Informationen über die Vergangenheit geben.'},
-{icon:'⚗️',name:'Chemie',desc:'Stoffe, Eigenschaften und Teilchen',q:'Was ist ein Reinstoff?',a:['Ein Stoff mit einheitlicher Zusammensetzung','Immer eine Mischung','Nur ein Gas'],c:0,why:'Ein Reinstoff besteht aus nur einer Stoffart.'},
-{icon:'🔭',name:'Physik',desc:'Bewegung, Kräfte und Energie',q:'In welcher Einheit wird Zeit gemessen?',a:['Meter','Sekunde','Newton'],c:1,why:'Die SI-Einheit der Zeit ist die Sekunde.'},
-{icon:'⚖️',name:'Politik & Werte',desc:'Regeln, Rechte und Zusammenleben',q:'Warum gibt es Regeln?',a:['Sie ermöglichen faires Zusammenleben','Sie verhindern jede Diskussion','Sie gelten nur für einzelne Personen'],c:0,why:'Gemeinsame Regeln schützen Rechte und helfen, Konflikte fair zu lösen.'},
-{icon:'🎨',name:'Kunst & Musik',desc:'Farben, Gestaltung und Klang',q:'Welche Farben sind Primärfarben im klassischen Farbkreis?',a:['Rot, Gelb und Blau','Grün, Orange und Violett','Schwarz, Weiß und Grau'],c:0,why:'Im klassischen Malfarbenmodell gelten Rot, Gelb und Blau als Primärfarben.'}
+{icon:'🌍',name:'Erdkunde',category:'soc',desc:'Klimazonen, Karten und Nachhaltigkeit',q:'Was zeigt ein Maßstab auf einer Karte?',a:['Verhältnis von Karte zu Wirklichkeit','Die Höhe eines Berges','Die Einwohnerzahl'],c:0,why:'Der Maßstab zeigt, wie Kartenentfernungen in Wirklichkeitsentfernungen umgerechnet werden.'},
+{icon:'🏛️',name:'Geschichte',category:'soc',desc:'Antike, Mittelalter und historische Quellen',q:'Was ist eine historische Quelle?',a:['Ein Zeugnis aus der Vergangenheit','Eine erfundene Zukunftsprognose','Ein Mathebuch'],c:0,why:'Quellen sind überlieferte Zeugnisse, die Informationen über die Vergangenheit geben.'},
+{icon:'⚗️',name:'Chemie',category:'stem',desc:'Stoffe, Eigenschaften und Teilchen',q:'Was ist ein Reinstoff?',a:['Ein Stoff mit einheitlicher Zusammensetzung','Immer eine Mischung','Nur ein Gas'],c:0,why:'Ein Reinstoff besteht aus nur einer Stoffart.'},
+{icon:'🔭',name:'Physik',category:'stem',desc:'Bewegung, Kräfte und Energie',q:'In welcher Einheit wird Zeit gemessen?',a:['Meter','Sekunde','Newton'],c:1,why:'Die SI-Einheit der Zeit ist die Sekunde.'},
+{icon:'⚖️',name:'Politik & Werte',category:'soc',desc:'Regeln, Rechte und Zusammenleben',q:'Warum gibt es Regeln?',a:['Sie ermöglichen faires Zusammenleben','Sie verhindern jede Diskussion','Sie gelten nur für einzelne Personen'],c:0,why:'Gemeinsame Regeln schützen Rechte und helfen, Konflikte fair zu lösen.'},
+{icon:'🎨',name:'Kunst & Musik',category:'other',desc:'Farben, Gestaltung und Klang',q:'Welche Farben sind Primärfarben im klassischen Farbkreis?',a:['Rot, Gelb und Blau','Grün, Orange und Violett','Schwarz, Weiß und Grau'],c:0,why:'Im klassischen Malfarbenmodell gelten Rot, Gelb und Blau als Primärfarben.'}
 );
 
 const spanish7=[

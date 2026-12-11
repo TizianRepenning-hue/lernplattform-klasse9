@@ -22,10 +22,14 @@ Deno.serve(async (req: Request) => {
       return Response.json({ error: "OPENAI_API_KEY ist auf dem Server nicht eingerichtet." }, { status: 503, headers: corsHeaders });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return Response.json({ error: "Ungültige Anfrage." }, { status: 400, headers: corsHeaders });
+    }
     const mode = body.mode === "topic" ? "topic" : "book";
     const subject = typeof body.subject === "string" ? body.subject.trim().slice(0, 80) || "Allgemein" : "Allgemein";
-    const grade = Number(body.grade) === 7 ? 7 : 9;
+    const requestedGrade = Number(body.grade);
+    const grade = [7, 8, 9, 10, 11].includes(requestedGrade) ? requestedGrade : 9;
     const topicRequest = typeof body.topic === "string" ? body.topic.trim() : "";
     const sourceText = typeof body.text === "string" ? body.text.trim() : "";
 
@@ -64,7 +68,7 @@ ${sourceText}`;
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "gpt-6.2-astra",
+        model: Deno.env.get("OPENAI_MODEL") || "gpt-6.2-astra",
         input: prompt,
         tools: mode === "topic" ? [{ type: "web_search", search_context_size: "medium" }] : [],
         tool_choice: mode === "topic" ? "required" : "auto",
