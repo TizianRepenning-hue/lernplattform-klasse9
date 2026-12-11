@@ -22,3 +22,13 @@ jobs:
           node-version: 22
       - name: Run Jaron and UI tests
         run: node --test tests/jaron.test.mjs
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Run browser tests
+        run: python tests/browser_test.py
