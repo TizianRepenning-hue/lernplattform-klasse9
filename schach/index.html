@@ -80,7 +80,7 @@ boardEl.addEventListener('pointerdown',e=>{
 });
 boardEl.addEventListener('pointerup',e=>{
  if(!dragFrom)return;
- const from=dragFrom,cell=e.target.closest('.square');dragFrom=null;
+ const from=dragFrom,cell=document.elementFromPoint(e.clientX,e.clientY)?.closest('.square');dragFrom=null;
  if(cell&&cell.dataset.square!==from){selected=from;legal=game.moves({square:from,verbose:true});onSquare(cell.dataset.square);suppressClick=true;setTimeout(()=>{suppressClick=false},0)}
 });
 function onSquare(sq){
