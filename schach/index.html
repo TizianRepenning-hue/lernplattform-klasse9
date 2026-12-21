@@ -123,7 +123,7 @@ function computerMove(){
  thinking=true;render();
  const version=gameVersion;
  setTimeout(()=>{
-  if(version!==gameVersion||game.turn()!=='b'){thinking=false;render();return}
+  if(version!==gameVersion)return;if(game.turn()!=='b'){thinking=false;render();return}
   const depth=Number(document.querySelector('#difficulty').value);
   const moves=game.moves({verbose:true});let best=Infinity,choices=[];
   for(const m of moves){game.move(m);const score=minimax(depth-1,-Infinity,Infinity,true);game.undo();if(score<best){best=score;choices=[m]}else if(score===best)choices.push(m)}
