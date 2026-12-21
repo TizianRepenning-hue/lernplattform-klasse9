@@ -60,7 +60,7 @@ function render(){
   btn.className='square '+((r+c)%2?'dark':'light');
   if(selected===sq)btn.classList.add('selected');
   if(lastMove&&(lastMove.from===sq||lastMove.to===sq))btn.classList.add('last');
-  const target=legal.find(m=>m.to===sq);if(target)btn.classList.add('legal',piece?'capture':'');
+  const target=legal.find(m=>m.to===sq);if(target){btn.classList.add('legal');if(piece)btn.classList.add('capture')}
   btn.type='button';btn.dataset.square=sq;btn.draggable=false;btn.setAttribute('aria-label',(piece?(piece.color==='w'?'Weiße ':'Schwarze ')+piece.type:'Leeres Feld')+' '+sq);
   if(piece){const span=document.createElement('span');span.className='piece '+(piece.color==='w'?'white-piece':'black-piece');span.textContent=glyph[piece.color+piece.type];btn.append(span)}
   btn.addEventListener('click',()=>onSquare(sq));boardEl.append(btn);
