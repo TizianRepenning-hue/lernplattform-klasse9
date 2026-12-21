@@ -40,6 +40,27 @@ class LernwerkBrowserTest(unittest.TestCase):
     def tearDown(self):
         self.assertEqual(self.errors, [])
 
+    def test_chess_mobile_tap_moves_and_profile_persists(self):
+        self.page.goto(self.url + "schach/")
+        board = self.page.locator("#board")
+        expect(board.locator(".square")).to_have_count(64)
+        source = board.locator('[data-square="e2"]')
+        target = board.locator('[data-square="e4"]')
+        source.click()
+        expect(source).to_have_class(__import__("re").compile(r".*selected.*"))
+        expect(target).to_have_class(__import__("re").compile(r".*legal.*"))
+        target.click()
+        expect(target.locator(".piece")).to_have_text("♙")
+        self.page.locator("#profileUsername").fill("Testspieler")
+        self.page.locator("#customElo").fill("1800")
+        self.page.locator("#saveProfile").click()
+        expect(self.page.locator("#profileName")).to_have_text("Testspieler")
+        expect(self.page.locator("#customEloValue")).to_have_text("1800")
+        self.page.reload()
+        expect(self.page.locator("#profileName")).to_have_text("Testspieler")
+        expect(self.page.locator("#customEloValue")).to_have_text("1800")
+        expect(self.page.locator("#actualEloValue")).to_have_text("1200")
+
     def test_mix_quiz_honors_grade_and_finishes(self):
         self.page.locator("#grade11Folder").click()
         expect(self.page.locator("#mixGrade")).to_contain_text("Klasse 11")
