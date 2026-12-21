@@ -40,7 +40,7 @@ import { Chess } from 'https://esm.sh/chess.js@1.4.0';
 const game=new Chess();
 const boardEl=document.querySelector('#board'),statusEl=document.querySelector('#status'),historyEl=document.querySelector('#history');
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
-let selected=null,legal=[],lastMove=null,thinking=false;
+let selected=null,legal=[],lastMove=null,thinking=false,dragFrom=null,suppressClick=false;
 const files='abcdefgh',pieceValue={p:100,n:320,b:335,r:500,q:900,k:20000};
 function squareName(r,c){return files[c]+(8-r)}
 function render(){
@@ -52,9 +52,9 @@ function render(){
   if(selected===sq)btn.classList.add('selected');
   if(lastMove&&(lastMove.from===sq||lastMove.to===sq))btn.classList.add('last');
   const target=legal.find(m=>m.to===sq);if(target)btn.classList.add('legal',piece?'capture':'');
-  btn.type='button';btn.setAttribute('aria-label',(piece?(piece.color==='w'?'Weiße ':'Schwarze ')+piece.type:'Leeres Feld')+' '+sq);
+  btn.type='button';btn.dataset.square=sq;btn.draggable=!!piece;btn.setAttribute('aria-label',(piece?(piece.color==='w'?'Weiße ':'Schwarze ')+piece.type:'Leeres Feld')+' '+sq);
   if(piece){const span=document.createElement('span');span.className='piece '+(piece.color==='w'?'white-piece':'black-piece');span.textContent=glyph[piece.color+piece.type];btn.append(span)}
-  btn.addEventListener('click',()=>onSquare(sq));boardEl.append(btn);
+  btn.addEventListener('click',()=>{if(suppressClick){suppressClick=false;return}onSquare(sq)});boardEl.append(btn);
  }
  renderHistory();renderStatus();
  document.querySelector('#undo').disabled=game.history().length===0||thinking;
@@ -74,6 +74,15 @@ function renderHistory(){
  for(let i=0;i<h.length;i+=2){const row=document.createElement('div');row.className='move-row';row.innerHTML='<span>'+(i/2+1)+'.</span><span>'+h[i]+'</span><span>'+(h[i+1]||'')+'</span>';historyEl.append(row)}
  historyEl.scrollTop=historyEl.scrollHeight;
 }
+boardEl.addEventListener('pointerdown',e=>{
+ const cell=e.target.closest('.square');if(!cell||thinking||game.isGameOver())return;
+ const piece=game.get(cell.dataset.square);dragFrom=piece&&piece.color===game.turn()?cell.dataset.square:null;
+});
+boardEl.addEventListener('pointerup',e=>{
+ if(!dragFrom)return;
+ const from=dragFrom,cell=e.target.closest('.square');dragFrom=null;
+ if(cell&&cell.dataset.square!==from){selected=from;legal=game.moves({square:from,verbose:true});onSquare(cell.dataset.square);suppressClick=true;setTimeout(()=>{suppressClick=false},0)}
+});
 function onSquare(sq){
  if(thinking||game.isGameOver())return;
  const piece=game.get(sq);
