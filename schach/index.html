@@ -114,8 +114,8 @@ function computerMove(){
  thinking=true;render();
  setTimeout(()=>{
   const depth=Number(document.querySelector('#difficulty').value);
-  const moves=game.moves({verbose:true});let best=-Infinity,choices=[];
-  for(const m of moves){game.move(m);const score=minimax(depth-1,-Infinity,Infinity,false);game.undo();if(score>best){best=score;choices=[m]}else if(score===best)choices.push(m)}
+  const moves=game.moves({verbose:true});let best=Infinity,choices=[];
+  for(const m of moves){game.move(m);const score=minimax(depth-1,-Infinity,Infinity,true);game.undo();if(score<best){best=score;choices=[m]}else if(score===best)choices.push(m)}
   const move=choices[Math.floor(Math.random()*choices.length)];
   if(move){lastMove=game.move({from:move.from,to:move.to,promotion:'q'})}
   thinking=false;selected=null;legal=[];render();
