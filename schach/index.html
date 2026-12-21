@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a22">
+<title>Schach – Lernwerk</title>
+<style>
+:root{color-scheme:dark;--bg:#101a22;--panel:#192832;--line:#30434d;--muted:#a9bac2;--accent:#b8e0ce;--light:#e9e3d5;--dark:#729184}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#243b43 0,var(--bg) 45%);color:#f4f6f5;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{max-width:1120px;margin:auto;padding:28px 22px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:0;letter-spacing:-.04em}header p{margin:3px 0;color:var(--muted)}a{color:var(--accent)}
+main{max-width:1120px;margin:0 auto;padding:12px 22px 40px;display:grid;grid-template-columns:minmax(280px, min(66vw,650px)) minmax(260px,1fr);gap:22px;align-items:start}
+.panel{background:#192832eF;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 50px #0003}
+.board-wrap{width:100%;max-width:650px;margin:auto}.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:7px solid #263a40;border-radius:8px;overflow:hidden;box-shadow:0 16px 40px #0005}
+.square{border:0;border-radius:0;position:relative;display:grid;place-items:center;aspect-ratio:1;padding:0;cursor:pointer;font-size:clamp(1.65rem,6.6vw,4.35rem);line-height:1;user-select:none}.light{background:var(--light)}.dark{background:var(--dark)}.square.selected{box-shadow:inset 0 0 0 5px #f1d36c}.square.last{background-image:linear-gradient(#e9d76a66,#e9d76a66)}.square.legal:after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#172b2b55}.square.capture:after{width:78%;height:78%;border:5px solid #172b2b66;background:transparent}.piece{filter:drop-shadow(0 2px 1px #0004);z-index:1}.white-piece{color:#fff;text-shadow:0 1px 2px #17252a,0 0 2px #17252a}.black-piece{color:#202a2d;text-shadow:0 1px 1px #fff5}
+.coords{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem;padding:4px 8px}
+.controls{display:grid;gap:14px}.field{display:grid;gap:6px}.field label{font-size:.88rem;color:var(--muted)}select,button{font:inherit}select{width:100%;background:#101d25;color:white;border:1px solid var(--line);border-radius:10px;padding:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}.btn{border:1px solid var(--line);background:#263b44;color:#f6f7f6;border-radius:10px;padding:10px 13px;cursor:pointer}.btn.primary{background:var(--accent);border-color:var(--accent);color:#13251f;font-weight:700}.btn:disabled{opacity:.4;cursor:not-allowed}.status{background:#101d25;border:1px solid var(--line);padding:12px;border-radius:12px;min-height:54px}.status strong{display:block}.muted{color:var(--muted);font-size:.9rem}.history{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px}.move-row{display:grid;grid-template-columns:34px 1fr 1fr;padding:5px 8px;border-bottom:1px solid #ffffff0d}.move-row:nth-child(even){background:#ffffff08}.thinking{color:var(--accent)}
+@media(max-width:820px){main{grid-template-columns:1fr}.board-wrap{max-width:min(100%,620px)}header{align-items:flex-start;flex-direction:column}}@media(max-width:420px){main{padding:8px 12px 28px}header{padding:20px 14px 8px}.panel{padding:12px}.square{font-size:clamp(1.55rem,9vw,2.7rem)}}
+</style>
+</head>
+<body>
+<header><div><h1>♟ Schach</h1><p>Eine Partie gegen den Computer oder zu zweit.</p></div><a href="../">← Zur Lernplattform</a></header>
+<main>
+<section class="panel">
+<div class="board-wrap"><div class="coords"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div><div class="board" id="board" role="group" aria-label="Schachbrett"></div><div class="coords"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div></div>
+<p class="muted" style="text-align:center;margin-bottom:0">Tippe zuerst eine Figur und dann ihr Zielfeld an.</p>
+</section>
+<aside class="panel controls">
+<div class="status" id="status" aria-live="polite"><strong>Weiß ist am Zug</strong>Wähle eine Figur aus.</div>
+<div class="field"><label for="mode">Spielmodus</label><select id="mode"><option value="ai">Gegen den Computer</option><option value="local">Zwei Personen am selben Gerät</option></select></div>
+<div class="field" id="difficultyField"><label for="difficulty">Schwierigkeit</label><select id="difficulty"><option value="1">Leicht</option><option value="2" selected>Mittel</option><option value="3">Schwer</option></select></div>
+<div class="actions"><button class="btn primary" id="restart">Neue Partie</button><button class="btn" id="undo">Zug zurück</button></div>
+<div><h3 style="margin:4px 0 8px">Zugliste</h3><div class="history" id="history"><p class="muted">Noch keine Züge.</p></div></div>
+<p class="muted">Hinweis: Der Computer spielt lokal im Browser. Bei „Schwer“ kann die Antwort kurz dauern. Rochade, en passant und Umwandlung werden unterstützt.</p>
+</aside>
+</main>
+<script type="module">
+import { Chess } from 'https://esm.sh/chess.js@1.4.0';
+const game=new Chess();
+const boardEl=document.querySelector('#board'),statusEl=document.querySelector('#status'),historyEl=document.querySelector('#history');
+const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+let selected=null,legal=[],lastMove=null,thinking=false;
+const files='abcdefgh',pieceValue={p:100,n:320,b:335,r:500,q:900,k:20000};
+function squareName(r,c){return files[c]+(8-r)}
+function render(){
+ boardEl.replaceChildren();
+ const current=game.board();
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const sq=squareName(r,c),piece=current[r][c],btn=document.createElement('button');
+  btn.className='square '+((r+c)%2?'dark':'light');
+  if(selected===sq)btn.classList.add('selected');
+  if(lastMove&&(lastMove.from===sq||lastMove.to===sq))btn.classList.add('last');
+  const target=legal.find(m=>m.to===sq);if(target)btn.classList.add('legal',piece?'capture':'');
+  btn.type='button';btn.setAttribute('aria-label',(piece?(piece.color==='w'?'Weiße ':'Schwarze ')+piece.type:'Leeres Feld')+' '+sq);
+  if(piece){const span=document.createElement('span');span.className='piece '+(piece.color==='w'?'white-piece':'black-piece');span.textContent=glyph[piece.color+piece.type];btn.append(span)}
+  btn.addEventListener('click',()=>onSquare(sq));boardEl.append(btn);
+ }
+ renderHistory();renderStatus();
+ document.querySelector('#undo').disabled=game.history().length===0||thinking;
+}
+function renderStatus(){
+ let title=game.turn()==='w'?'Weiß ist am Zug':'Schwarz ist am Zug',detail=game.turn()==='w'?'Du spielst mit Weiß.':'Der Computer spielt.'; 
+ if(game.isCheckmate()){title='Schachmatt!';detail=(game.turn()==='w'?'Schwarz':'Weiß')+' gewinnt.'}
+ else if(game.isDraw()){title='Remis';detail='Die Partie ist unentschieden.'}
+ else if(game.isCheck())detail='Schach! Dein König steht im Schach.';
+ else if(thinking)detail='Der Computer überlegt …';
+ else if(document.querySelector('#mode').value==='local')detail='Zwei-Personen-Modus.';
+ statusEl.innerHTML='<strong>'+title+'</strong>'+detail;
+}
+function renderHistory(){
+ const h=game.history();historyEl.replaceChildren();
+ if(!h.length){historyEl.innerHTML='<p class="muted">Noch keine Züge.</p>';return}
+ for(let i=0;i<h.length;i+=2){const row=document.createElement('div');row.className='move-row';row.innerHTML='<span>'+(i/2+1)+'.</span><span>'+h[i]+'</span><span>'+(h[i+1]||'')+'</span>';historyEl.append(row)}
+ historyEl.scrollTop=historyEl.scrollHeight;
+}
+function onSquare(sq){
+ if(thinking||game.isGameOver())return;
+ const piece=game.get(sq);
+ if(selected&&legal.some(m=>m.to===sq)){
+  const move=game.move({from:selected,to:sq,promotion:'q'});lastMove=move;selected=null;legal=[];
+  render();if(document.querySelector('#mode').value==='ai'&&game.turn()==='b'&&!game.isGameOver())setTimeout(computerMove,120);return;
+ }
+ if(piece&&piece.color===game.turn()){
+  selected=sq;legal=game.moves({square:sq,verbose:true});
+ }else{selected=null;legal=[]}
+ render();
+}
+function evaluate(){
+ if(game.isCheckmate())return game.turn()==='w'?-100000:100000;
+ if(game.isDraw())return 0;
+ let score=0;
+ for(const row of game.board())for(const p of row)if(p){
+  let val=pieceValue[p.type];score+=(p.color==='w'?1:-1)*val;
+ }
+ return score;
+}
+function minimax(depth,alpha,beta,maximizing){
+ if(depth===0||game.isGameOver())return evaluate();
+ const moves=game.moves({verbose:true});
+ moves.sort((a,b)=>(b.captured?pieceValue[b.captured]:0)-(a.captured?pieceValue[a.captured]:0));
+ if(maximizing){
+  let best=-Infinity;
+  for(const m of moves){game.move(m);best=Math.max(best,minimax(depth-1,alpha,beta,false));game.undo();alpha=Math.max(alpha,best);if(beta<=alpha)break}
+  return best;
+ }else{
+  let best=Infinity;
+  for(const m of moves){game.move(m);best=Math.min(best,minimax(depth-1,alpha,beta,true));game.undo();beta=Math.min(beta,best);if(beta<=alpha)break}
+  return best;
+ }
+}
+function computerMove(){
+ if(game.isGameOver()||game.turn()!=='b')return;
+ thinking=true;render();
+ setTimeout(()=>{
+  const depth=Number(document.querySelector('#difficulty').value);
+  const moves=game.moves({verbose:true});let best=-Infinity,choices=[];
+  for(const m of moves){game.move(m);const score=minimax(depth-1,-Infinity,Infinity,false);game.undo();if(score>best){best=score;choices=[m]}else if(score===best)choices.push(m)}
+  const move=choices[Math.floor(Math.random()*choices.length)];
+  if(move){lastMove=game.move({from:move.from,to:move.to,promotion:'q'})}
+  thinking=false;selected=null;legal=[];render();
+ },30);
+}
+document.querySelector('#restart').addEventListener('click',()=>{game.reset();selected=null;legal=[];lastMove=null;thinking=false;render()});
+document.querySelector('#undo').addEventListener('click',()=>{
+ if(thinking)return;
+ if(game.history().length){game.undo();if(document.querySelector('#mode').value==='ai'&&game.turn()==='b'&&game.history().length)game.undo();lastMove=null;selected=null;legal=[];render()}
+});
+document.querySelector('#mode').addEventListener('change',()=>{document.querySelector('#difficultyField').hidden=document.querySelector('#mode').value!=='ai';game.reset();selected=null;legal=[];lastMove=null;render()});
+render();
+</script>
+</body>
+</html>
